@@ -1,0 +1,65 @@
+---
+title: "Moral Language for a Closed System"
+description: "The earth takes in sunlight and very little else. Could that physical reality give us a shared moral language for sustainability, one that is firm without being particular?"
+author: "Eric Schnitger"
+date: "2026-11-30"
+categories: [ecology, economics, ethics, doughnut economics, religion, moral language, sustainability, Kenneth Boulding, Kate Raworth, Johan Rockström, Pope Francis, Carl Sagan]
+draft: false
+---
+
+What would it mean to take seriously that we live on a closed system? I don't mean that as a metaphor. With the exception of a little hydrogen drifting off into space and the occasional meteorite drifting in, the earth has the matter it is going to have. What it receives from outside is energy, almost all of it from the sun, and what it sends back out is heat. Everything else, the water, the soil, the carbon, the phosphorus, the copper in the phone I'm typing on, goes around and around. It gets rearranged, concentrated, scattered, buried, and dug back up. It doesn't get replenished from somewhere else, because there is no somewhere else.
+
+Kenneth Boulding saw this clearly in 1966 when he contrasted the "cowboy economy" of the open frontier with the economy of what he called "spaceship earth."[^boulding] The cowboy assumes there is always more land over the next ridge. The astronaut knows exactly what is in the cabin. Boulding thought the shift from one picture to the other would be one of the great transitions of human thought, and I think he was right, though I'm not sure we've finished making it. Most of our economic language still sounds like it was written by cowboys.
+
+## Balance Before Blame
+
+What draws me to the closed-system picture is that it changes the kind of argument a person has to make. Much of the case for sustainable economics, Kate Raworth's doughnut among them,[^raworth] gets made in strongly moral terms. We are told we ought to care for future generations, that overconsumption is greed, that the wealthy are stealing from the poor and the unborn. I believe a good deal of that. And yet I've watched those arguments bounce off people again and again, because moral language invites moral resistance. Tell someone they are greedy and you have started an argument about their character. That creates defensiveness and has missed the real point: not the personal foibles we all share in differing amounts, but the structures and systems of economics that keep us moving toward ecological disaster.
+
+A closed system asks for a different first move. If the matter is fixed and the only steady input is sunlight, then every economy is a question of balance before it is a question of blame. Raworth's doughnut is, at bottom, a balance sheet with two edges.[^doughnut] The inner edge is the social foundation, the food, water, housing, health, and dignity below which no one should fall. The outer edge is the ecological ceiling, drawn from the planetary boundaries that Johan Rockström and his colleagues described in 2009.[^rockstrom] Between them lies the space where Raworth thinks humanity can actually thrive. You don't need to accuse anyone of anything to notice that a bathtub with the tap running and the drain blocked will eventually overflow. You only need to look at the bathtub.
+
+This is the part of the argument I sometimes find most hopeful. Physics doesn't take sides in the culture war, but even scientific knowledge at present (and I understand the complexities of the epistemology of scientific knowledge) is contested from different political lenses. A ton of carbon is a ton of carbon whoever emits it, and a depleted aquifer is empty whatever the politics of all who need water. Starting from the limits of the system lets people who disagree about almost everything at least agree on the shape of the room they are standing in.
+
+## We Were Never Not Moralizing
+
+I want to be careful here, though, because it would be easy to take this one step too far and conclude that we could do without moral language altogether, as though the bathtub could make the argument by itself. I don't think it can, and I don't think we ever actually stop using moral language anyway.
+
+Spend a week in almost any workplace and listen. People talk about productivity as though it were a virtue and waste as though it were a sin. Growth is good, always and without qualification. Efficiency is praised, idleness is suspect, and a person who "adds value" is worth keeping while one who doesn't is worth "letting go." We speak of earning, deserving, and paying one's way. None of that is neutral description. It is a moral vocabulary, and a remarkably thorough one, inherited from the culture of capitalism and spoken so fluently that we've mostly forgotten it is a *moral* vocabulary at all. The question was never whether to use moral language. The question is whose moral language gets to sound like common sense.
+
+So reducing moral language isn't really the goal. If we stopped speaking morally about the earth, the space would not stay empty. It would be, and aldready has been, simply filled by the morality of the quarterly report, which has never been shy.
+
+## The Trouble with Particular Words
+
+One possible and historical place to look for a richer moral language is religion. I do not mean this to articulate some particular religious tradition over others, but to point out the fantastic human tradition of religion as means of teasing out the moral language and problems of life. I am most familiar with the Christian tradition which speaks of creation as gift, of humans as stewards and not owners, of the land itself observing a sabbath. Pope Francis gave the whole question a beautiful phrase in *Laudato Si'* when he called the earth "our common home."[^francis] Other traditions have their own words, many of them older and wiser than mine.
+
+And yet religious language carries a particularity that is both its strength and its limit. Its power comes from being rooted in a specific story, a specific community, a specific deity or God. That same rootedness means that when someone says "creation," some of their neighbors hear an invitation and others hear a border. A language meant to gather everyone around the earth's limits can end up sorting people into those who share the story and those who don't. I don't think the answer is to abandon those words. People should be free to care for the earth in the language of their faith, and much of the most faithful care I know of has come from exactly there. But I'm less sure that any one tradition's words can be the shared language for everyone.
+
+## Two Firm Places to Stand
+
+Is there a moral language that is firm enough to stand on and broad enough for most people to stand on it together? I will at first suggest a morality in correlation to science, but that has problems that I'll consider in a future essay. But, let's come back to the idea that the essay began with: the limits of a closed system, as at least a starting point for moral language. A morality grounded in limits doesn't need to invent its obligations. They follow from the arithmetic of a world that has only so much. If what goes around comes around, quite literally, then taking more than one's share is a kind of borrowing from everyone else in the cabin, and the cabin includes people not yet born. That is a moral claim, but it is one connected to scientific claims.
+
+Alongside it sits something that is stranger and more wonderful. As far as we know, life happens here and nowhere else. We have looked. We have pointed telescopes at thousands of other worlds and sent machines to dig in the dirt of Mars, and so far the universe has answered with a long and very beautiful silence. Carl Sagan once looked at a photograph of the earth taken from beyond Neptune, a single bluish pixel caught in a sunbeam, and wrote that it was the only home we've ever known.[^sagan] Maybe someday we'll find we have company. Until then, every living thing on this planet, from the oak tree to the octopus to the home health aide down the street, belongs to the only known instance of life in the cosmos. I can't think of a better reason to treat it with reverence, and it is a reason that doesn't require anyone to share my creed to feel its weight.
+
+Limits and uniqueness together give something like a moral grammar. Limits tell us what we must not do. Uniqueness tells us why it matters. Neither depends on a particular revelation, and both leave plenty of room for people to fill in the rest from their own traditions, which is perhaps the most a shared language can do.
+
+I'm not certain this is enough. A grammar is not yet a language, and people are rarely moved to sacrifice by arithmetic or astronomy alone. They are moved by stories, by love of particular places and particular people, and those are exactly the things that resist being made universal. Perhaps the work is less about finding one moral language for everyone and more about learning to translate between many, with the limits of the earth and the rarity of life as the words we all have in common. Whether that is possible, I don't know. It does seem better than leaving the conversation to the cowboys.
+
+## Sources
+
+- Boulding, Kenneth E. "The Economics of the Coming Spaceship Earth." In *Environmental Quality in a Growing Economy*, edited by Henry Jarrett, 3–14. Baltimore: Johns Hopkins Press for Resources for the Future, 1966.
+- Doughnut Economics Action Lab. "What Is the Doughnut?" Accessed November 30, 2026. <https://doughnuteconomics.org/doughnut>.
+- Francis. *Laudato Si': On Care for Our Common Home*. Vatican City: Libreria Editrice Vaticana, 2015. <https://www.vatican.va/content/francesco/en/encyclicals/documents/papa-francesco_20150524_enciclica-laudato-si.html>.
+- Raworth, Kate. *Doughnut Economics: Seven Ways to Think Like a 21st-Century Economist*. White River Junction, VT: Chelsea Green, 2017.
+- Rockström, Johan, Will Steffen, Kevin Noone, Åsa Persson, F. Stuart Chapin III, Eric F. Lambin, Timothy M. Lenton, et al. "A Safe Operating Space for Humanity." *Nature* 461 (2009): 472–75. <https://doi.org/10.1038/461472a>.
+- Sagan, Carl. *Pale Blue Dot: A Vision of the Human Future in Space*. New York: Random House, 1994.
+
+[^doughnut]: Doughnut Economics Action Lab, "What Is the Doughnut?," accessed November 30, 2026, <https://doughnuteconomics.org/doughnut>.
+
+[^boulding]: Kenneth E. Boulding, "The Economics of the Coming Spaceship Earth," in *Environmental Quality in a Growing Economy*, ed. Henry Jarrett (Baltimore: Johns Hopkins Press for Resources for the Future, 1966), 3–14.
+
+[^raworth]: Kate Raworth, *Doughnut Economics: Seven Ways to Think Like a 21st-Century Economist* (White River Junction, VT: Chelsea Green, 2017).
+
+[^rockstrom]: Johan Rockström et al., "A Safe Operating Space for Humanity," *Nature* 461 (2009): 472–75, <https://doi.org/10.1038/461472a>.
+
+[^francis]: Francis, *Laudato Si': On Care for Our Common Home* (Vatican City: Libreria Editrice Vaticana, 2015), §1, <https://www.vatican.va/content/francesco/en/encyclicals/documents/papa-francesco_20150524_enciclica-laudato-si.html>.
+
+[^sagan]: Carl Sagan, *Pale Blue Dot: A Vision of the Human Future in Space* (New York: Random House, 1994).

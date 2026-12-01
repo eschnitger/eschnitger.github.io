@@ -3,7 +3,7 @@ title: "The Invisible Hand of Luck"
 description: "Luck is one of the central causes of economic success, yet averages and hero stories both hide it, leaving underpaid workers to read the market's devaluation as a verdict on themselves."
 author: "Eric Schnitger"
 date: "2026-11-18"
-categories: [economics, inequality, luck, meritocracy, mobility, psychology, social change]
+categories: [economics, inequality, luck, meritocracy, mobility, psychology, social change, Branko Milanovic, Raj Chetty, Robert Frank, Moshe Adler, Sherwin Rosen, Michael Sandel, Michael Jordan, Shai Davidai, Thomas Gilovich, Melvin Lerner]
 draft: false
 ---
 

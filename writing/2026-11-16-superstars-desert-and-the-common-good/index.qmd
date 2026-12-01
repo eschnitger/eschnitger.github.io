@@ -3,7 +3,7 @@ title: "Superstars, Desert, and the Common Good"
 description: "Sherwin Rosen explains how small differences in talent become enormous differences in pay at the top. Michael Sandel asks whether anyone deserves them, and what a society that thinks they do loses."
 author: "Eric Schnitger"
 date: "2026-11-16"
-categories: [economics, wages, inequality, meritocracy, luck, philosophy, social change]
+categories: [economics, wages, inequality, meritocracy, luck, philosophy, social change, Sherwin Rosen, Michael Sandel, Paula England, Moshe Adler, Robert Frank, Philip Cook, Xavier Gabaix, Augustin Landier, Michael Jordan, Robert Nozick, John Rawls, Friedrich Hayek, Frank Knight, Aristotle]
 draft: false
 ---
 

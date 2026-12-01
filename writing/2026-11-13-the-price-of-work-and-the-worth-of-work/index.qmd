@@ -3,7 +3,7 @@ title: "The Price of Work and the Worth of Work"
 description: "Why does a home health aide earn less than a junior banker's bonus? On scarcity, effective demand, and the cultural judgments built into what we pay for work."
 author: "Eric Schnitger"
 date: "2026-11-13"
-categories: [economics, wages, labor, inequality, gender, care work, social change]
+categories: [economics, wages, labor, inequality, gender, care work, social change, Paula England, Asaf Levanon, Paul Allison]
 draft: false
 ---
 
