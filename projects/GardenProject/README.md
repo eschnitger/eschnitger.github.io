@@ -10,6 +10,7 @@ peppers. Drip rates and run times are derived from measured lateral spacing.
 | `garden_sheets.py` | Drawing only; every number comes from `garden_data` |
 | `garden_log.csv` | What you actually did: plantings, pulls, your own Rachio changes |
 | `garden_log.py` | Reads and checks the log |
+| `garden_reminders.py` | Adds a year's tasks and Rachio changes to Apple Reminders |
 | `webapp.py` | Bridge for the web page: runs the model in the browser (Pyodide) and returns JSON |
 | `index.qmd` | The project page on the site, an in-browser planner with its own log |
 
@@ -44,6 +45,22 @@ and `webapp.py` into the browser with Pyodide, so the page runs the same
 model. Its log is kept in the visitor's browser (download and load it as
 `garden_log.csv`), so nothing logged there is published. Render it with
 `quarto render projects/GardenProject/index.qmd` from the site root.
+
+## Apple Reminders
+
+On a Mac:
+
+    python3 garden_reminders.py 1 --dry-run   # list what would be added
+    python3 garden_reminders.py 1             # add them to the "Garden" list
+
+It adds each task and Rachio change, due at 9 AM on its day, and skips
+dates already past (`--all` keeps them). Each reminder's notes end with a
+`garden-id:` line, so a second run adds only what is new or moved. It never
+deletes anything. The first run asks for permission to use Reminders.
+
+On the website, the Tasks tab has an "Add to Reminders" button for iPhone,
+iPad or Mac. It copies the same list and runs a shortcut named
+"Garden Reminders", which you make once (the steps are on the page).
 
 `garden_out/` is generated and not tracked.
 
