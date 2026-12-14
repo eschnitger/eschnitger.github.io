@@ -12,6 +12,7 @@
   {
     "listing": "/projects/index.html",
     "items": [
+      "/projects/GardenProject/index.html",
       "/projects/ingenuity-flight-log/index.html",
       "/projects/temperature-animation/index.html",
       "/projects/road-paving/index.html",
