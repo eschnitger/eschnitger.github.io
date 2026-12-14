@@ -1,0 +1,27 @@
+# garden_log.csv . what you actually did. One row per event, any order.
+# Lines starting with # are ignored. Edit in Numbers or Excel, or by hand.
+#
+# A plot you never mention is assumed to follow the plan. Once you log a
+# planting in a plot for a season, log every planting in that plot for that
+# season: planned crops dated before your latest entry there, and not in the
+# log, are taken as never planted. The plan-vs-actual sheet lists them.
+#
+# action   plant   a crop went in (transplanted or direct sown) on this date
+#          pull    a crop came out; leave crop blank to clear the whole plot
+#          rachio  you changed a zone setting yourself. setting is kc,
+#                  root_depth or depletion; value is the number, or auto to
+#                  hand the setting back to the model
+#          note    free text, kept for the record
+# plot     L1 L2 M S annex containers. For rachio a station number 1-5 too
+# crop     python garden_data.py --crops lists the names
+# variety  optional; labels the bed maps
+# count    optional; plants, or seeds/cloves for row crops
+#
+# Examples (delete the leading # to use one):
+# 2026-10-22,S,plant,kale,Lacinato,4,,,
+# 2026-10-22,S,plant,broccoli,De Cicco,2,,,
+# 2027-03-20,M,plant,tomato,Cherokee Purple,2,,,went in M instead of S
+# 2027-07-05,M,pull,summer squash,,,,,mildew
+# 2027-07-12,2,rachio,,,,kc,0.70,M looked dry
+# 2027-08-01,2,rachio,,,,kc,auto,back to the model
+date,plot,action,crop,variety,count,setting,value,note

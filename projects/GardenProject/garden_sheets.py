@@ -32,7 +32,7 @@ from garden_data import (ANNEX, ANNEX_HILLS, CONTAINERS, CORN, EMITTER_GPH,
                         FAMILY_COLOUR, FAMILY_LABEL, FREQ_CLASS, GRIDS,
                         MONTHS, PALETTE, PLOTS, PLOT_ORDER, PULSES,
                         ROTATION, ROTATION_YEARS, STATION_LABEL,
-                        SUCCESSIONS, VALVES, VALVE_NOTES, area_sqft,
+                        SUCCESSIONS, area_sqft,
                         counts, freq_label, layout, plot_of,
                         station_schedule, tasks)
 
@@ -273,8 +273,8 @@ def draw_bands(ax, plot, bands):
                path_effects=HALO)
 
 
-def panel_sections(key, family, season):
-   c = counts(key, family)
+def panel_sections(key, family, season, year=None):
+   c = counts(key, family, year)
    S = []
 
    def sec(lat, title, plants, win_key, extra=None):
@@ -322,7 +322,7 @@ def panel_sections(key, family, season):
            "sweet potatoes", "vines may run west into shade")
        sec("L1", "BUSH BEANS", "sown Mar 20", "bush beans")
    else:
-       for b in G.allium_bands(key):
+       for b in G.allium_bands(key, year):
            wk = {"pea": "snap peas", "garlic": "garlic", "onion": "onions",
                  "root": "carrots + radish"}[b["key"]]
            sec(f'L{b["lat"]}', b["title"],
@@ -396,7 +396,7 @@ NOTES = {
 def plot_map(outdir, year, key, season="winter"):
    plot, grid = PLOTS[key], GRIDS[key]
    fam = ROTATION[year][key]
-   plants, bands = layout(key, fam, season)
+   plants, bands = layout(key, fam, season, year)
    st = plot["station"]
    tag = " . JUNE TO OCTOBER" if season == "summer" else ""
    fig = page()
@@ -417,7 +417,7 @@ def plot_map(outdir, year, key, season="winter"):
    draw_plants(ax, plot, plants)
    draw_bands(ax, plot, bands)
    if PANEL:
-       draw_panel(fig, panel_sections(key, fam, season))
+       draw_panel(fig, panel_sections(key, fam, season, year))
    sched = station_schedule(st, year)
    peak = max(sched, key=lambda t: t[0] * t[1])
    fig.text(m(), 0.845,
@@ -699,9 +699,10 @@ def fig_schedule(outdir, year):
    hi = max(max(v) for v in weekly.values()) or 1
    norm, cmap = Normalize(0, hi), plt.get_cmap("YlGnBu")
    fig = page()
-   header(fig, f"DRIP SCHEDULE . ROTATION YEAR {year}",
-          f'{ROTATION_YEARS[year]} . one 4:30 am start, stations sequential '
-          f'. minutes derived from each plot\'s own application rate')
+   header(fig, f"DRIP SCHEDULE TARGETS . ROTATION YEAR {year}",
+          f'{ROTATION_YEARS[year]} . what each zone should get, with no rain '
+          f'. the Rachio sheets tune Flex Daily to this, and it is the Fixed '
+          f'schedule fallback')
    left, top = 0.165, 0.755
    w, h = (1 - m() - left) / 12, 0.082
    for k, mon in enumerate(MONTHS):
@@ -737,8 +738,9 @@ def fig_schedule(outdir, year):
    fig.text(left - 0.012, y + h / 2, "BALL VALVES\nBed L, manual",
             fontsize=fs(6.8), ha="right", va="center", weight="bold",
             color="#8a2f2f")
+   vstate, vnotes = G.valves(year), G.valve_notes(year)
    for k in range(12):
-       state = VALVES[year][k]
+       state = vstate[k]
        shut = "none" if state == "both" else ("L1" if state == "L2" else "L2")
        rect(fig, left + k * w, y, w, h,
             facecolor="#f6f2ea" if state == "both" else "#f2dcdc",
@@ -748,7 +750,7 @@ def fig_schedule(outdir, year):
                 ha="center", va="center", color="#333")
        fig.text(cx, y + h * 0.42, f"shut {shut}", fontsize=fs(6.2),
                 ha="center", va="center", color="#8a2f2f", weight="bold")
-       note = VALVE_NOTES.get((year, k))
+       note = vnotes.get(k)
        if note:
            fig.text(cx, y + h * 0.16, note, fontsize=fs(5.4), ha="center",
                     va="center", color="#8a2f2f", style="italic")
@@ -1039,6 +1041,290 @@ def fig_schematic(outdir):
    save(fig, outdir, "05_schematic")
 
 
+# ======================================================================
+# RACHIO
+# ======================================================================
+
+
+def fig_rachio_setup(outdir):
+   """Once-only settings, and how Flex Daily turns them into runs."""
+   fig = page()
+   header(fig, "RACHIO SETUP . ENTER ONCE",
+          "Flex Daily on the beds and annex, Fixed on the pots . the yearly "
+          "sheets give each zone's advanced values and the dates to change "
+          "them")
+   x0, x1, x2 = m(), m() + 0.17, m() + 0.53
+   y, lh = 0.80, 0.0265
+   for lbl, x in (("SETTING", x0), ("VALUE", x1), ("WHY", x2)):
+       fig.text(x, y, lbl, fontsize=fs(7), weight="bold", color="#6b4f2a")
+   y -= lh * 1.15
+   for i, (name, val, why) in enumerate(G.RACHIO_GLOBAL):
+       if i % 2 == 0:
+           rect(fig, x0 - 0.006, y - lh * 0.42, 1 - 2 * m() + 0.012,
+                lh * 0.88, facecolor="#f4f1ea", edgecolor="none")
+       fig.text(x0, y, name, fontsize=fs(7.4), va="center", weight="bold")
+       fig.text(x1, y, val, fontsize=fs(7.0), va="center", color="#222")
+       fig.text(x2, y, why, fontsize=fs(6.8), va="center", color="#555")
+       y -= lh
+
+   y -= 0.02
+   fig.text(x0, y, "ADVANCED ZONE SETTINGS THAT NEVER CHANGE", fontsize=fs(8),
+            weight="bold", color="#6b4f2a", va="center")
+   y -= lh * 1.1
+   for st in (1, 2, 3, 5):
+       z = G.rachio_zone(st, 1)
+       fig.text(x0, y, f'station {st} . {z["label"]}', fontsize=fs(7.2),
+                va="center", weight="bold")
+       fig.text(x1, y, f'Nozzle Inches Per Hour {z["rate"]:.2f} . '
+                f'Efficiency {G.RACHIO_EFF:.2f} . Available Water '
+                f'{G.RACHIO_AWC:.2f} . Area {z["area"]} sq ft',
+                fontsize=fs(7.0), va="center", color="#222")
+       y -= lh
+   c = CONTAINERS
+   fig.text(x0, y, "station 4 . containers", fontsize=fs(7.2), va="center",
+            weight="bold")
+   fig.text(x1, y, f'Fixed schedule, so none of these apply . '
+            f'{c["count"]} pots on {c["dripper_gph"]:g} gph drippers',
+            fontsize=fs(7.0), va="center", color="#222")
+
+   footer(fig, [
+       "How Flex Daily decides: each day it subtracts reference ET x Crop "
+       "Coefficient from the zone, adds any rain, and waters once the "
+       "deficit reaches Root Depth x Available Water x Allowed Depletion.",
+       "Each run refills exactly that deficit, so Root Depth and Allowed "
+       "Depletion set HOW MUCH per run, and Crop Coefficient sets HOW OFTEN. "
+       "You never type minutes.",
+       "The Root Depths here are effective depths of a few inches, sized so "
+       "summer runs land 2 to 3 days apart. Drip wets a narrow column, so "
+       "the real roots reaching deeper does not change this.",
+       "Nozzle Inches Per Hour is the measured rate of each bed's own "
+       "emitter grid, not Rachio's drip default. Bed M is faster because its "
+       "five laterals sit 11 in apart.",
+       "Check the result in Rachio's calendar view a week after each change. "
+       "Too dry: raise the Crop Coefficient 10 percent. Puddling or "
+       "runoff: lower the Root Depth."])
+   save(fig, outdir, "06_rachio_setup")
+
+
+def fig_rachio(outdir, year):
+   """The year's settings grid: coefficient and predicted runs per month,
+   with a marker wherever something must be changed in the app."""
+   zones = {st: G.rachio_zone(st, year) for st in (1, 2, 3, 5)}
+   pots = G.container_schedule()
+   fig = page()
+   header(fig, f"RACHIO SETTINGS . ROTATION YEAR {year}",
+          f'{ROTATION_YEARS[year]} . big number = Crop Coefficient to set . '
+          f'below it, what Flex Daily should then do in a typical month')
+   left, top = 0.175, 0.83
+   w = (1 - m() - left) / 12
+   h = 0.112
+   for k, mon in enumerate(MONTHS):
+       fig.text(left + (k + 0.5) * w, top + 0.024, mon, fontsize=fs(8.6),
+                weight="bold", ha="center", va="center")
+   rows = [(st, zones[st]) for st in (1, 2, 3)] + [(4, None), (5, zones[5])]
+   for r, (st, z) in enumerate(rows):
+       y = top - (r + 1) * h
+       if z is None:
+           fig.text(left - 0.012, y + h / 2,
+                    "station 4\ncontainers\nFIXED schedule", fontsize=fs(6.9),
+                    ha="right", va="center", weight="bold")
+       else:
+           oct_ = next((mo for mo in z["months"] if mo["on"]), None)
+           depth = (f'RD {oct_["rd"]:g} in . AD {oct_["mad"]}%'
+                    if oct_ else "")
+           fig.text(left - 0.012, y + h / 2,
+                    f'station {st}\n{z["label"]}\n'
+                    + (f'{" + ".join(z["families"])}\n'
+                       if st != 5 else "")
+                    + depth,
+                    fontsize=fs(6.6), ha="right", va="center", weight="bold")
+       prev = None
+       for k in range(12):
+           cx, cy = left + (k + 0.5) * w, y + h / 2
+           if z is None:
+               ev, mins = pots[k]
+               changed = (ev, mins) != prev
+               prev = (ev, mins)
+               rect(fig, left + k * w, y, w, h, facecolor="#eef3f7",
+                    edgecolor="white", lw=1.5)
+               fig.text(cx, cy + h * 0.14, "daily" if ev == 7 else
+                        f"{ev:g} d/wk", fontsize=fs(7.4), ha="center",
+                        va="center", weight="bold", color="#2f5d8a")
+               fig.text(cx, cy - h * 0.16, f"{mins} min", fontsize=fs(6.6),
+                        ha="center", va="center", color="#333")
+           else:
+               mo = z["months"][k]
+               if not mo["on"]:
+                   changed = prev is None or prev["on"]
+                   rect(fig, left + k * w, y, w, h, facecolor="#f2f2f2",
+                        edgecolor="white", lw=1.5)
+                   fig.text(cx, cy, "off\nschedule", fontsize=fs(6.2),
+                            ha="center", va="center", style="italic",
+                            color="#888")
+               else:
+                   changed = (prev is None or not prev["on"]
+                              or mo["kc"] != prev["kc"]
+                              or mo["rd"] != prev["rd"])
+                   col = FAMILY_COLOUR.get(mo["fams"][0], "#d98a5f")
+                   rect(fig, left + k * w, y, w, h, facecolor=col,
+                        alpha=0.10 + 0.25 * min(1, mo["kc"]),
+                        edgecolor="white", lw=1.5)
+                   fig.text(cx, cy + h * 0.20, f'{mo["kc"]:.2f}',
+                            fontsize=fs(9.2), ha="center", va="center",
+                            weight="bold", color="#222")
+                   days, mins = mo["run"]
+                   fig.text(cx, cy - h * 0.08,
+                            f'every {days:.1f} d' if days < 9.95
+                            else "rain only", fontsize=fs(6.0),
+                            ha="center", va="center", color="#333")
+                   fig.text(cx, cy - h * 0.28, f"{mins} min",
+                            fontsize=fs(6.0), ha="center", va="center",
+                            color="#333")
+                   if mo["own"]:
+                       fig.text(cx, y + h * 0.08, "yours", fontsize=fs(5.4),
+                                ha="center", va="bottom", color="#2f5d8a",
+                                weight="bold", style="italic")
+                   if prev is not None and prev["on"] and \
+                           mo["rd"] != prev["rd"]:
+                       fig.text(cx, y + h * 0.93, f'RD {mo["rd"]:g}',
+                                fontsize=fs(5.4), ha="center", va="top",
+                                color="#8a2f2f", weight="bold")
+               prev = mo
+           if changed:
+               rect(fig, left + k * w + 0.002, y + 0.003, w - 0.004,
+                    h - 0.006, facecolor="none", edgecolor="#8a2f2f",
+                    lw=1.3)
+   footer(fig, [
+       "A red outline means change something in the app on the 1st of that "
+       "month; the edit log lists exactly what. Unoutlined months keep the "
+       "previous value.",
+       "Predicted runs assume a typical month of CIMIS zone 9 weather with no "
+       "rain. Real runs will drift with heat and rain, which is the point of "
+       "Flex Daily. 'rain only' means runs 10 or more days apart.",
+       "Station 1 serves both Bed L halves on one solenoid, so it carries "
+       "the thirstier half's coefficient and the shallower root depth. A "
+       "shut ball valve does not change Rachio at all.",
+       "The drip schedule targets sheet is the Fixed schedule fallback if "
+       "Flex Daily ever misbehaves: one Fixed schedule per station, with "
+       "those minutes, edited monthly."])
+   save(fig, outdir, f"y{year}_rachio")
+
+
+def fig_rachio_edits(outdir, year):
+   rows = G.rachio_edits(year)
+   fig = page()
+   header(fig, f"RACHIO EDIT LOG . YEAR {year}",
+          f'{ROTATION_YEARS[year]} . every change to make in the app, in '
+          f'date order . tick each one off')
+   x_when, x_st, x_what, x_why = m(), m() + 0.075, m() + 0.135, m() + 0.66
+   y = 0.795
+   lh = min(0.0215, 0.60 / max(1, len(rows)))
+   for lbl, x in (("WHEN", x_when), ("STATION", x_st), ("CHANGE", x_what),
+                  ("WHY", x_why)):
+       fig.text(x, y, lbl, fontsize=fs(7), weight="bold", color="#6b4f2a")
+   y -= lh * 1.25
+   for i, (when, st, what, why) in enumerate(rows):
+       if i % 2 == 0:
+           rect(fig, x_when - 0.006, y - lh * 0.42, 1 - 2 * m() + 0.012,
+                lh * 0.9, facecolor="#f4f1ea", edgecolor="none")
+       key = any(s in what for s in ("ball valve", "remove", "add the",
+                                     "OFF every"))
+       mine = what.startswith(("you ", "back to the model"))
+       fig.text(x_when, y, f"[ ]  {when:%b} {when.day}", fontsize=fs(6.6), va="center",
+                weight="bold", color="#6b4f2a")
+       fig.text(x_st, y, f"{st}", fontsize=fs(6.6), va="center",
+                weight="bold")
+       fig.text(x_what, y, what, fontsize=fs(6.5), va="center",
+                color="#8a2f2f" if key else "#2f5d8a" if mine else "#222",
+                weight="bold" if key else "normal",
+                style="italic" if mine else "normal")
+       fig.text(x_why, y, why, fontsize=fs(6.2), va="center", color="#555")
+       y -= lh
+   footer(fig, [
+       "Advanced values live under Zones, then the zone, then Edit, then "
+       "Advanced. Crop Coefficient needs its lock icon ON (Static) or Rachio "
+       "will overwrite it on the 1st of each month.",
+       "Removing a zone from a Flex schedule stops its runs but keeps its "
+       "settings, so adding it back needs only the values listed on that "
+       "line.",
+       "Containers are a Fixed schedule: edit its days and its duration.",
+       "Blue italic lines are your own changes from garden_log.csv. While "
+       "you hold a setting the model leaves it out of its lines; log value "
+       "auto to hand it back."])
+   save(fig, outdir, f"y{year}_rachio_edits")
+
+
+def fig_actual(outdir):
+   """Plan versus garden_log.csv: the rotation as planned and as it now
+   stands, then everything the log changed or could not use."""
+   notes = G.actual_report()
+   fig = page()
+   header(fig, "PLAN VERSUS WHAT YOU DID",
+          f'{len(G.LOG_ROWS)} rows in garden_log.csv . '
+          f'{len(G.LOG_PLANTINGS)} plantings . every other sheet already '
+          f'uses the blend')
+   left, top = 0.175, 0.80
+   w, h = (0.62 - left) / 4, 0.048
+   for j, k in enumerate(PLOT_ORDER):
+       fig.text(left + (j + 0.5) * w, top + 0.02, k, fontsize=fs(8.6),
+                weight="bold", ha="center", va="center")
+   for i, y in enumerate(sorted(ROTATION)):
+       yy = top - (i + 1) * h
+       fig.text(left - 0.012, yy + h / 2, f"year {y}", fontsize=fs(7.4),
+                ha="right", va="center", weight="bold")
+       for j, k in enumerate(PLOT_ORDER):
+           now, plan = ROTATION[y][k], G.ROTATION_PLAN[y][k]
+           rect(fig, left + j * w, yy, w, h, facecolor=FAMILY_COLOUR[now],
+                alpha=0.35, edgecolor="#8a2f2f" if now != plan else "white",
+                lw=1.6 if now != plan else 1.5)
+           fig.text(left + (j + 0.5) * w, yy + h * 0.62, now,
+                    fontsize=fs(7.2), ha="center", va="center",
+                    weight="bold")
+           fig.text(left + (j + 0.5) * w, yy + h * 0.27,
+                    "as planned" if now == plan else f"plan: {plan}",
+                    fontsize=fs(5.8), ha="center", va="center",
+                    color="#555" if now == plan else "#8a2f2f")
+   fig.text(0.65, top + 0.02, "HOW THE BLEND WORKS", fontsize=fs(7.4),
+            weight="bold", color="#6b4f2a", va="center")
+   how = ["A plot you never log follows the plan.",
+          "A plot you log uses your plantings and dates. Planned",
+          "crops after your latest entry there are still expected;",
+          "earlier ones you did not log are taken as not planted.",
+          "A logged crop stays in as long as the plan would keep",
+          "it, counted from your date, unless you log a pull.",
+          "The family you mostly grew sets the plot's year, and",
+          "later years are re-planned to keep each family away",
+          "from where it last grew for as long as possible.",
+          "Water follows crop age, so late plantings peak late."]
+   for n, line in enumerate(how):
+       fig.text(0.65, top - 0.008 - n * 0.0195, line, fontsize=fs(6.3),
+                va="top", color="#333")
+   y = top - 4 * h - 0.06
+   fig.text(m(), y, "WHAT THE LOG CHANGED", fontsize=fs(7.4),
+            weight="bold", color="#6b4f2a", va="center")
+   y -= 0.026
+   if not notes:
+       fig.text(m(), y, "Nothing yet: garden_log.csv is empty, so every sheet "
+                "is the plan.", fontsize=fs(6.8), va="center",
+                style="italic", color="#555")
+   lh = min(0.0195, (y - 0.12) / max(1, len(notes)))
+   colour = {"problem": "#b02a2a", "rotation": "#8a2f2f",
+             "re-planned": "#8a2f2f", "your settings": "#2f5d8a"}
+   for yr, kind, text in notes[:40]:
+       fig.text(m(), y, f'{"year " + str(yr) if yr else ""}', fontsize=fs(6.3),
+                va="center", weight="bold", color="#6b4f2a")
+       fig.text(m() + 0.055, y, kind, fontsize=fs(6.3), va="center",
+                weight="bold", color=colour.get(kind, "#555"))
+       fig.text(m() + 0.155, y, text, fontsize=fs(6.3), va="center",
+                color="#222")
+       y -= lh
+   if len(notes) > 40:
+       fig.text(m(), y, f"... and {len(notes) - 40} more: python "
+                f"garden_data.py --actual", fontsize=fs(6.3), va="center",
+                style="italic")
+   save(fig, outdir, "07_plan_vs_actual")
+
+
 def main():
    global PDF, WRITE_IMAGES, PAGE, DPI, MARGIN, SCALE_DENOM, PANEL
    ap = argparse.ArgumentParser()
@@ -1069,10 +1355,14 @@ def main():
        fig_seed_order(a.outdir)
        fig_annex(a.outdir)
        fig_schematic(a.outdir)
+       fig_rachio_setup(a.outdir)
+       fig_actual(a.outdir)
        for y in years:
            print(f"year {y}:")
            garden_plan(a.outdir, y)
            fig_schedule(a.outdir, y)
+           fig_rachio(a.outdir, y)
+           fig_rachio_edits(a.outdir, y)
            fig_tasks(a.outdir, y)
            for key in PLOT_ORDER:
                plot_map(a.outdir, y, key)
