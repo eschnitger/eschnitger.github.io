@@ -29,6 +29,8 @@ Log what you really do in `garden_log.csv` (instructions are at the top of
 the file). Every sheet and command then blends it with the plan:
 
 - A plot you never log follows the plan.
+- A `skip` row drops one planned crop you never planted (say, the winter
+  cover) and leaves the rest of that plot on the plan.
 - In a plot you do log, your crops, dates, counts and varieties replace
   the plan's.
 - Water demand follows each crop's age, so a late planting peaks late, and

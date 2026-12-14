@@ -17,7 +17,7 @@ DEFAULT_PATH = os.path.join(HERE, "garden_log.csv")
 
 FIELDS = ["date", "plot", "action", "crop", "variety", "count", "setting",
          "value", "note"]
-ACTIONS = ("plant", "pull", "rachio", "note")
+ACTIONS = ("plant", "pull", "skip", "rachio", "note")
 PLOTS = ("L1", "L2", "M", "S", "annex")
 STATION_OF = {"L1": 1, "L2": 1, "M": 2, "S": 3, "annex": 5}
 SETTINGS = {"kc": "Crop Coefficient", "root_depth": "Root Depth",
@@ -107,8 +107,8 @@ def load(path=DEFAULT_PATH):
            continue
        row["plot"] = p
        row["station"] = STATION_OF.get(p)
-       if action == "plant" and not row["crop"]:
-           bad("plant row has no crop, row skipped")
+       if action in ("plant", "skip") and not row["crop"]:
+           bad(f"{action} row has no crop, row skipped")
            continue
        if r["count"]:
            try:

@@ -992,18 +992,28 @@ def tasks(year):
            f'{cc["mini"] * 2} seeds at {cc["mini"]} trellis positions, thin '
            f'to 1 each', "direct")
 
-   # cover crop on the two resting plots
-   rest = plots_of("nightshade") + plots_of("cucurbit")
+   # cover crop on the two resting plots, unless the log says it was
+   # skipped (or replaced) there this year
+   def has_cover(k):
+       return any(p["crop"] == "winter cover" and p["year"] == year
+                  for p in timeline(k))
+   rest = [k for k in plots_of("nightshade") + plots_of("cucurbit")
+           if has_cover(k)]
    ra = sum(area_sqft(PLOTS[k]) for k in rest)
-   add("Nov 5 to 15", f'broadcast winter cover crop into {" and ".join(rest)}',
-       f'{ra:.0f} sq ft, about {ra * 0.17:.0f} oz of bell bean, vetch and '
-       f'oat mix', "direct")
-   add("mid Feb", "chop the winter cover crop in at flowering",
-       f'{ra:.0f} sq ft, at flowering and not before', "cultivate")
+   if rest:
+       add("Nov 5 to 15",
+           f'broadcast winter cover crop into {" and ".join(rest)}',
+           f'{ra:.0f} sq ft, about {ra * 0.17:.0f} oz of bell bean, vetch '
+           f'and oat mix', "direct")
+       add("mid Feb", "chop the winter cover crop in at flowering",
+           f'{ra:.0f} sq ft, at flowering and not before', "cultivate")
 
    # annex, the same every year
-   add("Nov, week 1", "clear ALL annex vine debris, then sow cover crop",
-       "160 sq ft, ~1.5 lb cowpeas. Squash bugs overwinter in the debris",
+   annex_cover = has_cover("annex")
+   add("Nov, week 1", "clear ALL annex vine debris" +
+       (", then sow cover crop" if annex_cover else ""),
+       ("160 sq ft, ~1.5 lb cowpeas. " if annex_cover else "") +
+       "Squash bugs overwinter in the debris",
        "cultivate")
    add("Feb", "order melon and pumpkin seed, corn, and sweet potato slips",
        "slips sell out by February", "buy")
@@ -1057,6 +1067,8 @@ PULSES = [("carrots", "two 5 min pulses daily", "10 to 14 days"),
 #         planned crops dated after your latest entry are still expected,
 #         and planned crops dated before it that you did not log are taken
 #         as never planted;
+#       - a skip row drops a planned crop you never planted that season,
+#         without touching anything else in the plot;
 #       - a crop you log runs as long as the plan would have run it, from
 #         YOUR date, unless you log when it came out;
 #       - whatever family you mostly grew in a plot becomes that plot's
@@ -1089,7 +1101,7 @@ def _planned_span(crop):
 def _log_plantings():
    out = []
    for r in LOG_ROWS:
-       if r["action"] not in ("plant", "pull"):
+       if r["action"] not in ("plant", "pull", "skip"):
            continue
        name = crop_name(r["crop"]) if r["crop"] else None
        if r["crop"] and name is None:
@@ -1218,6 +1230,19 @@ def timeline(key):
                _note(y, "mixed", f'{key}: {p["crop"]} ({f}) planted in a '
                      f'{ROTATION[y][key]} year')
        out += logged
+   for r in LOG_ROWS:
+       if r["action"] != "skip" or r["plot"] != key or not r["crop"]:
+           continue
+       y = rot_year(r["date"])
+       gone = [p for p in out if p["source"] == "plan"
+               and p["crop"] == r["crop"] and rot_year(p["start"]) == y]
+       if gone:
+           out = [p for p in out if p not in gone]
+           _note(y, "skipped", f'{key}: planned {r["crop"]} '
+                 f'({gone[0]["start"]:%b %d}) was not planted')
+       else:
+           _note(y, "problem", f'line {r["line"]}: skip of {r["crop"]} in '
+                 f'{key} matched nothing planned in year {y}')
    for r in LOG_ROWS:
        if r["action"] != "pull" or r["plot"] != key:
            continue
