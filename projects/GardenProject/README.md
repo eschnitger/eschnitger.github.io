@@ -8,13 +8,32 @@ peppers. Drip rates and run times are derived from measured lateral spacing.
 |---|---|
 | `garden_data.py` | Everything you edit: bed geometry, rotation, water targets, varieties, layouts, task calendar |
 | `garden_sheets.py` | Drawing only; every number comes from `garden_data` |
+| `garden_log.csv` | What you actually did: plantings, pulls, your own Rachio changes |
+| `garden_log.py` | Reads and checks the log |
 
 ```bash
 pip install matplotlib
 python garden_data.py             # summary table
 python garden_data.py --tasks 1   # year-one task list
+python garden_data.py --rachio 1  # year-one Rachio settings and edit log
+python garden_data.py --actual    # plan versus the log, re-planned rotation
+python garden_data.py --crops     # crop names the log understands
 python garden_sheets.py --scale-denom 16   # PDF + PNG/SVG into garden_out/
 ```
+
+## Plan plus reality
+
+Log what you really do in `garden_log.csv` (instructions are at the top of
+the file). Every sheet and command then blends it with the plan:
+
+- A plot you never log follows the plan.
+- In a plot you do log, your crops, dates, counts and varieties replace
+  the plan's.
+- Water demand follows each crop's age, so a late planting peaks late, and
+  the Rachio edit list and ball valves move with it.
+- A Rachio setting you log stays yours until you log `auto`.
+- If a plot ends up growing a different family, later years of the rotation
+  are re-planned. Sheet `07_plan_vs_actual` shows what changed.
 
 `garden_out/` is generated and not tracked.
 
