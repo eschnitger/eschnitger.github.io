@@ -1,5 +1,5 @@
 """
-garden_data.py . Altadena CA 91104 . zone 10b
+garden_data.py . Altadena CA . zone 10b
 
 Everything you would ever edit: bed geometry, varieties, water targets,
 the rotation, and the task calendar. No drawing code. Runnable on its
@@ -667,8 +667,8 @@ HINTS = {
        tom=[(1, 1), (1, 3), (1, 5), (4, 2), (4, 4), (4, 6)],
        pep=[(2, 1), (2, 3), (2, 5)], herb=[3]),
    ("nightshade", "S"): dict(
-       tom=[(1, 1), (1, 3), (1, 5), (1, 7), (4, 2), (4, 4), (4, 6)],
-       pep=[(2, 1), (2, 3), (2, 5), (2, 7)], herb=[3]),
+       tom=[(1, 1), (1, 3), (1, 5), (4, 2), (4, 4), (4, 6), (1, 6)],
+       pep=[(2, 1), (2, 3), (2, 5), (2, 6)], herb=[3]),
    ("nightshade", "M"): dict(
        tom=[(1, 1), (1, 3), (1, 5), (1, 7), (1, 9),
             (5, 2), (5, 4), (5, 6), (5, 8)],
@@ -679,17 +679,17 @@ HINTS = {
        cuc=[(1, 1), (1, 3), (1, 5)], mini=[(1, 2), (1, 4)],
        sq=[(2, 1), (2, 6)]),
    ("cucurbit", "S"): dict(
-       cuc=[(1, 1), (1, 3), (1, 5), (1, 7)], mini=[(1, 2), (1, 4)],
+       cuc=[(1, 1), (1, 3), (1, 5), (1, 6)], mini=[(1, 2), (1, 4)],
        sq=[(3, 2), (3, 6)]),
    ("cucurbit", "M"): dict(
        cuc=[(1, 1), (1, 3), (1, 5), (1, 7), (1, 9)], mini=[(1, 2), (1, 6)],
-       sq=[(3, 2), (3, 6), (3, 10), (5, 4), (5, 8)]),
+       sq=[(3, 2), (3, 6), (3, 9), (5, 4), (5, 8)]),
 
    ("brassica", "Lhalf"): dict(
        big=[(1, 1), (1, 3), (1, 5), (4, 1), (4, 3), (4, 5)],
        spin=[2], grn=[3]),
    ("brassica", "S"): dict(
-       big=[(1, 1), (1, 3), (1, 5), (1, 7), (4, 1), (4, 3), (4, 5), (4, 7)],
+       big=[(1, 1), (1, 3), (1, 5), (4, 2), (4, 4), (4, 6), (1, 6), (4, 1)],
        spin=[2], grn=[3]),
    ("brassica", "M"): dict(
        big=[(1, 1), (1, 3), (1, 5), (1, 7), (1, 9),
@@ -792,7 +792,7 @@ def layout(key, family, season="winter", year=None):
    def xy(l, e):
        # Clamps or wraps 1-based lateral and emitter indices to available bounds
        safe_l = max(0, min(l - 1, len(lat) - 1))
-       safe_e = (e - 1) % len(em) if len(em) > 0 else 0
+       safe_e = max(0, min(e - 1, len(em) - 1))
        return em[safe_e], lat[safe_l]
 
    def put(slot, cells, defaults, colour_key):
@@ -935,90 +935,96 @@ def tasks(year):
    def add(when, action, units, kind=""):
        R.append(dict(when=when, action=action, units=units, kind=kind))
 
-   b, a = plot_of(year, "brassica"), plot_of(year, "allium")
-   n_, c = plot_of(year, "nightshade"), plot_of(year, "cucurbit")
+   # Normally one plot per family. A log can leave a family with no
+   # plot (its tasks drop out) or with two (each gets its own).
+   def plots_of(fam):
+       return [k for k in PLOT_ORDER if ROTATION[year][k] == fam]
 
    # brassicas
-   cb = counts(b, "brassica", year)
-   add("Sep 5 to 12", f"start brassicas in trays for {b}",
-       f'{cb["large"]} plants: {brassica_mix(cb["large"])}. '
-       f'Sow {trays(cb["large"])} cells', "tray")
-   add("Oct 1 on", f"direct sow lettuce and Asian greens in {b}",
-       f'{cb["greens"]} positions, resown every 3 weeks to mid Feb', "direct")
-   add("Oct 15 on", f"direct sow spinach in {b}",
-       f'{cb["spinach"]} positions, ~20 seeds each, every 2 to 3 weeks',
-       "direct")
-   add("Oct 15 to 25", f"transplant brassicas into {b}",
-       f'{cb["large"]} plants on the outer laterals, row cover on', "plant")
-   add("mid Jan", "last spinach sowing of the season",
-       "later sowings bolt before they are worth eating", "direct")
-   add("late May", f"clear {b}, broadcast buckwheat",
-       f'{area_sqft(PLOTS[b]):.0f} sq ft, about '
-       f'{area_sqft(PLOTS[b]) * 0.04:.1f} oz', "direct")
-   add("early Jul", f"chop buckwheat, sow cowpeas in {b}",
-       f'{area_sqft(PLOTS[b]):.0f} sq ft, about '
-       f'{area_sqft(PLOTS[b]) * 0.08:.1f} oz', "direct")
+   for n_b, b in enumerate(plots_of("brassica")):
+       cb = counts(b, "brassica", year)
+       add("Sep 5 to 12", f"start brassicas in trays for {b}",
+           f'{cb["large"]} plants: {brassica_mix(cb["large"])}. '
+           f'Sow {trays(cb["large"])} cells', "tray")
+       add("Oct 1 on", f"direct sow lettuce and Asian greens in {b}",
+           f'{cb["greens"]} positions, resown every 3 weeks to mid Feb', "direct")
+       add("Oct 15 on", f"direct sow spinach in {b}",
+           f'{cb["spinach"]} positions, ~20 seeds each, every 2 to 3 weeks',
+           "direct")
+       add("Oct 15 to 25", f"transplant brassicas into {b}",
+           f'{cb["large"]} plants on the outer laterals, row cover on', "plant")
+       add("mid Jan", "last spinach sowing of the season",
+           "later sowings bolt before they are worth eating", "direct")
+       add("late May", f"clear {b}, broadcast buckwheat",
+           f'{area_sqft(PLOTS[b]):.0f} sq ft, about '
+           f'{area_sqft(PLOTS[b]) * 0.04:.1f} oz', "direct")
+       add("early Jul", f"chop buckwheat, sow cowpeas in {b}",
+           f'{area_sqft(PLOTS[b]):.0f} sq ft, about '
+           f'{area_sqft(PLOTS[b]) * 0.08:.1f} oz', "direct")
 
    # alliums and roots
-   ca = counts(a, "allium", year)
-   lb = 1.0 if ca["garlic"] > 30 else 0.5
-   add("Sep", "order softneck garlic before it sells out",
-       f'{ca["garlic"]} cloves from ~{math.ceil(ca["garlic"] / 5)} bulbs, '
-       f'so order {lb:g} lb', "buy")
-   add("Sep 10", f"start onions in trays for {a}",
-       f'{ca["onion"]} plants. Sow {trays(ca["onion"])} cells', "tray")
-   add("Sep 15 on", f"direct sow carrots in {a}",
-       f'{ca["carrot"]} carrots total, in 6 sowings of '
-       f'~{max(1, round(ca["carrot"] / 6))} seeds', "direct")
-   add("Sep 15 on", "direct sow radish between the carrot sowings",
-       f'{band_count("radish", PLOTS[a]["length"])} positions per round, '
-       f'4 in apart, marking the rows', "direct")
-   add("Oct 25", f"plant garlic in {a}, double row 3 in either side",
-       f'{ca["garlic"]} cloves, 6 in apart', "plant")
-   add("Oct 25", f"direct sow snap peas in {a} at the trellis",
-       f'{ca["pea"]} seeds, 3 in apart', "direct")
-   add("Nov 10 to 20", f"transplant onions into {a}",
-       f'{ca["onion"]} plants, 5 in apart in a double row', "plant")
-   add("Mar 20", f"pull spent peas, direct sow bush beans in {a}",
-       f'{band_count("bean", PLOTS[a]["length"])} seeds, 6 in apart',
-       "direct")
-   add("Jun 1 to 10", f"plant sweet potato slips in {a}",
-       "8 slips at 18 in, into the vacated garlic and onion bands", "plant")
+   for n_a, a in enumerate(plots_of("allium")):
+       ca = counts(a, "allium", year)
+       lb = 1.0 if ca["garlic"] > 30 else 0.5
+       add("Sep", "order softneck garlic before it sells out",
+           f'{ca["garlic"]} cloves from ~{math.ceil(ca["garlic"] / 5)} bulbs, '
+           f'so order {lb:g} lb', "buy")
+       add("Sep 10", f"start onions in trays for {a}",
+           f'{ca["onion"]} plants. Sow {trays(ca["onion"])} cells', "tray")
+       add("Sep 15 on", f"direct sow carrots in {a}",
+           f'{ca["carrot"]} carrots total, in 6 sowings of '
+           f'~{max(1, round(ca["carrot"] / 6))} seeds', "direct")
+       add("Sep 15 on", "direct sow radish between the carrot sowings",
+           f'{band_count("radish", PLOTS[a]["length"])} positions per round, '
+           f'4 in apart, marking the rows', "direct")
+       add("Oct 25", f"plant garlic in {a}, double row 3 in either side",
+           f'{ca["garlic"]} cloves, 6 in apart', "plant")
+       add("Oct 25", f"direct sow snap peas in {a} at the trellis",
+           f'{ca["pea"]} seeds, 3 in apart', "direct")
+       add("Nov 10 to 20", f"transplant onions into {a}",
+           f'{ca["onion"]} plants, 5 in apart in a double row', "plant")
+       add("Mar 20", f"pull spent peas, direct sow bush beans in {a}",
+           f'{band_count("bean", PLOTS[a]["length"])} seeds, 6 in apart',
+           "direct")
+       add("Jun 1 to 10", f"plant sweet potato slips in {a}",
+           "8 slips at 18 in, into the vacated garlic and onion bands", "plant")
 
    # nightshades
-   cn = counts(n_, "nightshade", year)
-   add("Dec", "place the spring seed order",
-       "before the January catalogue rush thins the selection", "buy")
-   add("Jan 15", f"start peppers on the heat mat for {n_}",
-       f'{cn["pepper"]} plants at 80 to 85 F. Sow '
-       f'{trays(cn["pepper"]) + 2} cells, they germinate slowly', "tray")
-   add("Jan 20", f"start tomatoes on the heat mat for {n_}",
-       f'{cn["tomato"]} plants at 75 to 85 F. Sow {trays(cn["tomato"])} '
-       f'cells', "tray")
-   add("Mar 1", "start basil and marigold in trays",
-       f'{cn["basil"]} basil, {cn["marigold"]} marigold. Sow '
-       f'{trays(cn["basil"])} and {trays(cn["marigold"])} cells', "tray")
-   add("Mar 15", f"transplant tomatoes into {n_}, set the trellis",
-       f'{cn["tomato"]} plants, staggered across the outer laterals',
-       "plant")
-   add("Apr 10", f"transplant peppers, basil, marigold into {n_}",
-       f'{cn["pepper"]} peppers, {cn["basil"]} basil, '
-       f'{cn["marigold"]} marigold', "plant")
+   for nn_, n_ in enumerate(plots_of("nightshade")):
+       cn = counts(n_, "nightshade", year)
+       add("Dec", "place the spring seed order",
+           "before the January catalogue rush thins the selection", "buy")
+       add("Jan 15", f"start peppers on the heat mat for {n_}",
+           f'{cn["pepper"]} plants at 80 to 85 F. Sow '
+           f'{trays(cn["pepper"]) + 2} cells, they germinate slowly', "tray")
+       add("Jan 20", f"start tomatoes on the heat mat for {n_}",
+           f'{cn["tomato"]} plants at 75 to 85 F. Sow {trays(cn["tomato"])} '
+           f'cells', "tray")
+       add("Mar 1", "start basil and marigold in trays",
+           f'{cn["basil"]} basil, {cn["marigold"]} marigold. Sow '
+           f'{trays(cn["basil"])} and {trays(cn["marigold"])} cells', "tray")
+       add("Mar 15", f"transplant tomatoes into {n_}, set the trellis",
+           f'{cn["tomato"]} plants, staggered across the outer laterals',
+           "plant")
+       add("Apr 10", f"transplant peppers, basil, marigold into {n_}",
+           f'{cn["pepper"]} peppers, {cn["basil"]} basil, '
+           f'{cn["marigold"]} marigold', "plant")
 
    # cucurbits
-   cc = counts(c, "cucurbit", year)
-   add("May 1", f"direct sow cucumbers in {c} at the trellis",
-       f'{cc["cucumber"]} positions, 2 seeds each, thin to 1', "direct")
-   add("May 1", f"direct sow summer squash in {c}",
-       f'{cc["squash"]} positions, 2 seeds each, thin to 1', "direct")
-   add("mid Jun", "direct sow the second cucumber flush",
-       f'{cc["cucumber"]} seeds into the trellis gaps', "direct")
-   add("Jul 1 to 10", f"direct sow mini pumpkins in {c}",
-       f'{cc["mini"] * 2} seeds at {cc["mini"]} trellis positions, thin '
-       f'to 1 each', "direct")
+   for n_c, c in enumerate(plots_of("cucurbit")):
+       cc = counts(c, "cucurbit", year)
+       add("May 1", f"direct sow cucumbers in {c} at the trellis",
+           f'{cc["cucumber"]} positions, 2 seeds each, thin to 1', "direct")
+       add("May 1", f"direct sow summer squash in {c}",
+           f'{cc["squash"]} positions, 2 seeds each, thin to 1', "direct")
+       add("mid Jun", "direct sow the second cucumber flush",
+           f'{cc["cucumber"]} seeds into the trellis gaps', "direct")
+       add("Jul 1 to 10", f"direct sow mini pumpkins in {c}",
+           f'{cc["mini"] * 2} seeds at {cc["mini"]} trellis positions, thin '
+           f'to 1 each', "direct")
 
    # cover crop on the two resting plots
-   rest = [k for k in (n_, c)]
+   rest = plots_of("nightshade") + plots_of("cucurbit")
    ra = sum(area_sqft(PLOTS[k]) for k in rest)
    add("Nov 5 to 15", f'broadcast winter cover crop into {" and ".join(rest)}',
        f'{ra:.0f} sq ft, about {ra * 0.17:.0f} oz of bell bean, vetch and '
@@ -1048,15 +1054,16 @@ def tasks(year):
        "cultivate")
 
    # the one date that punishes forgetting
-   if PLOTS[a]["station"] == 1:
-       add("May 10", f"SHUT THE BALL VALVE on {a}",
-           "alliums go bone dry for a fortnight or the bulbs will not cure "
-           "and will rot in storage", "valve")
-       add("Jun 1", f"reopen {a} for the sweet potato slips",
-           "after the garlic and onions are lifted and curing", "valve")
-   else:
-       add("May 10", f"stop watering {a} at the controller",
-           f'{a} has its own solenoid, so no valve to turn', "valve")
+   for a in plots_of("allium"):
+       if PLOTS[a]["station"] == 1:
+           add("May 10", f"SHUT THE BALL VALVE on {a}",
+               "alliums go bone dry for a fortnight or the bulbs will not "
+               "cure and will rot in storage", "valve")
+           add("Jun 1", f"reopen {a} for the sweet potato slips",
+               "after the garlic and onions are lifted and curing", "valve")
+       else:
+           add("May 10", f"stop watering {a} at the controller",
+               f'{a} has its own solenoid, so no valve to turn', "valve")
 
    R.sort(key=lambda r: ORDER.index(r["when"]) if r["when"] in ORDER else 99)
    return R
@@ -1452,7 +1459,7 @@ def actual_report():
 
 
 def report():
-   L = [f"ALTADENA 91104 . zone 10b . "
+   L = [f"ALTADENA . zone 10b . "
         f"{sum(area_sqft(p) for p in PLOTS.values()) + 160:.0f} sq ft", ""]
    L.append(f'{"plot":6}{"size in":>13}{"sq ft":>7}{"lat":>5}{"sp":>7}'
             f'{"emit":>6}{"gph":>7}{"in/hr":>7}{"0.25in":>8}{"1in":>6}'

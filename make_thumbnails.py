@@ -189,7 +189,29 @@ def ingenuity_flight_log():
     _save(fig, "ingenuity-flight-log")
 
 
+def garden_project():
+    # Year one's monthly Rachio crop coefficients, one line per drip zone,
+    # straight from the garden model the page runs.
+    sys.path.insert(0, str(PROJECTS / "GardenProject"))
+    import garden_data as G
+
+    fig, ax = _figure()
+    colours = {1: ss.BRICK, 2: "#c9a227", 3: "#5c8a6a", 5: ss.INDIGO}
+    for st, col in colours.items():
+        z = G.rachio_zone(st, 1)
+        kc = [m["kc"] if m["on"] else None for m in z["months"]]
+        ax.plot(range(12), kc, color=col, linewidth=2.0, marker="o",
+                markersize=3.5, drawstyle="steps-mid")
+    ax.set_xlim(-0.5, 11.5)
+    ax.set_ylim(0, 1)
+    ax.set_xticks([0, 3, 6, 9], ["Oct", "Jan", "Apr", "Jul"])
+    ax.set_yticks([0, 0.5, 1.0], ["0", "0.5", "1.0"])
+    ss.axis_heading(ax, "Crop coefficient by drip zone")
+    _save(fig, "GardenProject")
+
+
 THUMBNAILS = {
+    "GardenProject": garden_project,
     "ingenuity-flight-log": ingenuity_flight_log,
     "temperature-animation": temperature_animation,
     "marriage-county": marriage_county,

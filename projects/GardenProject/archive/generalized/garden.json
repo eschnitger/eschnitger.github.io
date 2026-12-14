@@ -1,6 +1,6 @@
 {
  "site": {
-   "name": "Altadena", "zip": "91104", "zone": "10b",
+   "name": "Altadena", "zip": "", "zone": "10b",
    "latitude": 34.2, "rotation_start": "2026-10",
    "last_frost": "02-20", "first_frost": null,
    "annual_rain_in": 19, "annual_et_in": 50,

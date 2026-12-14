@@ -1,5 +1,5 @@
 """
-Hydraulic schematic . Altadena CA 91104 . USDA zone 10b
+Hydraulic schematic . Altadena CA . USDA zone 10b
 
 A one page diagram of the irrigation system: what feeds what, in order,
 with sizes and settings. Deliberately NOT to scale. This is the sheet you
@@ -222,7 +222,7 @@ def make_sheet(outdir, pdf, write_images):
    n_emit = sum(s[2] for s in STATIONS if s[2])
    fig = page()
    header(fig, "HYDRAULIC SCHEMATIC . NOT TO SCALE",
-          f"What feeds what . 5 of 16 stations used . Altadena 91104, zone "
+          f"What feeds what . 5 of 16 stations used . Altadena, zone "
           f"10b . generated {datetime.date.today().isoformat()}")
    draw(fig)
    fig.text(m(), 0.845,
@@ -264,7 +264,7 @@ def main():
        pdf_path = os.path.join(args.outdir, args.pdf)
        pdf = PdfPages(pdf_path)
        info = pdf.infodict()
-       info["Title"] = "Irrigation schematic, Altadena 91104"
+       info["Title"] = "Irrigation schematic, Altadena"
        info["Author"] = "Eric"
        info["Subject"] = "Five station drip system, three beds and a vine annex"
        info["CreationDate"] = datetime.datetime.now()
