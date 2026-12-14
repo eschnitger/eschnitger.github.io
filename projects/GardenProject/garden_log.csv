@@ -8,6 +8,8 @@
 #
 # action   plant   a crop went in (transplanted or direct sown) on this date
 #          pull    a crop came out; leave crop blank to clear the whole plot
+#          skip    a planned crop you never planted, dated any day that
+#                  season; the rest of the plot stays on the plan
 #          rachio  you changed a zone setting yourself. setting is kc,
 #                  root_depth or depletion; value is the number, or auto to
 #                  hand the setting back to the model
@@ -25,3 +27,6 @@
 # 2027-07-12,2,rachio,,,,kc,0.70,M looked dry
 # 2027-08-01,2,rachio,,,,kc,auto,back to the model
 date,plot,action,crop,variety,count,setting,value,note
+2026-12-14,L1,skip,winter cover,,,,,not sown this year
+2026-12-14,M,skip,winter cover,,,,,not sown this year
+2026-12-14,annex,skip,winter cover,,,,,not sown this year
