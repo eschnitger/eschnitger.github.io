@@ -1,4 +1,4 @@
-# Garden plan — Altadena 91104, zone 10b
+# Garden plan — Altadena, zone 10b
 
 Three raised beds (L split into L1/L2, M, S) on a four-year rotation grouped
 by water need, a fixed 8 x 20 ft vine annex, and a container station for
@@ -10,6 +10,8 @@ peppers. Drip rates and run times are derived from measured lateral spacing.
 | `garden_sheets.py` | Drawing only; every number comes from `garden_data` |
 | `garden_log.csv` | What you actually did: plantings, pulls, your own Rachio changes |
 | `garden_log.py` | Reads and checks the log |
+| `webapp.py` | Bridge for the web page: runs the model in the browser (Pyodide) and returns JSON |
+| `index.qmd` | The project page on the site, an in-browser planner with its own log |
 
 ```bash
 pip install matplotlib
@@ -34,6 +36,14 @@ the file). Every sheet and command then blends it with the plan:
 - A Rachio setting you log stays yours until you log `auto`.
 - If a plot ends up growing a different family, later years of the rotation
   are re-planned. Sheet `07_plan_vs_actual` shows what changed.
+
+## On the website
+
+`index.qmd` is the project page. It loads `garden_data.py`, `garden_log.py`
+and `webapp.py` into the browser with Pyodide, so the page runs the same
+model. Its log is kept in the visitor's browser (download and load it as
+`garden_log.csv`), so nothing logged there is published. Render it with
+`quarto render projects/GardenProject/index.qmd` from the site root.
 
 `garden_out/` is generated and not tracked.
 

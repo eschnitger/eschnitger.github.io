@@ -1,0 +1,419 @@
+---
+title: "Garden Planner"
+description: "A four-year vegetable rotation and drip schedule for a zone 10b garden, with Rachio Flex Daily settings that follow what is actually planted."
+author: "Eric Schnitger"
+date: 2026-12-14
+categories: [Python, Pyodide, Gardening]
+image: thumbnail.png
+page-layout: full
+toc: false
+resources:
+  - garden_data.py
+  - garden_log.py
+  - webapp.py
+---
+
+Three raised beds and a vine annex in Altadena, zone 10b. The beds are on a four-year rotation, grouped by how much water each crop family needs. A Rachio controller waters them on drip. The model behind this page works out what goes where each year, when to sow, and what to set in the Rachio app each month. It takes into account what was actually planted, not just what was planned.
+
+Pick a year to see its plan. Under **Your log**, record what you really planted, pulled or changed in the Rachio app. Every tab then updates: crop dates shift the watering, a plot planted with a different family re-plans later years, and a Rachio setting you change yourself stays yours. The model is the same Python that prints the paper sheets, running in your browser. Your log stays in this browser unless you download it.
+
+```{=html}
+<style>
+.gp { --gp-line: var(--color-divider, #e4e1d8); --gp-soft: var(--color-surface-offset, #f1efe8);
+      --gp-muted: var(--color-text-muted, #6d6a60); --gp-accent: var(--color-accent, #a63d2f);
+      --gp-blue: #2f5d8a; margin: 1.2rem 0 3rem; font-variant-numeric: tabular-nums; }
+.gp-bar { display: flex; flex-wrap: wrap; gap: .6rem 1.2rem; align-items: center; margin-bottom: .8rem; }
+.gp-years { display: inline-flex; border: 1px solid var(--gp-line); border-radius: 8px; overflow: hidden; }
+.gp-years button { border: 0; background: transparent; padding: .45rem .9rem; font: inherit; cursor: pointer; color: inherit; }
+.gp-years button + button { border-left: 1px solid var(--gp-line); }
+.gp-years button[aria-pressed="true"] { background: var(--gp-accent); color: #fff; }
+.gp-span { color: var(--gp-muted); }
+.gp-tabs { display: flex; flex-wrap: wrap; gap: .2rem; border-bottom: 1px solid var(--gp-line); margin-bottom: 1rem; }
+.gp-tabs button { border: 0; background: none; padding: .55rem .9rem; font: inherit; cursor: pointer; color: var(--gp-muted);
+                  border-bottom: 2px solid transparent; margin-bottom: -1px; }
+.gp-tabs button[aria-selected="true"] { color: var(--color-text, #23211b); border-bottom-color: var(--gp-accent); font-weight: 600; }
+.gp-panel[hidden] { display: none; }
+.gp-status { padding: 1rem; background: var(--gp-soft); border-radius: 8px; color: var(--gp-muted); }
+.gp-status.err { color: #8a2f2f; }
+.gp h3 { margin-top: 1.6rem; font-size: 1.15rem; }
+.gp h3:first-child { margin-top: .2rem; }
+.gp-note { color: var(--gp-muted); font-size: .9em; max-width: 60rem; }
+.gp-scroll { overflow-x: auto; }
+.gp table { border-collapse: collapse; width: 100%; font-size: .9rem; }
+.gp th, .gp td { padding: .4rem .5rem; text-align: left; vertical-align: top; border-bottom: 1px solid var(--gp-line); }
+.gp th { font-weight: 600; color: var(--gp-muted); font-size: .8rem; text-transform: uppercase; letter-spacing: .03em; }
+.gp-grid td, .gp-grid th { text-align: center; border: 1px solid #fff; padding: .35rem .2rem; min-width: 4.2rem; }
+.gp-grid th.gp-rowhead, .gp-grid td.gp-rowhead { text-align: right; min-width: 9rem; padding-right: .7rem; background: none; }
+.gp-grid .kc { font-size: 1.15rem; font-weight: 700; display: block; }
+.gp-grid .sub { font-size: .75rem; color: #444; display: block; line-height: 1.25; }
+.gp-grid .off { color: var(--gp-muted); font-style: italic; font-size: .8rem; background: #f2f2f2; }
+.gp-grid .chg { outline: 2px solid #8a2f2f; outline-offset: -3px; }
+.gp-grid .yours { color: var(--gp-blue); font-size: .7rem; font-style: italic; font-weight: 600; display: block; }
+.gp-rot td { text-align: center; font-weight: 600; border: 2px solid #fff; }
+.gp-rot td small { display: block; font-weight: 400; font-size: .75rem; color: #8a2f2f; }
+.gp-rot td.same small { color: var(--gp-muted); }
+.gp-rot td.moved { outline: 2px solid #8a2f2f; outline-offset: -3px; }
+.gp-kind { font-weight: 600; white-space: nowrap; }
+.gp-kind.problem, .gp-kind.rotation, .gp-kind.re-planned { color: #8a2f2f; }
+.gp-kind.your.settings, .gp-kind.your-settings { color: var(--gp-blue); }
+.gp-edits td:first-child { white-space: nowrap; }
+.gp-edits tr.key td.what { color: #8a2f2f; font-weight: 600; }
+.gp-edits tr.mine td.what { color: var(--gp-blue); font-style: italic; }
+.gp-edits tr.done td { opacity: .45; text-decoration: line-through; }
+.gp-edits input { transform: scale(1.15); }
+.gp-gantt { position: relative; }
+.gp-gantt .row { display: grid; grid-template-columns: 9rem 1fr; align-items: center; min-height: 1.6rem; }
+.gp-gantt .lab { text-align: right; padding-right: .7rem; font-size: .85rem; }
+.gp-gantt .lab b { display: block; }
+.gp-gantt .track { position: relative; height: 1.25rem; background: repeating-linear-gradient(90deg, transparent 0, transparent calc(100%/12 - 1px), var(--gp-line) calc(100%/12 - 1px), var(--gp-line) calc(100%/12)); }
+.gp-gantt .bar { position: absolute; top: .15rem; height: .95rem; border-radius: 3px; font-size: .7rem; line-height: .95rem;
+                 padding: 0 .3rem; white-space: nowrap; overflow: hidden; color: #222; }
+.gp-gantt .bar.plan { border: 1px dashed rgba(0,0,0,.35); }
+.gp-gantt .bar.log { border: 1px solid rgba(0,0,0,.45); }
+.gp-gantt .months { display: grid; grid-template-columns: 9rem repeat(12, 1fr); font-size: .75rem; color: var(--gp-muted); text-align: center; margin-bottom: .2rem; }
+.gp-gantt .plot { margin-top: .7rem; }
+.gp-legend { display: flex; gap: 1.2rem; flex-wrap: wrap; font-size: .82rem; color: var(--gp-muted); margin: .4rem 0 .8rem; }
+.gp-legend span::before { content: ""; display: inline-block; width: 1.6rem; height: .7rem; margin-right: .35rem; vertical-align: middle; border-radius: 2px; }
+.gp-legend .lp::before { background: #ccc; opacity: .6; border: 1px dashed rgba(0,0,0,.4); }
+.gp-legend .ll::before { background: #ccc; border: 1px solid rgba(0,0,0,.5); }
+.gp-form { display: grid; grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr)); gap: .6rem .9rem; align-items: end;
+           background: var(--gp-soft); padding: 1rem; border-radius: 8px; }
+.gp-form label { display: flex; flex-direction: column; font-size: .8rem; color: var(--gp-muted); gap: .2rem; }
+.gp-form input, .gp-form select { font: inherit; font-size: .95rem; padding: .35rem .45rem; border: 1px solid rgba(0,0,0,.2);
+                                  border-radius: 6px; background: #fff; color: #222; }
+.gp-form .wide { grid-column: span 2; }
+.gp-btn { font: inherit; padding: .45rem .95rem; border-radius: 6px; border: 1px solid rgba(0,0,0,.25); background: #fff; cursor: pointer; color: #222; }
+.gp-btn.primary { background: var(--gp-accent); border-color: var(--gp-accent); color: #fff; }
+.gp-btn:hover { filter: brightness(.95); }
+.gp-btns { display: flex; flex-wrap: wrap; gap: .5rem; margin: .9rem 0; }
+.gp-log td.x { width: 2rem; }
+.gp-log button { border: 0; background: none; cursor: pointer; color: #8a2f2f; font-size: 1rem; }
+.gp-problems { color: #8a2f2f; font-size: .9rem; }
+.gp-hidden { display: none !important; }
+</style>
+
+<div class="gp" id="gp">
+  <div class="gp-bar">
+    <div class="gp-years" role="group" aria-label="Rotation year" id="gp-years"></div>
+    <span class="gp-span" id="gp-span"></span>
+  </div>
+  <div class="gp-tabs" role="tablist" id="gp-tabs">
+    <button role="tab" data-tab="overview" aria-selected="true">Overview</button>
+    <button role="tab" data-tab="rachio">Rachio</button>
+    <button role="tab" data-tab="growing">What's growing</button>
+    <button role="tab" data-tab="tasks">Tasks</button>
+    <button role="tab" data-tab="log">Your log</button>
+    <button role="tab" data-tab="setup">Rachio setup</button>
+  </div>
+  <div class="gp-status" id="gp-status">Loading Python in your browser (about 10 MB the first time)…</div>
+
+  <section class="gp-panel" data-panel="overview" hidden>
+    <h3>Rotation, as planned and as it now stands</h3>
+    <div class="gp-scroll"><table class="gp-rot" id="gp-rot"></table></div>
+    <p class="gp-note">Each family visits each plot once in four years. A red outline means your log changed that plot's family, either directly or because later years were re-planned around what you grew.</p>
+    <h3>What your log changed</h3>
+    <div id="gp-notes"></div>
+  </section>
+
+  <section class="gp-panel" data-panel="rachio" hidden>
+    <h3>Settings by month</h3>
+    <p class="gp-note">The big number is the Crop Coefficient to set in the Rachio app. Below it is what Flex Daily should then do in a typical month with no rain: how often it runs and for how long. A red outline means change something on the 1st of that month.</p>
+    <div class="gp-scroll"><table class="gp-grid" id="gp-grid"></table></div>
+    <h3>Edit checklist</h3>
+    <p class="gp-note">Every change to make in the app this year, in date order. Tick each one off; the ticks are saved in this browser. Red lines are schedule and ball-valve changes; blue lines are your own changes from the log.</p>
+    <div class="gp-scroll"><table class="gp-edits" id="gp-edits"></table></div>
+  </section>
+
+  <section class="gp-panel" data-panel="growing" hidden>
+    <h3>What is in the ground, plot by plot</h3>
+    <div class="gp-legend"><span class="lp">from the plan</span><span class="ll">from your log</span></div>
+    <div class="gp-gantt" id="gp-gantt"></div>
+  </section>
+
+  <section class="gp-panel" data-panel="tasks" hidden>
+    <h3>Planting tasks</h3>
+    <div class="gp-scroll"><table id="gp-tasks"></table></div>
+  </section>
+
+  <section class="gp-panel" data-panel="log" hidden>
+    <h3>Add to your log</h3>
+    <form class="gp-form" id="gp-form" autocomplete="off">
+      <label>Date<input type="date" name="date" required></label>
+      <label>Action
+        <select name="action">
+          <option value="plant">plant</option><option value="pull">pull</option>
+          <option value="rachio">Rachio change</option><option value="note">note</option>
+        </select></label>
+      <label>Plot
+        <select name="plot">
+          <option>L1</option><option>L2</option><option>M</option><option>S</option>
+          <option>annex</option><option>containers</option>
+        </select></label>
+      <label data-for="plant pull">Crop<select name="crop" id="gp-crop"></select></label>
+      <label data-for="plant">Variety<input name="variety" placeholder="optional"></label>
+      <label data-for="plant">Count<input name="count" type="number" min="1" placeholder="optional"></label>
+      <label data-for="rachio">Setting
+        <select name="setting">
+          <option value="kc">Crop Coefficient</option><option value="root_depth">Root Depth</option>
+          <option value="depletion">Allowed Depletion</option>
+        </select></label>
+      <label data-for="rachio">Value<input name="value" placeholder="number, or auto"></label>
+      <label class="wide">Note<input name="note" placeholder="optional"></label>
+      <div><button class="gp-btn primary" type="submit">Add</button></div>
+    </form>
+    <div class="gp-problems" id="gp-problems"></div>
+    <div class="gp-btns">
+      <button class="gp-btn" id="gp-download" type="button">Download garden_log.csv</button>
+      <label class="gp-btn">Load a CSV…<input type="file" accept=".csv,text/csv" id="gp-upload" class="gp-hidden"></label>
+      <button class="gp-btn" id="gp-clear" type="button">Clear the log</button>
+    </div>
+    <p class="gp-note">A plot you never log follows the plan. Once you log a plot for a season, log every planting there: planned crops dated before your latest entry in that plot are taken as not planted. For a pull, leave the crop blank to clear the whole plot. A Rachio change holds until you log the same setting with the value <code>auto</code>.</p>
+    <h3>Entries</h3>
+    <div class="gp-scroll"><table class="gp-log" id="gp-log"></table></div>
+  </section>
+
+  <section class="gp-panel" data-panel="setup" hidden>
+    <h3>Enter once</h3>
+    <div class="gp-scroll"><table id="gp-setup"></table></div>
+    <h3>Advanced zone settings that never change</h3>
+    <div class="gp-scroll"><table id="gp-adv"></table></div>
+    <p class="gp-note">Flex Daily keeps a moisture balance for each zone. Each day it subtracts reference ET times the Crop Coefficient and adds any rain. It waters once the deficit reaches Root Depth × Available Water × Allowed Depletion, refilling exactly that much. So Root Depth and Allowed Depletion set how much each run puts down, and the Crop Coefficient sets how often. You never type minutes. The coefficients here are planning estimates from long-term weather averages; check the soil a week after each change and adjust.</p>
+  </section>
+</div>
+
+<script src="https://cdn.jsdelivr.net/pyodide/v0.26.4/full/pyodide.js"></script>
+<script>
+(() => {
+  const LOG_KEY = "garden-planner-log-v1", DONE_KEY = "garden-planner-done-v1";
+  const FIELDS = ["date","plot","action","crop","variety","count","setting","value","note"];
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+  let py = null, S = null, year = 1, tab = "overview";
+
+  // ---- CSV, small and strict enough for this log -------------------------
+  function parseCSV(text) {
+    const lines = text.split(/\r?\n/).filter(l => l.trim() && !l.trim().startsWith("#"));
+    const split = line => { const out = []; let cur = "", q = false;
+      for (let i = 0; i < line.length; i++) { const c = line[i];
+        if (q) { if (c === '"' && line[i+1] === '"') { cur += '"'; i++; } else if (c === '"') q = false; else cur += c; }
+        else if (c === '"') q = true; else if (c === ",") { out.push(cur); cur = ""; } else cur += c; }
+      out.push(cur); return out; };
+    if (!lines.length) return [];
+    const head = split(lines[0]).map(h => h.trim());
+    return lines.slice(1).map(l => { const v = split(l); const r = {};
+      FIELDS.forEach(f => { const i = head.indexOf(f); r[f] = i >= 0 ? (v[i] ?? "").trim() : ""; }); return r; });
+  }
+  const cell = v => /[",\n]/.test(v) ? '"' + String(v).replace(/"/g, '""') + '"' : String(v ?? "");
+  const toCSV = rows => [FIELDS.join(",")].concat(rows.map(r => FIELDS.map(f => cell(r[f] ?? "")).join(","))).join("\n") + "\n";
+  const loadRows = () => { try { return parseCSV(localStorage.getItem(LOG_KEY) || ""); } catch { return []; } };
+  const saveRows = rows => localStorage.setItem(LOG_KEY, toCSV(rows));
+  const done = () => { try { return JSON.parse(localStorage.getItem(DONE_KEY) || "{}"); } catch { return {}; } };
+
+  // ---- Python -------------------------------------------------------------
+  async function boot() {
+    try {
+      py = await loadPyodide();
+      for (const f of ["garden_log.py", "garden_data.py", "webapp.py"]) {
+        const r = await fetch(f, {cache: "no-cache"});
+        if (!r.ok) throw new Error("could not fetch " + f);
+        py.FS.writeFile("/home/pyodide/" + f, await r.text());
+      }
+      py.runPython("import sys; sys.path.insert(0, '/home/pyodide'); import webapp");
+      const crops = JSON.parse(py.runPython("webapp.crops()"));
+      fillCrops(crops);
+      await recompute();
+      $("gp-status").classList.add("gp-hidden");
+      show(tab);
+    } catch (e) {
+      $("gp-status").textContent = "The planner could not start: " + e.message;
+      $("gp-status").classList.add("err");
+    }
+  }
+  async function recompute() {
+    const w = py.globals.get("webapp");
+    const problems = w.set_log(toCSV(loadRows())).toJs();
+    S = JSON.parse(w.state(year));
+    w.destroy();
+    $("gp-problems").innerHTML = problems.map(p => "⚠ " + esc(p)).join("<br>");
+    render();
+  }
+
+  // ---- year and tabs ------------------------------------------------------
+  function drawYears() {
+    $("gp-years").innerHTML = [1,2,3,4].map(y => `<button type="button" data-y="${y}" aria-pressed="${y===year}">Year ${y}</button>`).join("");
+    $("gp-span").textContent = S ? S.years[year] : "";
+  }
+  $("gp-years").addEventListener("click", async e => {
+    const b = e.target.closest("button"); if (!b || !py) return;
+    year = +b.dataset.y; S = JSON.parse(py.runPython(`webapp.state(${year})`)); render();
+  });
+  function show(t) {
+    tab = t;
+    document.querySelectorAll("#gp-tabs button").forEach(b => b.setAttribute("aria-selected", b.dataset.tab === t));
+    document.querySelectorAll(".gp-panel").forEach(p => p.hidden = !S || p.dataset.panel !== t);
+  }
+  $("gp-tabs").addEventListener("click", e => { const b = e.target.closest("button"); if (b) show(b.dataset.tab); });
+
+  // ---- drawing ------------------------------------------------------------
+  const tint = (hex, a) => { const n = parseInt(hex.slice(1), 16);
+    return `rgba(${n>>16&255},${n>>8&255},${n&255},${a})`; };
+  const famColour = f => (S.family_colour[f] || ({annex:"#d98a5f", other:"#c9a227", cover:"#9aab7a", companion:"#6aa84f"})[f] || "#999");
+  const fmtDate = iso => { const d = new Date(iso + "T12:00:00"); return d.toLocaleDateString("en-US", {month: "short", day: "numeric"}); };
+
+  function render() {
+    drawYears();
+    // rotation
+    let h = "<tr><th></th>" + S.plots.map(p => `<th>${esc(p)}<br><small>${esc(S.plot_names[p])}</small></th>`).join("") + "</tr>";
+    for (const y of [1,2,3,4]) {
+      h += `<tr><td class="gp-rowhead"><b>Year ${y}</b><br><small>${esc(S.years[y])}</small></td>`;
+      for (const p of S.plots) {
+        const now = S.rotation[y][p], plan = S.rotation_plan[y][p], same = now === plan;
+        h += `<td class="${same ? "same" : "moved"}" style="background:${tint(famColour(now), y===year ? .45 : .22)}">${esc(S.family_label[now])}<small>${same ? "as planned" : "plan: " + esc(S.family_label[plan])}</small></td>`;
+      }
+      h += "</tr>";
+    }
+    $("gp-rot").innerHTML = h;
+    $("gp-notes").innerHTML = S.notes.length
+      ? "<table><tr><th>Year</th><th>What</th><th></th></tr>" + S.notes.map(n =>
+          `<tr><td>${n.year ? "Year " + n.year : ""}</td><td class="gp-kind ${esc(n.kind.replace(" ", "-"))}">${esc(n.kind)}</td><td>${esc(n.text)}</td></tr>`).join("") + "</table>"
+      : `<p class="gp-note">Nothing yet: your log is empty, so everything here is the plan.</p>`;
+
+    // Rachio grid
+    let g = "<tr><th class='gp-rowhead'></th>" + S.months.map(m => `<th>${m}</th>`).join("") + "</tr>";
+    for (const z of S.zones) {
+      const first = z.months.find(m => m.on);
+      g += `<tr><td class="gp-rowhead"><b>Station ${z.station}</b><br>${esc(z.label)}<br><small>${z.rate} in/hr${first ? ` · RD ${first.rd} in · AD ${first.mad}%` : ""}</small></td>`;
+      let prev = null;
+      z.months.forEach((m, i) => {
+        if (!m.on) { const chg = prev === null || prev.on;
+          g += `<td class="off${chg ? " chg" : ""}">off<br>schedule</td>`; prev = m; return; }
+        const chg = !prev || !prev.on || m.kc !== prev.kc || m.rd !== prev.rd;
+        const col = famColour(m.fams[0]);
+        g += `<td class="${chg ? "chg" : ""}" style="background:${tint(col, .12 + .3 * Math.min(1, m.kc))}">` +
+             `<span class="kc">${m.kc.toFixed(2)}</span>` +
+             `<span class="sub">${m.days < 9.95 ? "every " + m.days + " d" : "rain only"}</span>` +
+             `<span class="sub">${m.mins} min</span>` +
+             (prev && prev.on && m.rd !== prev.rd ? `<span class="sub" style="color:#8a2f2f;font-weight:600">RD ${m.rd}</span>` : "") +
+             (m.own.length ? `<span class="yours">yours</span>` : "") + "</td>";
+        prev = m;
+      });
+      g += "</tr>";
+    }
+    g += `<tr><td class="gp-rowhead"><b>Station 4</b><br>containers<br><small>Fixed schedule</small></td>`;
+    S.pots.forEach((p, i) => { const chg = i === 0 || p.per_week !== S.pots[i-1].per_week || p.mins !== S.pots[i-1].mins;
+      g += `<td class="${chg ? "chg" : ""}" style="background:#eef3f7"><span class="kc" style="color:#2f5d8a;font-size:1rem">${p.per_week === 7 ? "daily" : p.per_week + " d/wk"}</span><span class="sub">${p.mins} min</span></td>`; });
+    g += "</tr><tr><td class='gp-rowhead'><b>Bed L valves</b><br><small>manual</small></td>";
+    S.valves.forEach((v, i) => { const note = S.valve_notes[String(i)];
+      g += `<td style="background:${v === "both" ? "#f6f2ea" : "#f2dcdc"}"><span class="sub">open ${v}</span>${note ? `<span class="sub" style="color:#8a2f2f;font-style:italic">${esc(note)}</span>` : ""}</td>`; });
+    $("gp-grid").innerHTML = g + "</tr>";
+
+    // edit checklist
+    const ticks = done();
+    $("gp-edits").innerHTML = "<tr><th></th><th>When</th><th>Station</th><th>Change</th><th>Why</th></tr>" + S.edits.map(e => {
+      const id = `${year}|${e.date}|${e.station}|${e.what}`;
+      const key = /ball valve|remove|add the|OFF every/.test(e.what), mine = /^(you |back to the model)/.test(e.what);
+      return `<tr class="${key ? "key" : ""} ${mine ? "mine" : ""} ${ticks[id] ? "done" : ""}"><td><input type="checkbox" data-id="${esc(id)}" ${ticks[id] ? "checked" : ""} aria-label="done"></td>` +
+             `<td>${fmtDate(e.date)}</td><td>${e.station}</td><td class="what">${esc(e.what)}</td><td class="gp-note">${esc(e.why)}</td></tr>`;
+    }).join("");
+
+    // what's growing
+    const y0 = new Date(S.year_start + "T00:00:00"), y1 = new Date(S.year_end + "T23:59:59"), span = y1 - y0;
+    const pos = iso => Math.max(0, Math.min(1, (new Date(iso + "T12:00:00") - y0) / span));
+    let gt = `<div class="months"><span></span>${S.months.map(m => `<span>${m}</span>`).join("")}</div>`;
+    for (const p of S.plots.concat(["annex"])) {
+      const items = S.growing[p] || [];
+      gt += `<div class="plot"><div class="row"><div class="lab"><b>${esc(p === "annex" ? "Annex" : p)}</b>${p === "annex" ? "" : esc(S.family_label[S.rotation[year][p]])}</div><div></div></div>`;
+      if (!items.length) gt += `<div class="row"><div class="lab gp-note">empty</div><div class="track"></div></div>`;
+      for (const it of items) {
+        const a = pos(it.start), b = pos(it.end), label = it.crop + (it.variety ? " · " + it.variety : "") + (it.count ? " × " + it.count : "");
+        gt += `<div class="row"><div class="lab">${esc(it.crop)}</div><div class="track"><div class="bar ${it.source}" style="left:${a*100}%;width:${Math.max(.6,(b-a)*100)}%;background:${tint(famColour(it.family), it.source === "log" ? .8 : .4)}" title="${esc(label)}: ${fmtDate(it.start)} to ${fmtDate(it.end)}">${it.start < S.year_start ? "from last year → " + esc(fmtDate(it.end)) : it.end > S.year_end ? esc(fmtDate(it.start)) + " → into next year" : esc(fmtDate(it.start)) + " – " + esc(fmtDate(it.end))}</div></div></div>`;
+      }
+      gt += "</div>";
+    }
+    $("gp-gantt").innerHTML = gt;
+
+    // tasks
+    const kc = {tray:"#7b5aa6", direct:"#3f7a52", plant:"#b0443a", buy:"#2f5d8a", cultivate:"#5f7034", valve:"#8a2f2f"};
+    $("gp-tasks").innerHTML = "<tr><th>When</th><th>Action</th><th>How many</th></tr>" + S.tasks.map(t =>
+      `<tr><td style="white-space:nowrap;font-weight:600">${esc(t.when)}</td><td style="color:${kc[t.kind] || "inherit"}${t.kind === "valve" ? ";font-weight:700" : ""}">${esc(t.action)}</td><td>${esc(t.units)}</td></tr>`).join("");
+
+    // setup
+    $("gp-setup").innerHTML = "<tr><th>Setting</th><th>Value</th><th>Why</th></tr>" + S.setup.map(s =>
+      `<tr><td><b>${esc(s.setting)}</b></td><td>${esc(s.value)}</td><td class="gp-note">${esc(s.why)}</td></tr>`).join("");
+    $("gp-adv").innerHTML = "<tr><th>Station</th><th>Nozzle Inches Per Hour</th><th>Efficiency</th><th>Available Water</th><th>Area</th></tr>" +
+      S.stations.map(s => `<tr><td><b>${s.station}</b> · ${esc(s.label)}</td><td>${s.rate}</td><td>${S.eff.toFixed(2)}</td><td>${S.awc}</td><td>${s.area} sq ft</td></tr>`).join("") +
+      `<tr><td><b>4</b> · containers</td><td colspan="4">Fixed schedule, so none of these apply · 8 pots on 1 gph drippers</td></tr>`;
+
+    drawLog();
+  }
+
+  function drawLog() {
+    const rows = loadRows();
+    $("gp-log").innerHTML = rows.length
+      ? "<tr><th>Date</th><th>Plot</th><th>Action</th><th>Crop</th><th>Variety</th><th>Count</th><th>Setting</th><th>Value</th><th>Note</th><th></th></tr>" +
+        rows.map((r, i) => `<tr>${FIELDS.map(f => `<td>${esc(r[f])}</td>`).join("")}<td class="x"><button type="button" data-del="${i}" aria-label="Delete this entry" title="Delete">✕</button></td></tr>`).join("")
+      : `<tr><td class="gp-note">No entries yet. Everything on this page is the plan.</td></tr>`;
+  }
+
+  // ---- the log form -------------------------------------------------------
+  function fillCrops(c) {
+    const order = ["nightshade","cucurbit","brassica","allium","other","companion","cover"];
+    $("gp-crop").innerHTML = `<option value="">(whole plot)</option>` + order.filter(f => c.groups[f]).map(f =>
+      `<optgroup label="${esc(f)}">${c.groups[f].map(n => `<option>${esc(n)}</option>`).join("")}</optgroup>`).join("");
+  }
+  const form = $("gp-form"), F = n => form.elements.namedItem(n);
+  function syncForm() {
+    const a = F("action").value;
+    form.querySelectorAll("[data-for]").forEach(l => l.classList.toggle("gp-hidden", !l.dataset.for.split(" ").includes(a)));
+    F("plot").querySelectorAll("option").forEach(o => o.disabled = false);
+    const blank = F("crop").querySelector('option[value=""]');
+    if (blank) blank.disabled = a === "plant";
+    if (a === "plant" && !F("crop").value) F("crop").selectedIndex = 1;
+  }
+  F("action").addEventListener("change", syncForm);
+  F("date").value = new Date().toISOString().slice(0, 10);
+  syncForm();
+  form.addEventListener("submit", async e => {
+    e.preventDefault();
+    const f = Object.fromEntries(new FormData(form));
+    const r = {date: f.date, plot: f.plot, action: f.action, crop: "", variety: "", count: "", setting: "", value: "", note: f.note || ""};
+    if (f.action === "plant" || f.action === "pull") r.crop = f.crop || "";
+    if (f.action === "plant") { r.variety = f.variety || ""; r.count = f.count || ""; }
+    if (f.action === "rachio") {
+      const st = {L1:1, L2:1, M:2, S:3, containers:4, annex:5}[f.plot];
+      r.plot = String(st); r.setting = f.setting; r.value = (f.value || "").trim();
+      if (!r.value) { $("gp-problems").textContent = "⚠ A Rachio change needs a value: a number, or auto."; return; }
+    }
+    const rows = loadRows(); rows.push(r); rows.sort((a, b) => a.date.localeCompare(b.date)); saveRows(rows);
+    F("variety").value = ""; F("count").value = ""; F("note").value = ""; F("value").value = "";
+    await recompute();
+  });
+  $("gp-log").addEventListener("click", async e => {
+    const b = e.target.closest("button[data-del]"); if (!b) return;
+    const rows = loadRows(); rows.splice(+b.dataset.del, 1); saveRows(rows); await recompute();
+  });
+  $("gp-edits").addEventListener("change", e => {
+    const c = e.target.closest("input[data-id]"); if (!c) return;
+    const t = done(); if (c.checked) t[c.dataset.id] = true; else delete t[c.dataset.id];
+    localStorage.setItem(DONE_KEY, JSON.stringify(t)); c.closest("tr").classList.toggle("done", c.checked);
+  });
+  $("gp-download").addEventListener("click", () => {
+    const url = URL.createObjectURL(new Blob([toCSV(loadRows())], {type: "text/csv"}));
+    const a = document.createElement("a"); a.href = url; a.download = "garden_log.csv"; a.click(); URL.revokeObjectURL(url);
+  });
+  $("gp-upload").addEventListener("change", async e => {
+    const file = e.target.files[0]; if (!file) return;
+    const rows = parseCSV(await file.text());
+    if (loadRows().length && !confirm(`Replace your ${loadRows().length} entries with the ${rows.length} in ${file.name}?`)) { e.target.value = ""; return; }
+    saveRows(rows); e.target.value = ""; await recompute();
+  });
+  $("gp-clear").addEventListener("click", async () => {
+    const n = loadRows().length; if (!n) return;
+    if (!confirm(`Delete all ${n} entries from this browser? Download the CSV first if you want to keep them.`)) return;
+    localStorage.removeItem(LOG_KEY); await recompute();
+  });
+
+  boot();
+})();
+</script>
+```

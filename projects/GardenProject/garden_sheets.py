@@ -1,5 +1,5 @@
 """
-garden_sheets.py . Altadena CA 91104 . zone 10b
+garden_sheets.py . Altadena CA . zone 10b
 
 Drawing only. Every number comes from garden_data, so if a figure looks
 wrong, fix it there.
@@ -15,6 +15,7 @@ Y northward and is not inverted.
 """
 
 import argparse
+import textwrap
 import datetime
 import os
 
@@ -113,7 +114,7 @@ HEAD = [("SUPPLY", "3/4 in bib\nfoothill pressure often 80+ psi", "#8a8a8a"),
        ("METER", "low flow totalizer\nmonthly reading is your log", "#6b8a5a")]
 
 KIND_COLOUR = {"tray": "#7b5aa6", "direct": "#5c8a6a", "plant": "#c0504d",
-              "buy": "#2f5d8a", "cultivate": "#9aab7a", "valve": "#8a2f2f"}
+              "buy": "#2f5d8a", "cultivate": "#5f7034", "valve": "#8a2f2f"}
 
 
 def fs(pt):
@@ -149,9 +150,18 @@ def header(fig, title, sub=None):
 
 
 def footer(fig, lines):
-   y = m(0.30, "y") + 0.021 * len(lines)
-   for i, t in enumerate(lines):
-       fig.text(m(), y - i * 0.021, t, fontsize=fs(7.2), va="top",
+   """Notes at the foot of the page, wrapped to the page width so nothing
+   runs off the right edge. Grows upward as lines are added."""
+   size = fs(7.2)
+   width_in = (1 - 2 * m()) * PAGE[0]
+   chars = max(40, int(width_in / (size / 72 * 0.56)))
+   wrapped = []
+   for t in lines:
+       wrapped += textwrap.wrap(t, chars) or [""]
+   step = 0.0195
+   y = m(0.30, "y") + step * len(wrapped)
+   for i, t in enumerate(wrapped):
+       fig.text(m(), y - i * step, t, fontsize=size, va="top",
                 color="#555")
 
 
@@ -238,23 +248,56 @@ def draw_frame(ax, plot, grid, trellis):
                va="center", color="#4a4a4a")
 
 
+def canopy(ax, x, y, r, c, big):
+   """Mature spread: a light wash with a dashed rim for big plants, so
+   overlapping canopies stay readable instead of muddying together."""
+   ax.add_patch(Circle((x, y), r, facecolor=c, alpha=0.09 if big else 0.22,
+                       edgecolor="none", zorder=4))
+   ax.add_patch(Circle((x, y), r, facecolor="none", edgecolor=c,
+                       lw=0.9 if big else 0.6, alpha=0.75,
+                       ls=(0, (4, 2)) if big else "-", zorder=4))
+
+
+def data_per_pt(ax):
+   """Data units per typographic point, for sizing label boxes."""
+   fig = ax.figure
+   pos = ax.get_position()
+   x0, x1 = ax.get_xlim()
+   return abs(x1 - x0) / (pos.width * fig.get_size_inches()[0] * 72)
+
+
+def place_labels(ax, items, size, invert=True):
+   """items: (x, y, text, weight, colour). Each label goes just under its
+   point; if it would overlap one already placed it steps further down,
+   then up, until clear. Keeps the map legible when plants crowd."""
+   k = data_per_pt(ax)
+   placed = []
+   sign = 1 if invert else -1
+   for x, y, text, weight, colour in items:
+       w = (len(text) * size * (0.68 if weight == "bold" else 0.6) + 6) * k
+       h = size * 1.45 * k
+       for dy in (4.5, 4.5 + h, 4.5 + 2 * h, -4.5 - h, -4.5 - 2 * h,
+                  4.5 + 3 * h):
+           yy = y + sign * dy
+           box = (x - w / 2, yy - h / 2, x + w / 2, yy + h / 2)
+           if all(box[2] < b[0] or box[0] > b[2] or box[3] < b[1] or
+                  box[1] > b[3] for b in placed):
+               break
+       placed.append(box)
+       ax.text(x, yy, text, fontsize=size, ha="center", va="center",
+               color=colour, weight=weight, zorder=9, path_effects=HALO)
+
+
 def draw_plants(ax, plot, plants):
-   mid = plot["width"] / 2
    for p in plants:
        c = PALETTE[p["key"]]
-       ax.add_patch(Circle((p["x"], p["y"]), max(4, p["r"]), facecolor=c,
-                           alpha=0.20, edgecolor=c, lw=0.8, zorder=4))
-       ax.plot(p["x"], p["y"], "o", ms=fs(4.4) if p["r"] > 8 else fs(3.0),
-               color=c, mec="white", mew=0.7, zorder=7)
-   for p in plants:
-       if not p["label"]:
-           continue
-       up = p["y"] < mid
-       r = max(4, p["r"])
-       yy = p["y"] - r - 2.2 if up else p["y"] + r + 2.2
-       ax.text(p["x"], yy, p["label"], fontsize=fs(6.2), ha="center",
-               va="bottom" if up else "top", color="#2b2b2b", zorder=9,
-               path_effects=HALO)
+       big = p["r"] > 8
+       canopy(ax, p["x"], p["y"], max(4, p["r"]), c, big)
+       ax.plot(p["x"], p["y"], "o", ms=fs(4.6) if big else fs(3.0),
+               color=c, mec="white", mew=0.8, zorder=7)
+   items = [(p["x"], p["y"], p["label"], "bold" if p["r"] > 8 else "normal",
+             "#1f1f1f") for p in plants if p["label"]]
+   place_labels(ax, items, fs(6.4))
 
 
 def draw_bands(ax, plot, bands):
@@ -447,9 +490,9 @@ def garden_plan(outdir, year):
           f'{ROTATION_YEARS[year]} . 125.6 sq ft in beds plus a 160 sq ft '
           f'annex . Bed L halves selected by manual ball valve')
    ax, s = fit_axes(fig, (m(), 0.15, 1 - 2 * m(), 0.68),
-                    (-16, 176), (-20, 260))
+                    (-30, 190), (-125, 245))
    ax.add_patch(Rectangle((0, -116), 116, 46, facecolor=PALETTE["vine"],
-                          alpha=0.14, edgecolor="#6b4f2a", lw=1.2,
+                          alpha=0.22, edgecolor="#6b4f2a", lw=1.2,
                           ls=(0, (4, 3))))
    ax.text(58, -93, "VINE ANNEX . STATION 5 . 8 x 20 ft, shown reduced\n"
            "pumpkins, watermelon, cantaloupe, corn . see its own sheet",
@@ -462,28 +505,33 @@ def garden_plan(outdir, year):
        fam = ROTATION[year][key]
        ax.add_patch(Rectangle((x, y), w, h, facecolor=FAMILY_COLOUR[fam],
                               alpha=0.22, edgecolor="#6b4f2a", lw=1.8))
-       ax.text(x + w / 2, y + h / 2 - 5, f'{key} . {FAMILY_LABEL[fam].upper()}',
-               fontsize=fs(8), weight="bold", ha="center", va="center")
-       ax.text(x + w / 2, y + h / 2 + 3,
-               f'station {PLOTS[key]["station"]} . {w:.0f} x {h:.1f} in . '
-               f'{area_sqft(PLOTS[key]):.1f} sq ft', fontsize=fs(6.8),
+       ax.text(x + w / 2, y + h / 2 - 14, key, fontsize=fs(10),
+               weight="bold", ha="center", va="center")
+       fam_txt = "\n".join(textwrap.wrap(FAMILY_LABEL[fam],
+                                          18 if w < 80 else 40))
+       ax.text(x + w / 2, y + h / 2 - 3, fam_txt,
+               fontsize=fs(7.2), weight="bold", ha="center", va="center",
+               color="#333", linespacing=1.1)
+       ax.text(x + w / 2, y + h / 2 + 8,
+               f'station {PLOTS[key]["station"]} . '
+               f'{area_sqft(PLOTS[key]):.1f} sq ft', fontsize=fs(6.6),
                ha="center", va="center", color="#444")
-       ax.text(x + w / 2, y + h / 2 + 9,
+       ax.text(x + w / 2, y + h / 2 + 14,
                f'{len(GRIDS[key]["laterals"])} laterals . '
                f'{GRIDS[key]["rate"]} in/hr', fontsize=fs(6.4),
                ha="center", va="center", color="#666")
    ax.plot([72, 72], [0, 51], color="#8a2f2f", lw=2.4)
-   ax.text(72, -6, "two 3/4 in ball valves, above grade on the outside face, "
+   ax.text(72, -7, "two 3/4 in ball valves, above grade on the outside face, "
            "tagged by crop", fontsize=fs(6.8), ha="center", va="center",
            color="#8a2f2f")
    for yy in (70, 162):
        ax.text(58, yy, "path", fontsize=fs(7.5), style="italic",
                color="#8a8a8a", ha="center")
-   ax.text(158, 208, "shaded:\nsummer\nlettuce", fontsize=fs(6.4),
-           ha="center", va="center", color="#5c8a6a")
-   ax.add_patch(FancyArrow(166, 20, 0, -26, width=0.9, head_width=6,
+   ax.text(100, 205, "shaded ground:\nsummer lettuce", fontsize=fs(6.6),
+           ha="left", va="center", color="#5c8a6a", style="italic")
+   ax.add_patch(FancyArrow(172, 40, 0, -26, width=0.9, head_width=6,
                            head_length=7, color="#333"))
-   ax.text(166, 28, "N", fontsize=fs(11), weight="bold", ha="center",
+   ax.text(172, 48, "N", fontsize=fs(11), weight="bold", ha="center",
            va="center")
    footer(fig, [
        "PVC stubs rise inside each box at the narrow end, turn over the wall "
@@ -546,8 +594,7 @@ def fig_annex(outdir):
            path_effects=HALO)
    for h in ANNEX_HILLS:
        col = PALETTE[h["key"]]
-       ax.add_patch(Circle((h["x"], h["y"]), h["r"], facecolor=col,
-                           alpha=0.17, edgecolor=col, lw=0.8, zorder=4))
+       canopy(ax, h["x"], h["y"], h["r"], col, True)
        ax.plot(h["x"], h["y"], "o", ms=fs(5.8), color=col, mec="white",
                mew=0.9, zorder=8)
        ax.text(h["x"], h["y"] + 5.5, h["label"], fontsize=fs(6.6),
@@ -561,9 +608,9 @@ def fig_annex(outdir):
                    xy=(h["x"] + 30 * h["dx"] / nl, h["y"] + 30 * h["dy"] / nl),
                    arrowprops=dict(arrowstyle="-|>", lw=1.2, color=col,
                                    alpha=0.75), zorder=5)
-   ax.add_patch(FancyArrow(L + 8, W - 28, 0, 22, width=0.9, head_width=6,
+   ax.add_patch(FancyArrow(L + 13, W - 40, 0, 22, width=0.9, head_width=6,
                            head_length=7, color="#333", zorder=9))
-   ax.text(L + 8, W + 1, "N", fontsize=fs(10), weight="bold", ha="center",
+   ax.text(L + 13, W - 11, "N", fontsize=fs(10), weight="bold", ha="center",
            va="bottom")
    fig.text(m(), 0.845,
             f'{W:.0f} x {L:.0f} in . 8 laterals at 12 in . {g["count"]} '
@@ -602,10 +649,10 @@ def fig_cover(outdir):
    fig.text(m(), 1 - m(0.95, "y"), "Three raised beds on a four year "
             "rotation grouped by water need, plus a fixed vine annex",
             fontsize=fs(11.5), va="top", color="#555")
-   fig.text(m(), 1 - m(1.22, "y"), f'Altadena, California 91104 . USDA zone '
+   fig.text(m(), 1 - m(1.22, "y"), f'Altadena, California . USDA zone '
             f'10b . generated {datetime.date.today().isoformat()}',
             fontsize=fs(8.5), va="top", color="#888")
-   line(fig, [m(), 1 - m()], [0.845, 0.845], color="#6b4f2a", lw=1.8)
+   line(fig, [m(), 1 - m()], [0.825, 0.825], color="#6b4f2a", lw=1.8)
    rows = [("GROUND", None)]
    for k in PLOT_ORDER:
        p, g = PLOTS[k], GRIDS[k]
@@ -774,13 +821,14 @@ def fig_schedule(outdir, year):
 def fig_planting(outdir):
    fig = page()
    header(fig, "PLANTING CALENDAR . ALL CROPS",
-          "Rotation year, Oct to Sep . dashed = under cover, solid = in the "
-          "ground, hatched = cropping . germination at right")
+          "Rotation year, Oct to Sep . germination time at right")
    rows = sum(len(v) for _, v in WIN_GROUP)
-   left, top = 0.185, 0.795
+   left, top = 0.185, 0.80
    w = (1 - m() - left - 0.155) / 12
-   rh = min(0.0205, 0.60 / (rows + 6))
-   bottom = top - rh * (rows + 7)
+   rh = min(0.0205, (top - 0.22 - 0.012 * len(WIN_GROUP)) /
+            (rows + len(WIN_GROUP)))
+   bottom = top - 0.010 * len(WIN_GROUP) - rh * (rows + len(WIN_GROUP)) \
+       + rh * 0.4
    for k, mon in enumerate(MONTHS):
        fig.text(left + (k + 0.5) * w, top + 0.019, mon, fontsize=fs(7.8),
                 weight="bold", ha="center", va="center")
@@ -788,6 +836,18 @@ def fig_planting(outdir):
             lw=0.7)
    line(fig, [left + 12 * w] * 2, [top + 0.008, bottom], color="#e6e6e6",
         lw=0.7)
+   lx, ly, lc = m(), 0.862, "#6b6b6b"
+   for label, kw in (("under cover", dict(facecolor=lc, alpha=0.35,
+                                          edgecolor=lc, lw=1.0,
+                                          ls=(0, (2, 1.5)))),
+                     ("in the ground", dict(facecolor=lc, alpha=0.9,
+                                            edgecolor="none")),
+                     ("cropping", dict(facecolor=lc, alpha=0.45,
+                                       edgecolor=lc, lw=0.8,
+                                       hatch="////"))):
+       rect(fig, lx, ly - 0.007, 0.03, 0.014, **kw)
+       fig.text(lx + 0.036, ly, label, fontsize=fs(7), va="center")
+       lx += 0.14
    y = top
    for grp, names in WIN_GROUP:
        y -= 0.010
@@ -797,21 +857,21 @@ def fig_planting(outdir):
        y -= rh
        for name in names:
            ind, gnd, hv, germ = WINDOWS[name]
-           fig.text(left - 0.008, y, name, fontsize=fs(6.2), ha="right",
+           fig.text(left - 0.008, y, name, fontsize=fs(6.6), ha="right",
                     va="center")
            for s0, e0 in spans(ind):
                rect(fig, left + s0 * w, y - rh * .27, (e0 - s0) * w, rh * .54,
-                    facecolor=col, alpha=0.18, edgecolor=col, lw=0.6,
+                    facecolor=col, alpha=0.35, edgecolor=col, lw=1.0,
                     ls=(0, (2, 1.5)))
            for s0, e0 in spans(gnd, min_w=0.18):
                rect(fig, left + s0 * w, y - rh * .32, (e0 - s0) * w, rh * .64,
                     facecolor=col, alpha=0.88, edgecolor="none")
            for s0, e0 in spans(hv):
                rect(fig, left + s0 * w, y - rh * .27, (e0 - s0) * w, rh * .54,
-                    facecolor=col, alpha=0.28, edgecolor=col, lw=0.6,
+                    facecolor=col, alpha=0.45, edgecolor=col, lw=0.8,
                     hatch="////")
-           fig.text(left + 12 * w + 0.006, y, germ, fontsize=fs(5.5),
-                    va="center", color="#555")
+           fig.text(left + 12 * w + 0.006, y, germ, fontsize=fs(6.0),
+                    va="center", color="#444")
            y -= rh
    footer(fig, [
        "Germination assumes the stated soil temperature. A seed absent after "
@@ -934,7 +994,7 @@ def fig_schematic(outdir):
    fig = page()
    header(fig, "HYDRAULIC SCHEMATIC . NOT TO SCALE",
           f'What feeds what . 5 of 16 stations used . {EMITTER_GPH:g} gph '
-          f'emitters at 12 in . Altadena 91104')
+          f'emitters at 12 in . Altadena')
    ax = fig.add_axes([m(), 0.17, 1 - 2 * m(), 0.66])
    ax.set_xlim(0, 100)
    ax.set_ylim(0, 64)
@@ -994,7 +1054,7 @@ def fig_schematic(outdir):
            f'{s["detail"]}', "#6b8a5a", sp=5.1)
        if s["split"]:
            ax.plot([cx, cx], [y_sta, 8.0], color="#8a2f2f", lw=1.5, zorder=2)
-           half = sw / 2 - 2.0
+           half = sw / 2 - 5.0
            ax.plot([cx - half, cx + half], [8, 8], color="#8a2f2f", lw=1.5,
                    zorder=2)
            for j, key in enumerate(s["split"]):
@@ -1009,7 +1069,7 @@ def fig_schematic(outdir):
                    "MANUAL BALL VALVES, above grade on the outside face,\n"
                    "tagged by crop. Open or shut, never partly, since a\n"
                    "throttled valve drops PC emitters below their range.\n"
-                   "Shut the allium half MAY 10, reopen in June.",
+                   "Dates to open and shut: each year's schedule sheet.",
                    fontsize=fs(5.8), va="center", color="#8a2f2f",
                    linespacing=1.45)
    low = [s for s in sts if s["gph"] / 60 < 0.5]
@@ -1344,7 +1404,7 @@ def main():
    years = [a.year] if a.year else [1, 2, 3, 4]
    if a.pdf.lower() != "none":
        PDF = PdfPages(os.path.join(a.outdir, a.pdf))
-       PDF.infodict()["Title"] = "Garden plan, Altadena 91104"
+       PDF.infodict()["Title"] = "Garden plan, Altadena"
        PDF.infodict()["CreationDate"] = datetime.datetime.now()
    try:
        print(f"page {PAGE[0]} x {PAGE[1]} in, margin {MARGIN} in")

@@ -1,5 +1,5 @@
 """
-Garden plan . Altadena CA 91104 . USDA zone 10b
+Garden plan . Altadena CA . USDA zone 10b
 
 Three raised beds on a four year rotation grouped by water need, a fixed
 8 x 20 ft vine annex north of Bed M for the sprawling cucurbits and sweet
@@ -957,7 +957,7 @@ def plot_map(outdir, year, plot, family, season="winter"):
    header(fig, f'YEAR {year} . {b["name"]} ({plot}) . '
                f'{FAMILY[family]["label"].upper()}{tag}',
           f'Station {st}, {STATION_LABEL[st]} . {ROTATION_YEARS[year]} . '
-          f'Altadena 91104, zone 10b')
+          f'Altadena, zone 10b')
    pad = 12
    box_w = (0.615 - m()) if PANEL else (1 - 2 * m())
    ax, s = fit_axes(fig, (m(), 0.22, box_w, 0.60),
@@ -1047,7 +1047,7 @@ def fig_annex(outdir):
    fig = page()
    header(fig, "THE VINE ANNEX . STATION 5 . 8 x 20 FT, 160 SQ FT",
           "Open ground north of Bed M . outside the rotation, so this sheet "
-          "is the same every year . Altadena 91104, zone 10b")
+          "is the same every year . Altadena, zone 10b")
    pad = 16
    ax, s = fit_axes(fig, (m(), 0.26, 1 - 2 * m(), 0.54),
                     (-pad, a["length"] + pad), (-pad, a["width"] + pad),
@@ -1344,7 +1344,7 @@ def fig_planting_calendar(outdir):
 def fig_sowing(outdir):
    fig = page()
    header(fig, "SOWING AND TASK CALENDAR . YEAR ONE",
-          "Altadena 91104, zone 10b . last frost mid Feb to early Mar at "
+          "Altadena, zone 10b . last frost mid Feb to early Mar at "
           "this elevation . about 19 in of rain, almost all Nov to Mar")
    half = (len(SOWING) + 1) // 2
    for x0, rows in ((m(), SOWING[:half]), (0.52, SOWING[half:])):
@@ -1404,7 +1404,7 @@ def fig_schematic(outdir):
    n_emit = sum(s[2] for s in SCHEM_STATIONS if s[2])
    fig = page()
    header(fig, "HYDRAULIC SCHEMATIC . NOT TO SCALE",
-          f"What feeds what . 5 of 16 stations used . Altadena 91104 . "
+          f"What feeds what . 5 of 16 stations used . Altadena . "
           f"{EMITTER_GPH:g} gph emitters on a 12 in grid = "
           f"{RATE_IN_PER_HR} in/hr")
 
@@ -1524,7 +1524,7 @@ def fig_cover(outdir, years):
                                    "grouped by water need, plus a fixed vine annex",
             fontsize=fs(11.5), va="top", color="#555")
    fig.text(m(), 1 - m(1.22, "y"),
-            f"Altadena, California 91104  .  USDA zone 10b  .  generated "
+            f"Altadena, California  .  USDA zone 10b  .  generated "
             f"{datetime.date.today().isoformat()}", fontsize=fs(8.5),
             va="top", color="#888")
    line(fig, [m(), 1 - m()], [0.845, 0.845], color="#6b4f2a", lw=1.8)
@@ -1611,7 +1611,7 @@ def main():
        pdf_path = os.path.join(args.outdir, args.pdf)
        PDF = PdfPages(pdf_path)
        info = PDF.infodict()
-       info["Title"] = "Garden plan, Altadena 91104, four year rotation"
+       info["Title"] = "Garden plan, Altadena, four year rotation"
        info["Author"] = "Eric"
        info["Subject"] = ("Bed maps, annex plan, schematic, drip schedules "
                           "and planting calendars, USDA zone 10b")
