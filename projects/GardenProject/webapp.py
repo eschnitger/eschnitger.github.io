@@ -16,7 +16,6 @@ import sys
 
 import garden_data
 import garden_log
-import garden_reminders
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 
@@ -28,7 +27,10 @@ def set_log(csv_text):
        f.write(csv_text)
    importlib.reload(garden_log)
    importlib.reload(garden_data)
-   importlib.reload(garden_reminders)
+   # Loaded only when the Reminders button asks, so a browser still showing
+   # an older copy of the page (which never fetched that file) keeps working.
+   if "garden_reminders" in sys.modules:
+      importlib.reload(sys.modules["garden_reminders"])
    return [t for _, kind, t in garden_data.actual_report()
            if kind == "problem"]
 
@@ -114,6 +116,7 @@ def reminders(year, since=""):
    """The year's reminders as JSON, for the page's "Add to Reminders"
    button: the same list garden_reminders.py adds on a Mac."""
    import datetime as dt
+   import garden_reminders
    day = dt.date.fromisoformat(since) if since else None
    rows = garden_reminders.items(year, day)
    for r in rows:   # a form the Shortcuts app reads as a date and time
