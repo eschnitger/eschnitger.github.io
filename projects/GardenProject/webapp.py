@@ -80,8 +80,6 @@ def state(year):
        family_colour=G.FAMILY_COLOUR,
        notes=[dict(year=y, kind=k, text=t) for y, k, t in G.actual_report()],
        zones=[_zone(st, year) for st in (1, 2, 3, 5)],
-       pots=[dict(per_week=e, mins=mn, gal=g) for (e, mn), g in
-             zip(G.container_schedule(), G.CONTAINER_GAL)],
        edits=[dict(date=d.isoformat(), station=st, what=w, why=y)
               for d, st, w, y in G.rachio_edits(year)],
        valves=G.valves(year),

@@ -57,10 +57,8 @@ PLOT_ORDER = ["L1", "L2", "M", "S"]
 ANNEX = dict(name="Vine annex", width=96.0, length=240.0, station=5,
             laterals=[6 + 12 * i for i in range(8)])
 
-CONTAINERS = dict(station=4, count=8, dripper_gph=1.0, size_gal=15)
-
-STATION_LABEL = {1: "Bed L (L1 + L2)", 2: "Bed M", 3: "Bed S",
-                4: "containers", 5: "annex"}
+# Station 4 is unused: the annex is on 5.
+STATION_LABEL = {1: "Bed L (L1 + L2)", 2: "Bed M", 3: "Bed S", 5: "annex"}
 
 
 def emitters_for(length):
@@ -305,11 +303,6 @@ FREQ_OF = {"nightshade": "deep", "allium": "deep", "cucurbit": "medium",
           "brassica": "shallow", "other": "medium", "companion": "deep",
           "cover": "medium"}
 
-# Pots have no meaningful area, so this zone is volumetric. A 15 gal
-# fabric pot in full sun holds about 0.3 gal of readily available water
-# in its upper half, so summer events approach that and frequency works.
-CONTAINER_GAL = [.25, .15, .10, .10, .12, .20, .30, .40, .50, .60, .60, .45]
-CONTAINER_FREQ = [2, 1, 1, 1, 1, 2, 3, 4, 5, 7, 7, 4]
 
 
 def year_start(year):
@@ -354,13 +347,6 @@ def plot_rate(key):
    return GRIDS[key]["rate"]
 
 
-def container_schedule():
-   """Fixed schedule for the pots: (days per week, minutes) by month."""
-   g = CONTAINERS["dripper_gph"]
-   return [(CONTAINER_FREQ[i], max(1, round(CONTAINER_GAL[i] / g * 60)))
-           for i in range(12)]
-
-
 def envelope(scheds):
    """Shared valve: higher frequency, longer event, zeroes ignored so an
    empty half cannot silence a growing one."""
@@ -386,8 +372,6 @@ def plot_schedule(key, year):
 
 
 def station_schedule(station, year):
-   if station == 4:
-       return container_schedule()
    scheds = [plot_schedule(k, year) for k in station_plots(station)]
    return envelope(scheds) if len(scheds) > 1 else scheds[0]
 
@@ -419,9 +403,9 @@ KC_SPAN = 0.20         # months whose ideal coefficients sit this close share on
 GAP_DAYS = 5           # shorter empty spells do not take a zone off schedule
 
 RACHIO_GLOBAL = [
-   ("Schedules", "3: Flex Daily for stations 1-3, Flex Daily for the "
-    "annex, Fixed for containers",
-    "the annex goes dormant Nov to Apr and pots need a volumetric schedule"),
+   ("Schedules", "2: Flex Daily for stations 1-3, a second Flex Daily "
+    "for the annex",
+    "the annex goes dormant Nov to Apr, so it gets its own schedule"),
    ("Start time", "4:30 am, stations in sequence",
     "finishes before 7, foliage dry by sunrise"),
    ("Vegetation Type", "Vegetable Garden, then override the advanced "
@@ -529,13 +513,6 @@ def rachio_zone(station, year):
                months=months)
 
 
-def days_label(ev):
-   return {7: "every day", 5: "5 days a week (skip Wed, Sun)",
-           4: "4 days a week (Mon, Wed, Fri, Sat)",
-           3: "Mon, Wed, Fri", 2: "Mon, Thu", 1: "Mon"}.get(
-       ev, f"{ev:g} days a week")
-
-
 def _settings_text(mo, keys=("rd", "mad", "kc"), skip=()):
    names = {"rd": "root_depth", "mad": "depletion", "kc": "kc"}
    vals = {"rd": mo["rd"], "mad": mo["mad"], "kc": mo["kc"]}
@@ -602,14 +579,6 @@ def rachio_edits(year):
                        f'to the model')
            out.append((r["date"], r["station"], what,
                        r["note"] or "from your log"))
-   # containers, a Fixed schedule
-   prev = None
-   for i, (evw, mins) in enumerate(container_schedule()):
-       if (evw, mins) != prev:
-           out.append((month_start(year, i), 4,
-                       f"Fixed: {days_label(evw)}, {mins} min",
-                       f'{CONTAINER_GAL[i]:g} gal per pot per run'))
-           prev = (evw, mins)
    out.sort(key=lambda r: (r[0], r[1]))
    return out
 
@@ -1136,8 +1105,6 @@ def _log_plantings():
            _note(None, "problem", f'line {r["line"]}: {r["date"]} is '
                  f'outside the four rotation years, row skipped')
            continue
-       if r["plot"] == "containers":
-           continue                     # pots are scheduled by volume
        out.append(dict(crop=name, plot=r["plot"], year=y, start=r["date"],
                        end=r["date"] + dt.timedelta(days=_planned_span(name)),
                        count=r["count"], variety=r["variety"], source="log",
