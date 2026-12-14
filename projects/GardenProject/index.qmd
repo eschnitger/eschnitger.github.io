@@ -7,6 +7,7 @@ categories: [Python, Pyodide, Gardening]
 image: thumbnail.png
 page-layout: full
 toc: false
+html-table-processing: none
 resources:
   - garden_data.py
   - garden_log.py
@@ -94,9 +95,13 @@ Pick a year to see its plan. Under **Your log**, record what you really planted,
 .gp-rem { display: flex; flex-wrap: wrap; gap: .8rem 1.5rem; align-items: center; justify-content: space-between;
           background: var(--gp-soft); padding: .9rem 1rem; border-radius: 8px; margin-bottom: .6rem; }
 .gp-rem p { margin: .2rem 0; }
-.gp-setup { margin: .3rem 0 1rem; font-size: .92rem; }
-.gp-setup summary { cursor: pointer; color: var(--gp-accent); }
-.gp-setup ol { margin: .4rem 0 .6rem; }
+.gp-rem label { display: block; }
+.gp-how { margin: .3rem 0 1rem; font-size: .92rem; }
+.gp-how summary { cursor: pointer; color: var(--gp-accent); }
+.gp-how p { max-width: 60rem; }
+.gp-steps td:first-child { font-weight: 700; width: 1.5rem; }
+.gp-steps td:nth-child(2) { font-weight: 600; white-space: nowrap; }
+.gp-steps td:nth-child(3) i { font-style: normal; color: #2f6fd6; font-weight: 600; }
 </style>
 
 <div class="gp" id="gp">
@@ -143,34 +148,30 @@ Pick a year to see its plan. Under **Your log**, record what you really planted,
         <b>Add to Apple Reminders</b>
         <p class="gp-note" id="gp-rem-count">This year's tasks and Rachio changes, each due at 9 AM on its day.</p>
         <label class="gp-note"><input type="checkbox" id="gp-rem-future" checked> skip dates already past</label>
+        <label class="gp-note"><input type="checkbox" id="gp-rem-again"> include ones already sent from this browser</label>
       </div>
       <button class="gp-btn primary" type="button" id="gp-rem-go">Add to Reminders</button>
     </div>
     <p class="gp-note gp-hidden" id="gp-rem-msg"></p>
-    <details class="gp-setup">
-      <summary>One-time setup: the “Garden Reminders” shortcut</summary>
-      <p class="gp-note">A web page can't write to Reminders directly. The button copies the list and opens this shortcut, which adds the reminders. Make it once in the Shortcuts app on your iPhone, iPad or Mac; it syncs to your other devices.</p>
-      <ol>
-        <li>In Reminders, make a list called <b>Garden</b>.</li>
-        <li>In Shortcuts, make a new shortcut and name it exactly <b>Garden Reminders</b>.</li>
-        <li><b>Get Dictionary from Input</b>, with Shortcut Input.</li>
-        <li><b>Get Dictionary Value</b> for key <code>items</code> in Dictionary.</li>
-        <li><b>Repeat with Each</b> item in Dictionary Value. Inside the repeat:
-          <ol type="a">
-            <li><b>Get Dictionary Value</b> for key <code>id</code> in Repeat Item.</li>
-            <li><b>Find Reminders</b> where List is Garden and Notes contains that Dictionary Value.</li>
-            <li><b>If</b> Reminders does not have any value:
-              <ol type="i">
-                <li><b>Get Dictionary Value</b> for <code>title</code>, then for <code>notes</code>, then for <code>alert</code>, each in Repeat Item.</li>
-                <li><b>Text</b>: the notes value, a new line, then <code>garden-id: </code> and the id value.</li>
-                <li><b>Add New Reminder</b>: the title value, list Garden, Remind Me at the alert value, Notes set to that Text.</li>
-              </ol>
-            </li>
-            <li><b>End If</b>.</li>
-          </ol>
-        </li>
-      </ol>
-      <p class="gp-note">The <code>garden-id</code> line is how the shortcut knows a reminder is already there. Press the button again after changing your log and only the new or moved items are added; anything the log moved away stays for you to delete.</p>
+    <details class="gp-how">
+      <summary>One-time setup: make the “Garden Reminders” shortcut (about 5 minutes)</summary>
+      <p class="gp-note">A web page can't add reminders by itself. The button copies the list and opens a shortcut called <b>Garden Reminders</b>, which adds them. Make it once, on your iPhone or Mac; iCloud copies it to your other devices.</p>
+      <p><b>Before you start:</b> in the Reminders app, make a list called <b>Garden</b>.</p>
+      <p><b>Make the shortcut.</b> Open the Shortcuts app and tap <b>+</b>. Tap the name at the top and call it <b>Garden Reminders</b>, spelled exactly like that. Then add these 8 actions in order. To add one, tap the search field at the bottom (on a Mac, the search box on the right), type the name in the first column, and tap it. Words in blue in an action are blanks: tap one to fill it in.</p>
+      <div class="gp-scroll"><table class="gp-steps">
+        <tr><th>#</th><th>Search for</th><th>When it's set up, it reads</th><th>How</th></tr>
+        <tr><td>1</td><td>Get Dictionary from Input</td><td>Get dictionary from <i>Shortcut Input</i></td><td>Tap the blank and pick <b>Shortcut Input</b>.</td></tr>
+        <tr><td>2</td><td>Get Dictionary Value</td><td>Get <i>Value</i> for <i>items</i> in <i>Dictionary</i></td><td>Tap <i>Key</i> and type <code>items</code>. The last blank fills itself in.</td></tr>
+        <tr><td>3</td><td>Repeat with Each</td><td>Repeat with each item in <i>Dictionary Value</i></td><td>Fills itself in. It adds an <b>End Repeat</b>; put actions 4 to 8 above that line.</td></tr>
+        <tr><td>4</td><td>Get Dictionary Value</td><td>Get <i>Value</i> for <i>title</i> in <i>Repeat Item</i></td><td>Type <code>title</code> for the key. If the last blank isn't Repeat Item, tap it and pick <b>Repeat Item</b>.</td></tr>
+        <tr><td>5</td><td>Set Variable</td><td>Set variable <i>Title</i> to <i>Dictionary Value</i></td><td>Tap <i>Variable Name</i> and type <code>Title</code>.</td></tr>
+        <tr><td>6</td><td>Get Dictionary Value</td><td>Get <i>Value</i> for <i>alert</i> in <i>Repeat Item</i></td><td>As in step 4, with <code>alert</code>.</td></tr>
+        <tr><td>7</td><td>Set Variable</td><td>Set variable <i>When</i> to <i>Dictionary Value</i></td><td>As in step 5, with <code>When</code>.</td></tr>
+        <tr><td>8</td><td>Add New Reminder</td><td>Add <i>Title</i> to <i>Garden</i>, alert at <i>When</i></td><td>Tap <i>Reminder</i>, then <b>Select Variable</b> (or the variable list above the keyboard) and pick <b>Title</b>. Tap the list name and pick <b>Garden</b>. Tap the arrow (or <b>Show More</b>), turn on <b>Alert</b> or <b>Remind Me</b>, choose <b>At Time</b>, and pick the variable <b>When</b>.</td></tr>
+      </table></div>
+      <p class="gp-note">Tap <b>Done</b>. The first time it runs, Shortcuts asks for permission to use Reminders: allow it. The labels in step 8 differ a little between iOS versions; what matters is the title, the Garden list and the alert time.</p>
+      <p><b>Test it.</b> Choose a year above, tick “include ones already sent”, and press <b>Add to Reminders</b>. The Garden list should fill with dated reminders.</p>
+      <p class="gp-note">The page remembers what it has sent from this browser and only sends new items next time, for example after a log entry moves a planting. Reminders that no longer apply aren't removed, so delete those yourself.</p>
     </details>
     <h3>Planting tasks</h3>
     <div class="gp-scroll"><table id="gp-tasks"></table></div>
@@ -188,7 +189,7 @@ Pick a year to see its plan. Under **Your log**, record what you really planted,
       <label>Plot
         <select name="plot">
           <option>L1</option><option>L2</option><option>M</option><option>S</option>
-          <option>annex</option><option>containers</option>
+          <option>annex</option>
         </select></label>
       <label data-for="plant pull">Crop<select name="crop" id="gp-crop"></select></label>
       <label data-for="plant">Variety<input name="variety" placeholder="optional"></label>
@@ -340,10 +341,7 @@ Pick a year to see its plan. Under **Your log**, record what you really planted,
       });
       g += "</tr>";
     }
-    g += `<tr><td class="gp-rowhead"><b>Station 4</b><br>containers<br><small>Fixed schedule</small></td>`;
-    S.pots.forEach((p, i) => { const chg = i === 0 || p.per_week !== S.pots[i-1].per_week || p.mins !== S.pots[i-1].mins;
-      g += `<td class="${chg ? "chg" : ""}" style="background:#eef3f7"><span class="kc" style="color:#2f5d8a;font-size:1rem">${p.per_week === 7 ? "daily" : p.per_week + " d/wk"}</span><span class="sub">${p.mins} min</span></td>`; });
-    g += "</tr><tr><td class='gp-rowhead'><b>Bed L valves</b><br><small>manual</small></td>";
+    g += "<tr><td class='gp-rowhead'><b>Bed L valves</b><br><small>manual</small></td>";
     S.valves.forEach((v, i) => { const note = S.valve_notes[String(i)];
       g += `<td style="background:${v === "both" ? "#f6f2ea" : "#f2dcdc"}"><span class="sub">open ${v}</span>${note ? `<span class="sub" style="color:#8a2f2f;font-style:italic">${esc(note)}</span>` : ""}</td>`; });
     $("gp-grid").innerHTML = g + "</tr>";
@@ -382,8 +380,7 @@ Pick a year to see its plan. Under **Your log**, record what you really planted,
     $("gp-setup").innerHTML = "<tr><th>Setting</th><th>Value</th><th>Why</th></tr>" + S.setup.map(s =>
       `<tr><td><b>${esc(s.setting)}</b></td><td>${esc(s.value)}</td><td class="gp-note">${esc(s.why)}</td></tr>`).join("");
     $("gp-adv").innerHTML = "<tr><th>Station</th><th>Nozzle Inches Per Hour</th><th>Efficiency</th><th>Available Water</th><th>Area</th></tr>" +
-      S.stations.map(s => `<tr><td><b>${s.station}</b> · ${esc(s.label)}</td><td>${s.rate}</td><td>${S.eff.toFixed(2)}</td><td>${S.awc}</td><td>${s.area} sq ft</td></tr>`).join("") +
-      `<tr><td><b>4</b> · containers</td><td colspan="4">Fixed schedule, so none of these apply · 8 pots on 1 gph drippers</td></tr>`;
+      S.stations.map(s => `<tr><td><b>${s.station}</b> · ${esc(s.label)}</td><td>${s.rate}</td><td>${S.eff.toFixed(2)}</td><td>${S.awc}</td><td>${s.area} sq ft</td></tr>`).join("");
 
     drawLog();
     remCount();
@@ -422,7 +419,7 @@ Pick a year to see its plan. Under **Your log**, record what you really planted,
     if (f.action === "plant" || f.action === "pull") r.crop = f.crop || "";
     if (f.action === "plant") { r.variety = f.variety || ""; r.count = f.count || ""; }
     if (f.action === "rachio") {
-      const st = {L1:1, L2:1, M:2, S:3, containers:4, annex:5}[f.plot];
+      const st = {L1:1, L2:1, M:2, S:3, annex:5}[f.plot];
       r.plot = String(st); r.setting = f.setting; r.value = (f.value || "").trim();
       if (!r.value) { $("gp-problems").textContent = "⚠ A Rachio change needs a value: a number, or auto."; return; }
     }
@@ -456,25 +453,36 @@ Pick a year to see its plan. Under **Your log**, record what you really planted,
   });
 
   // ---- Apple Reminders, through the "Garden Reminders" shortcut ----------
+  const SENT_KEY = "garden-planner-sent-v1";
+  const sent = () => { try { return new Set(JSON.parse(localStorage.getItem(SENT_KEY) || "[]")); } catch { return new Set(); } };
   function remRows() {
     const since = $("gp-rem-future").checked ? new Date().toLocaleDateString("en-CA") : "";
-    return JSON.parse(py.runPython(`webapp.reminders(${year}, ${JSON.stringify(since)})`));
+    const data = JSON.parse(py.runPython(`webapp.reminders(${year}, ${JSON.stringify(since)})`));
+    const done = sent(), all = data.items.length;
+    if (!$("gp-rem-again").checked) data.items = data.items.filter(r => !done.has(r.id));
+    data.skipped = all - data.items.length;
+    return data;
   }
   function remCount() {
     if (!py) return;
-    const n = remRows().items.length;
+    const d = remRows(), n = d.items.length, also = d.skipped ? ` (${d.skipped} more already sent from this browser)` : "";
     $("gp-rem-count").textContent = n
-      ? `${n} tasks and Rachio changes for Year ${year}, each due at 9 AM on its day.`
-      : `Nothing left to remind you of in Year ${year}. Pick a later year, or untick the box below.`;
+      ? `${n} tasks and Rachio changes for Year ${year}, each due at 9 AM on its day${also}.`
+      : d.skipped ? `Everything for Year ${year} has already been sent from this browser.`
+                  : `Nothing left to remind you of in Year ${year}. Pick a later year, or untick “skip dates already past”.`;
     $("gp-rem-go").disabled = !n;
   }
   $("gp-rem-future").addEventListener("change", remCount);
+  $("gp-rem-again").addEventListener("change", remCount);
   $("gp-rem-go").addEventListener("click", async () => {
     const msg = $("gp-rem-msg"), data = remRows();
     msg.classList.remove("gp-hidden");
-    try { await navigator.clipboard.writeText(JSON.stringify(data)); }
+    try { await navigator.clipboard.writeText(JSON.stringify({list: data.list, items: data.items})); }
     catch { msg.textContent = "Your browser would not let the page copy the list, so the shortcut has nothing to read."; return; }
-    msg.textContent = `Copied ${data.items.length} reminders. Opening the Garden Reminders shortcut… If nothing opens, this device has no Shortcuts app (it needs an iPhone, iPad or a Mac).`;
+    const done = sent(); data.items.forEach(r => done.add(r.id));
+    localStorage.setItem(SENT_KEY, JSON.stringify([...done]));
+    msg.textContent = `Copied ${data.items.length} reminders and opened the Garden Reminders shortcut. If nothing happened, make the shortcut first (setup below), then tick “include ones already sent” and press the button again.`;
+    remCount();
     location.href = "shortcuts://run-shortcut?name=" + encodeURIComponent("Garden Reminders") + "&input=clipboard";
   });
 

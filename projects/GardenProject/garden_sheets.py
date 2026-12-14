@@ -29,7 +29,7 @@ from matplotlib.lines import Line2D
 from matplotlib.patches import Circle, FancyArrow, Rectangle
 
 import garden_data as G
-from garden_data import (ANNEX, ANNEX_HILLS, CONTAINERS, CORN, EMITTER_GPH,
+from garden_data import (ANNEX, ANNEX_HILLS, CORN, EMITTER_GPH,
                         FAMILY_COLOUR, FAMILY_LABEL, FREQ_CLASS, GRIDS,
                         MONTHS, PALETTE, PLOTS, PLOT_ORDER, PULSES,
                         ROTATION, ROTATION_YEARS, STATION_LABEL,
@@ -341,7 +341,7 @@ def panel_sections(key, family, season, year=None):
            "determinates nearest E1")
        sec(f'L{" + L".join(map(str, inner))}', "PEPPERS",
            f'{c["pepper"]} plants, annual here', "peppers",
-           "the collection proper is in pots, station 4")
+           "pulled each autumn so the bed can rotate")
        sec(f'L{h["herb"][0]}', "BASIL + MARIGOLD",
            f'{c["basil"]} basil, {c["marigold"]} marigold', "basil",
            "Nemagold is nematode suppressive")
@@ -663,9 +663,6 @@ def fig_cover(outdir):
    ga = GRIDS["annex"]
    rows += [("annex", f'96 x 240 in . 160.0 sq ft . 8 laterals . '
                       f'{ga["count"]} emitters . station 5 . not rotated'),
-            ("containers", f'{CONTAINERS["count"]} pots at '
-                           f'{CONTAINERS["size_gal"]} gal . station 4 . '
-                           f'the overwintering pepper collection'),
             ("total", "286 sq ft planted . roughly 6,000 gallons a year"),
             ("RATES, DERIVED PER PLOT", None)]
    for k in PLOT_ORDER + ["annex"]:
@@ -733,14 +730,13 @@ def fig_rotation(outdir):
        "The annex sits outside this table and grows the sprawlers every "
        "year, which is what makes pumpkins and melons annual rather than "
        "one year in four.",
-       "Peppers overwinter as perennials in 10b and would anchor a bed, so "
-       "the collection lives in pots on station 4 and only annual peppers go "
-       "in the ground."])
+       "Peppers would overwinter as perennials in 10b, but they are pulled "
+       "each autumn like the tomatoes, so no plant anchors a bed."])
    save(fig, outdir, "01_rotation")
 
 
 def fig_schedule(outdir, year):
-   sts = [1, 2, 3, 4, 5]
+   sts = [1, 2, 3, 5]
    data = {st: station_schedule(st, year) for st in sts}
    weekly = {st: [e * mn for e, mn in data[st]] for st in sts}
    hi = max(max(v) for v in weekly.values()) or 1
@@ -759,10 +755,10 @@ def fig_schedule(outdir, year):
        y = top - (i + 1) * h
        keys = [k for k in PLOT_ORDER if PLOTS[k]["station"] == st]
        fams = " + ".join(ROTATION[year][k][0].upper() for k in keys) \
-           or ("pots" if st == 4 else "fixed")
+           or "vines"
        rate = (GRIDS[keys[0]]["rate"] if keys else
                GRIDS["annex"]["rate"] if st == 5 else None)
-       extra = f'{rate} in/hr' if rate else "volumetric"
+       extra = f'{rate} in/hr' if rate else ""
        fig.text(left - 0.012, y + h / 2,
                 f'station {st}\n{STATION_LABEL[st]}\n{fams} . {extra}',
                 fontsize=fs(6.8), ha="right", va="center", weight="bold")
@@ -781,7 +777,7 @@ def fig_schedule(outdir, year):
                         ha="center", va="center", color=col)
                fig.text(cx, y + h * 0.32, f"{mn} min", fontsize=fs(7.8),
                         ha="center", va="center", weight="bold", color=col)
-   y = top - 6 * h - 0.014
+   y = top - (len(sts) + 1) * h - 0.014
    fig.text(left - 0.012, y + h / 2, "BALL VALVES\nBed L, manual",
             fontsize=fs(6.8), ha="right", va="center", weight="bold",
             color="#8a2f2f")
@@ -805,8 +801,6 @@ def fig_schedule(outdir, year):
        "Station 1 is the envelope of whichever Bed L halves are open: higher "
        "frequency, longer event. PC emitters hold their rate regardless, so "
        "closing one half does not change the other.",
-       "Station 4 is volumetric, since a pot has no meaningful area. Seven "
-       "events a week in July is correct for a 15 gal pot in full sun.",
        "Rain: half an inch buys five days for shallow plots, an inch buys a "
        "week. Heat: add a quarter above 95 F, a 10 min midday pulse for "
        "greens above 105 F. Santa Ana: add twenty to thirty percent.",
@@ -978,12 +972,6 @@ def fig_schematic(outdir):
        sts.append(dict(st=st, label=STATION_LABEL[st], n=n,
                        gph=round(gph, 1), detail=detail,
                        split=keys if len(keys) > 1 else None))
-   sts.append(dict(st=4, label="containers", n=None,
-                   gph=CONTAINERS["count"] * CONTAINERS["dripper_gph"],
-                   detail=f'{CONTAINERS["count"]} pots, 1/4 in microtube\n'
-                          f'point emitters at '
-                          f'{CONTAINERS["dripper_gph"]:g} gph\n'
-                          f'volumetric, daily in high summer', split=None))
    ga = GRIDS["annex"]
    sts.append(dict(st=5, label="annex", n=ga["count"], gph=ga["gph"],
                    detail=f'8 laterals, 20 emitters each\n15 ft buried run, '
@@ -993,7 +981,7 @@ def fig_schematic(outdir):
    peak = max(s["gph"] for s in sts)
    fig = page()
    header(fig, "HYDRAULIC SCHEMATIC . NOT TO SCALE",
-          f'What feeds what . 5 of 16 stations used . {EMITTER_GPH:g} gph '
+          f'What feeds what . 4 of 16 stations used (1, 2, 3 and 5) . {EMITTER_GPH:g} gph '
           f'emitters at 12 in . Altadena')
    ax = fig.add_axes([m(), 0.17, 1 - 2 * m(), 0.66])
    ax.set_xlim(0, 100)
@@ -1031,7 +1019,7 @@ def fig_schematic(outdir):
    arrow(x_last, ytop, x_last, 43.0)
    ax.plot([72, x_last], [43, 43], color="#2f5d8a", lw=1.5, zorder=2)
    box(28, 34, 44, 9, "MANIFOLD . 16 STATION RACHIO",
-       f'5 used, 11 spare . stations run SEQUENTIALLY, so the supply\nnever '
+       f'{len(sts)} used, {16 - len(sts)} spare . stations run SEQUENTIALLY, so the supply\nnever '
        f'sees more than {peak:.1f} gph . one 4:30 am start\nFlex Daily . '
        f'wind skip OFF . rain skip ON at 0.25 in', "#2f5d8a", sp=5.7)
    sw = (100 - 2.0 * (len(sts) - 1)) / len(sts)
@@ -1074,8 +1062,8 @@ def fig_schematic(outdir):
                    linespacing=1.45)
    low = [s for s in sts if s["gph"] / 60 < 0.5]
    fig.text(m(), 0.845,
-            f'{sum(s["n"] for s in sts if s["n"])} inline emitters plus '
-            f'{CONTAINERS["count"]} pot drippers . {total:.1f} gph if '
+            f'{sum(s["n"] for s in sts if s["n"])} inline emitters . '
+            f'{total:.1f} gph if '
             f'everything ran at once, {total / 60:.2f} gpm . sequential, so '
             f'the true peak is {peak:.1f} gph or {peak / 60:.2f} gpm',
             fontsize=fs(7.2), va="top", color="#444")
@@ -1110,7 +1098,7 @@ def fig_rachio_setup(outdir):
    """Once-only settings, and how Flex Daily turns them into runs."""
    fig = page()
    header(fig, "RACHIO SETUP . ENTER ONCE",
-          "Flex Daily on the beds and annex, Fixed on the pots . the yearly "
+          "Flex Daily on the beds and the annex . the yearly "
           "sheets give each zone's advanced values and the dates to change "
           "them")
    x0, x1, x2 = m(), m() + 0.17, m() + 0.53
@@ -1140,12 +1128,6 @@ def fig_rachio_setup(outdir):
                 f'{G.RACHIO_AWC:.2f} . Area {z["area"]} sq ft',
                 fontsize=fs(7.0), va="center", color="#222")
        y -= lh
-   c = CONTAINERS
-   fig.text(x0, y, "station 4 . containers", fontsize=fs(7.2), va="center",
-            weight="bold")
-   fig.text(x1, y, f'Fixed schedule, so none of these apply . '
-            f'{c["count"]} pots on {c["dripper_gph"]:g} gph drippers',
-            fontsize=fs(7.0), va="center", color="#222")
 
    footer(fig, [
        "How Flex Daily decides: each day it subtracts reference ET x Crop "
@@ -1170,7 +1152,6 @@ def fig_rachio(outdir, year):
    """The year's settings grid: coefficient and predicted runs per month,
    with a marker wherever something must be changed in the app."""
    zones = {st: G.rachio_zone(st, year) for st in (1, 2, 3, 5)}
-   pots = G.container_schedule()
    fig = page()
    header(fig, f"RACHIO SETTINGS . ROTATION YEAR {year}",
           f'{ROTATION_YEARS[year]} . big number = Crop Coefficient to set . '
@@ -1181,75 +1162,58 @@ def fig_rachio(outdir, year):
    for k, mon in enumerate(MONTHS):
        fig.text(left + (k + 0.5) * w, top + 0.024, mon, fontsize=fs(8.6),
                 weight="bold", ha="center", va="center")
-   rows = [(st, zones[st]) for st in (1, 2, 3)] + [(4, None), (5, zones[5])]
+   rows = [(st, zones[st]) for st in (1, 2, 3, 5)]
    for r, (st, z) in enumerate(rows):
        y = top - (r + 1) * h
-       if z is None:
-           fig.text(left - 0.012, y + h / 2,
-                    "station 4\ncontainers\nFIXED schedule", fontsize=fs(6.9),
-                    ha="right", va="center", weight="bold")
-       else:
-           oct_ = next((mo for mo in z["months"] if mo["on"]), None)
-           depth = (f'RD {oct_["rd"]:g} in . AD {oct_["mad"]}%'
-                    if oct_ else "")
-           fig.text(left - 0.012, y + h / 2,
-                    f'station {st}\n{z["label"]}\n'
-                    + (f'{" + ".join(z["families"])}\n'
-                       if st != 5 else "")
-                    + depth,
-                    fontsize=fs(6.6), ha="right", va="center", weight="bold")
+       oct_ = next((mo for mo in z["months"] if mo["on"]), None)
+       depth = (f'RD {oct_["rd"]:g} in . AD {oct_["mad"]}%'
+                if oct_ else "")
+       fig.text(left - 0.012, y + h / 2,
+                f'station {st}\n{z["label"]}\n'
+                + (f'{" + ".join(z["families"])}\n'
+                   if st != 5 else "")
+                + depth,
+                fontsize=fs(6.6), ha="right", va="center", weight="bold")
        prev = None
        for k in range(12):
            cx, cy = left + (k + 0.5) * w, y + h / 2
-           if z is None:
-               ev, mins = pots[k]
-               changed = (ev, mins) != prev
-               prev = (ev, mins)
-               rect(fig, left + k * w, y, w, h, facecolor="#eef3f7",
+           mo = z["months"][k]
+           if not mo["on"]:
+               changed = prev is None or prev["on"]
+               rect(fig, left + k * w, y, w, h, facecolor="#f2f2f2",
                     edgecolor="white", lw=1.5)
-               fig.text(cx, cy + h * 0.14, "daily" if ev == 7 else
-                        f"{ev:g} d/wk", fontsize=fs(7.4), ha="center",
-                        va="center", weight="bold", color="#2f5d8a")
-               fig.text(cx, cy - h * 0.16, f"{mins} min", fontsize=fs(6.6),
-                        ha="center", va="center", color="#333")
+               fig.text(cx, cy, "off\nschedule", fontsize=fs(6.2),
+                        ha="center", va="center", style="italic",
+                        color="#888")
            else:
-               mo = z["months"][k]
-               if not mo["on"]:
-                   changed = prev is None or prev["on"]
-                   rect(fig, left + k * w, y, w, h, facecolor="#f2f2f2",
-                        edgecolor="white", lw=1.5)
-                   fig.text(cx, cy, "off\nschedule", fontsize=fs(6.2),
-                            ha="center", va="center", style="italic",
-                            color="#888")
-               else:
-                   changed = (prev is None or not prev["on"]
-                              or mo["kc"] != prev["kc"]
-                              or mo["rd"] != prev["rd"])
-                   col = FAMILY_COLOUR.get(mo["fams"][0], "#d98a5f")
-                   rect(fig, left + k * w, y, w, h, facecolor=col,
-                        alpha=0.10 + 0.25 * min(1, mo["kc"]),
-                        edgecolor="white", lw=1.5)
-                   fig.text(cx, cy + h * 0.20, f'{mo["kc"]:.2f}',
-                            fontsize=fs(9.2), ha="center", va="center",
-                            weight="bold", color="#222")
-                   days, mins = mo["run"]
-                   fig.text(cx, cy - h * 0.08,
-                            f'every {days:.1f} d' if days < 9.95
-                            else "rain only", fontsize=fs(6.0),
-                            ha="center", va="center", color="#333")
-                   fig.text(cx, cy - h * 0.28, f"{mins} min",
-                            fontsize=fs(6.0), ha="center", va="center",
-                            color="#333")
-                   if mo["own"]:
-                       fig.text(cx, y + h * 0.08, "yours", fontsize=fs(5.4),
-                                ha="center", va="bottom", color="#2f5d8a",
-                                weight="bold", style="italic")
-                   if prev is not None and prev["on"] and \
-                           mo["rd"] != prev["rd"]:
-                       fig.text(cx, y + h * 0.93, f'RD {mo["rd"]:g}',
-                                fontsize=fs(5.4), ha="center", va="top",
-                                color="#8a2f2f", weight="bold")
-               prev = mo
+               changed = (prev is None or not prev["on"]
+                          or mo["kc"] != prev["kc"]
+                          or mo["rd"] != prev["rd"])
+               col = FAMILY_COLOUR.get(mo["fams"][0], "#d98a5f")
+               rect(fig, left + k * w, y, w, h, facecolor=col,
+                    alpha=0.10 + 0.25 * min(1, mo["kc"]),
+                    edgecolor="white", lw=1.5)
+               fig.text(cx, cy + h * 0.20, f'{mo["kc"]:.2f}',
+                        fontsize=fs(9.2), ha="center", va="center",
+                        weight="bold", color="#222")
+               days, mins = mo["run"]
+               fig.text(cx, cy - h * 0.08,
+                        f'every {days:.1f} d' if days < 9.95
+                        else "rain only", fontsize=fs(6.0),
+                        ha="center", va="center", color="#333")
+               fig.text(cx, cy - h * 0.28, f"{mins} min",
+                        fontsize=fs(6.0), ha="center", va="center",
+                        color="#333")
+               if mo["own"]:
+                   fig.text(cx, y + h * 0.08, "yours", fontsize=fs(5.4),
+                            ha="center", va="bottom", color="#2f5d8a",
+                            weight="bold", style="italic")
+               if prev is not None and prev["on"] and \
+                       mo["rd"] != prev["rd"]:
+                   fig.text(cx, y + h * 0.93, f'RD {mo["rd"]:g}',
+                            fontsize=fs(5.4), ha="center", va="top",
+                            color="#8a2f2f", weight="bold")
+           prev = mo
            if changed:
                rect(fig, left + k * w + 0.002, y + 0.003, w - 0.004,
                     h - 0.006, facecolor="none", edgecolor="#8a2f2f",
@@ -1307,7 +1271,6 @@ def fig_rachio_edits(outdir, year):
        "Removing a zone from a Flex schedule stops its runs but keeps its "
        "settings, so adding it back needs only the values listed on that "
        "line.",
-       "Containers are a Fixed schedule: edit its days and its duration.",
        "Blue italic lines are your own changes from garden_log.csv. While "
        "you hold a setting the model leaves it out of its lines; log value "
        "auto to hand it back."])

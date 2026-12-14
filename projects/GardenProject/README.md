@@ -1,8 +1,7 @@
 # Garden plan — Altadena, zone 10b
 
 Three raised beds (L split into L1/L2, M, S) on a four-year rotation grouped
-by water need, a fixed 8 x 20 ft vine annex, and a container station for
-peppers. Drip rates and run times are derived from measured lateral spacing.
+by water need, and a fixed 8 x 20 ft vine annex. Drip rates and run times are derived from measured lateral spacing.
 
 | File | Holds |
 |---|---|
