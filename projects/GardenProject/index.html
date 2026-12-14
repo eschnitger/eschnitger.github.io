@@ -356,6 +356,7 @@ ul.task-list li input[type="checkbox"] {
       <label>Action
         <select name="action">
           <option value="plant">plant</option><option value="pull">pull</option>
+          <option value="skip">didn't plant (skip)</option>
           <option value="rachio">Rachio change</option><option value="note">note</option>
         </select></label>
       <label>Plot
@@ -363,7 +364,7 @@ ul.task-list li input[type="checkbox"] {
           <option>L1</option><option>L2</option><option>M</option><option>S</option>
           <option>annex</option>
         </select></label>
-      <label data-for="plant pull">Crop<select name="crop" id="gp-crop"></select></label>
+      <label data-for="plant pull skip">Crop<select name="crop" id="gp-crop"></select></label>
       <label data-for="plant">Variety<input name="variety" placeholder="optional"></label>
       <label data-for="plant">Count<input name="count" type="number" min="1" placeholder="optional"></label>
       <label data-for="rachio">Setting
@@ -381,7 +382,7 @@ ul.task-list li input[type="checkbox"] {
       <label class="gp-btn">Load a CSV…<input type="file" accept=".csv,text/csv" id="gp-upload" class="gp-hidden"></label>
       <button class="gp-btn" id="gp-clear" type="button">Clear the log</button>
     </div>
-    <p class="gp-note">A plot you never log follows the plan. Once you log a plot for a season, log every planting there: planned crops dated before your latest entry in that plot are taken as not planted. For a pull, leave the crop blank to clear the whole plot. A Rachio change holds until you log the same setting with the value <code>auto</code>.</p>
+    <p class="gp-note">A plot you never log follows the plan. Once you log a plot for a season, log every planting there: planned crops dated before your latest entry in that plot are taken as not planted. For a pull, leave the crop blank to clear the whole plot. If you never planted something the plan expected, log it as <b>didn't plant</b>, dated any day in that season: it drops just that crop and leaves the rest of the plot on the plan. A Rachio change holds until you log the same setting with the value <code>auto</code>.</p>
     <h3 class="anchored">Entries</h3>
     <div class="gp-scroll"><table class="gp-log" id="gp-log"></table></div>
   </section>
@@ -578,8 +579,8 @@ ul.task-list li input[type="checkbox"] {
     form.querySelectorAll("[data-for]").forEach(l => l.classList.toggle("gp-hidden", !l.dataset.for.split(" ").includes(a)));
     F("plot").querySelectorAll("option").forEach(o => o.disabled = false);
     const blank = F("crop").querySelector('option[value=""]');
-    if (blank) blank.disabled = a === "plant";
-    if (a === "plant" && !F("crop").value) F("crop").selectedIndex = 1;
+    if (blank) blank.disabled = a === "plant" || a === "skip";
+    if ((a === "plant" || a === "skip") && !F("crop").value) F("crop").selectedIndex = 1;
   }
   F("action").addEventListener("change", syncForm);
   F("date").value = new Date().toISOString().slice(0, 10);
@@ -588,7 +589,7 @@ ul.task-list li input[type="checkbox"] {
     e.preventDefault();
     const f = Object.fromEntries(new FormData(form));
     const r = {date: f.date, plot: f.plot, action: f.action, crop: "", variety: "", count: "", setting: "", value: "", note: f.note || ""};
-    if (f.action === "plant" || f.action === "pull") r.crop = f.crop || "";
+    if (["plant", "pull", "skip"].includes(f.action)) r.crop = f.crop || "";
     if (f.action === "plant") { r.variety = f.variety || ""; r.count = f.count || ""; }
     if (f.action === "rachio") {
       const st = {L1:1, L2:1, M:2, S:3, annex:5}[f.plot];
