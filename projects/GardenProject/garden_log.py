@@ -18,8 +18,8 @@ DEFAULT_PATH = os.path.join(HERE, "garden_log.csv")
 FIELDS = ["date", "plot", "action", "crop", "variety", "count", "setting",
          "value", "note"]
 ACTIONS = ("plant", "pull", "rachio", "note")
-PLOTS = ("L1", "L2", "M", "S", "annex", "containers")
-STATION_OF = {"L1": 1, "L2": 1, "M": 2, "S": 3, "containers": 4, "annex": 5}
+PLOTS = ("L1", "L2", "M", "S", "annex")
+STATION_OF = {"L1": 1, "L2": 1, "M": 2, "S": 3, "annex": 5}
 SETTINGS = {"kc": "Crop Coefficient", "root_depth": "Root Depth",
            "depletion": "Allowed Depletion"}
 
@@ -76,10 +76,10 @@ def load(path=DEFAULT_PATH):
            p = _plot(r["plot"])
            if p:
                row["plot"], row["station"] = p, STATION_OF[p]
-           elif r["plot"].isdigit() and 1 <= int(r["plot"]) <= 5:
+           elif r["plot"].isdigit() and int(r["plot"]) in STATION_OF.values():
                row["station"] = int(r["plot"])
            else:
-               bad(f"rachio row needs a station 1-5 or a plot, got "
+               bad(f"rachio row needs a station (1, 2, 3 or 5) or a plot, got "
                    f"'{r['plot']}', row skipped")
                continue
            setting = r["setting"].lower().replace(" ", "_")
