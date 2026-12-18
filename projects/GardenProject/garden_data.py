@@ -455,6 +455,22 @@ def _fmt_setting(key, v):
            "depletion": f"Allowed Depletion {v:g}%"}[key]
 
 
+def _families_in(key, year, i, mo):
+   """Families whose roots the zone must suit in month i. Normally the
+   plot's main one; where you logged crops by row, every rotation family
+   growing that month, so a row of kale is not left to dry out on a
+   cucumber's deeper setting."""
+   fams = {mo["family"]}
+   if row_plantings(year, key):
+       a, b = month_start(year, i), month_end(year, i)
+       for p in timeline(key):
+           c = CROP[p["crop"]]
+           if c["irrigate"] and c["family"] in ROT_FAMILIES and \
+                   (min(p["end"], b) - max(p["start"], a)).days >= GAP_DAYS:
+               fams.add(c["family"])
+   return fams
+
+
 def rachio_zone(station, year):
    """Month by month Flex Daily settings for one station, with predicted
    runs. A shared solenoid takes the more demanding half: the higher crop
@@ -472,11 +488,12 @@ def rachio_zone(station, year):
                               mad=None, run=None, fams=[], own=set()))
            continue
        ideal = max(max(.10, round(mo["kc"] / .05) * .05) for _, mo in live)
-       rd = min(RD_ANNEX if k == "annex" else RD[mo["family"]]
-                for k, mo in live)
-       mad = min(MAD[mo["family"]] for _, mo in live)
+       fams = {k: _families_in(k, year, i, mo) for k, mo in live}
+       rd = min(RD_ANNEX if k == "annex" else min(RD[f] for f in fams[k])
+                for k, _ in live)
+       mad = min(MAD[f] for fs in fams.values() for f in fs)
        months.append(dict(on=True, ideal=ideal, rd=rd, mad=mad,
-                          fams=sorted({mo["family"] for _, mo in live}),
+                          fams=sorted(set().union(*fams.values())),
                           own=set()))
    # Hold one coefficient across each run of months whose ideals stay
    # within KC_SPAN of each other, so the app is edited a few times a
@@ -676,6 +693,41 @@ def band_count(crop, length):
    return int(rows * length * frac / spacing)
 
 
+def all_rows(key):
+   """Bed rows are the drip lines, numbered from 1 at the north edge."""
+   return tuple(range(1, garden_log.ROW_COUNT[key] + 1))
+
+
+ALLIUM_ROWS = {"snap pea": (1,), "bush bean": (1,), "garlic": (2,),
+              "onion": (3,), "carrot": (4, 5), "radish": (4, 5),
+              "sweet potato": (2, 3)}
+
+
+def plan_rows(crop, family, key):
+   """The rows the plan gives a crop, read from the layouts so the maps and
+   the log always agree. Broadcast covers take every row."""
+   every = all_rows(key)
+   if CROP[crop]["family"] == "cover":
+       return every
+   if family == "annex":
+       if crop == "sweet corn":
+           ys = [CORN["y0"] + i * CORN["step"] for i in range(CORN["rows"])]
+       else:
+           k = {"watermelon": "melon", "carving pumpkin": "vine"}.get(crop, crop)
+           ys = [h["y"] for h in ANNEX_HILLS if h["key"] == k]
+       lat = ANNEX["laterals"]
+       return tuple(sorted({min(every, key=lambda r: abs(lat[r - 1] - y))
+                            for y in ys})) or every
+   if family == "allium":
+       return tuple(r for r in ALLIUM_ROWS[crop] if r in every)
+   cells = HINTS[(family, PLOTS[key]["geom"])][CROP[crop]["slot"]]
+   return tuple(sorted({c[0] if isinstance(c, tuple) else c for c in cells}))
+
+
+def rows_text(rows):
+   return ("row " if len(rows) == 1 else "rows ") + ", ".join(map(str, rows))
+
+
 def allium_bands(key, year=None):
    """Bed M gets five bands, so it carries two staggered root bands. The
    other plots get four. Every band is a spring finisher, which is
@@ -710,7 +762,8 @@ def allium_bands(key, year=None):
    for slot in {band["slot"] for band in b}:
        mine = [band for band in b if band["slot"] == slot]
        logged = [q for q in LOG_PLANTINGS if q["plot"] == key and
-                 q["year"] == year and CROP[q["crop"]]["slot"] == slot]
+                 q["year"] == year and not q["rows"] and
+                 CROP[q["crop"]]["slot"] == slot]
        if logged:
            total = sum(q["count"] or 0 for q in logged)
            names = sorted({q["variety"] or q["crop"] for q in logged})
@@ -719,10 +772,11 @@ def allium_bands(key, year=None):
                    band["n"] = total // len(mine) + \
                        (1 if i < total % len(mine) else 0)
                band["seed"] = ", ".join(names)
-       elif slot not in live:
+       else:
            for band in mine:
-               band["n"] = 0
-               band["after"] = "not planted (log)"
+               if band["lat"] not in live.get(slot, ()):
+                   band["n"] = 0
+                   band["after"] = "not planted (log)"
    return b
 
 
@@ -737,16 +791,70 @@ def _fill(year, key, slot, cells, defaults):
    if slot in got:
        return [(cells[i], lab, defaults[i % len(defaults)][1])
                for i, lab in enumerate(got[slot][:len(cells)])]
-   if slot in live:
-       return [(c, *defaults[i % len(defaults)]) for i, c in enumerate(cells)]
-   return []
+   return [(c, *defaults[i % len(defaults)]) for i, c in enumerate(cells)
+           if c[0] in live.get(slot, ())]
 
 
-def _row_live(year, key, slot):
+def _live_rows(year, key, slot, rows):
+   """Which of a slot's planned rows are still planted."""
    if year is None:
-       return True
+       return list(rows)
    got, live = logged_slots(year, key)
-   return slot in got or slot in live
+   return [r for r in rows if slot in got or r in live.get(slot, ())]
+
+
+# How a crop logged in a particular row is drawn: mature radius in inches
+# and palette colour. Anything not listed is a 5 in plant in its family's
+# colour.
+ROW_DRAW = {"tomato": (18, "tomato"), "tomatillo": (18, "tomato"),
+           "pepper": (11, "pepper"), "eggplant": (11, "pepper"),
+           "okra": (11, "pepper"), "basil": (7, "basil"),
+           "marigold": (5, "marigold"), "cucumber": (9, "cucumber"),
+           "summer squash": (20, "squash"), "winter squash": (24, "squash"),
+           "mini pumpkin": (10, "mini"), "carving pumpkin": (42, "vine"),
+           "watermelon": (36, "melon"), "cantaloupe": (24, "cantaloupe"),
+           "kale": (12, "kale"), "collards": (12, "kale"),
+           "broccoli": (11, "brassica"), "broccolini": (10, "brassica"),
+           "cauliflower": (11, "brassica"), "cabbage": (11, "brassica"),
+           "kohlrabi": (6, "brassica"), "spinach": (5, "spinach"),
+           "garlic": (3, "garlic"), "onion": (3, "onion"),
+           "leek": (3, "onion"), "shallot": (3, "onion"),
+           "snap pea": (3, "pea"), "fava bean": (6, "pea"),
+           "bush bean": (4, "pea"), "pole bean": (4, "pea"),
+           "carrot": (3, "root"), "radish": (3, "root"), "beet": (3, "root"),
+           "sweet potato": (16, "sweetpotato"), "sweet corn": (6, "corn")}
+FAMILY_KEY = {"cover": "cover", "brassica": "greens", "allium": "root"}
+
+
+def row_plantings(year, key):
+   return [q for q in LOG_PLANTINGS
+           if q["plot"] == key and q["year"] == year and q["rows"]]
+
+
+def row_plants(year, key, keep=lambda q: True):
+   """Map marks for crops logged in particular rows: your count spread
+   evenly along each row, or a full row at mature spacing if you gave no
+   count. Crops sharing a row are interleaved."""
+   p, out = PLOTS[key], []
+   mine = [q for q in row_plantings(year, key) if keep(q)]
+   for q in mine:
+       r, colour = ROW_DRAW.get(q["crop"], (
+           5, FAMILY_KEY.get(CROP[q["crop"]]["family"], "greens")))
+       for i, row in enumerate(q["rows"]):
+           sharing = [o for o in mine if row in o["rows"]]
+           at = next(n for n, o in enumerate(sharing) if o is q)
+           if q["count"]:
+               n, extra = divmod(q["count"], len(q["rows"]))
+               n += i < extra
+           else:
+               n = max(1, int(p["length"] // (2 * r)))
+           shown = min(n, 60)
+           for j in range(shown):
+               out.append(dict(
+                   x=(j + (at + .5) / len(sharing)) * p["length"] / shown,
+                   y=p["laterals"][row - 1], r=r, key=colour,
+                   label=(q["variety"] or q["crop"]) if j == 0 else ""))
+   return out
 
 
 def layout(key, family, season="winter", year=None):
@@ -772,34 +880,40 @@ def layout(key, family, season="winter", year=None):
 
    plants, bands = [], []
    if family == "allium":
+       def in_season(q):
+           return (6 <= q["start"].month <= 8) == (season == "summer")
+       mine = row_plants(year, key, in_season) if year else []
+       taken = {r for q in row_plantings(year, key) if in_season(q)
+                for r in q["rows"]} if year else set()
        if season == "summer":
-           for l in (2, 3):
+           for l in _live_rows(year, key, "slips", (2, 3)):
                x = 6.0
                while x <= p["length"] - 6:
                    plants.append(dict(x=x, y=lat[l - 1], r=16,
                                       key="sweetpotato", label=""))
                    x += 18
-           return plants, []
+           return plants + mine, []
        for b in allium_bands(key, year):
+           if b["lat"] in taken and not b["n"]:
+               continue                  # drawn as your own plants
            bands.append(dict(y=lat[b["lat"] - 1], half=4.0, key=b["key"],
                              title=f'L{b["lat"]} . {b["title"]}',
                              detail=f'{b["seed"]}, {b["n"]} '
                                     f'{"cloves" if b["crop"] == "garlic" else "plants"}',
                              after=b["after"]))
-       return [], bands
+       return mine, bands
 
    h = HINTS[(family, p["geom"])]
    if family == "nightshade":
        put("tom", h["tom"], TOMATOES, "tomato")
        put("pep", h["pep"], PEPPERS, "pepper")
-       if _row_live(year, key, "herb"):
-           for l in h["herb"]:
-               for k, x in enumerate(em):
-                   basil = k % 2 == 0
-                   plants.append(dict(x=x, y=lat[l - 1], r=7 if basil else 5,
-                                      key="basil" if basil else "marigold",
-                                      label=("basil" if k == 0 else
-                                             "marigold" if k == 1 else "")))
+       for l in _live_rows(year, key, "herb", h["herb"]):
+           for k, x in enumerate(em):
+               basil = k % 2 == 0
+               plants.append(dict(x=x, y=lat[l - 1], r=7 if basil else 5,
+                                  key="basil" if basil else "marigold",
+                                  label=("basil" if k == 0 else
+                                         "marigold" if k == 1 else "")))
    elif family == "cucurbit":
        put("cuc", h["cuc"], CUCUMBERS, "cucumber")
        put("mini", h["mini"], MINIS, "mini")
@@ -808,26 +922,31 @@ def layout(key, family, season="winter", year=None):
        put("big", h["big"], BRASSICAS,
            lambda n: "kale" if ("kale" in n.lower() or "collard" in n.lower())
            else "brassica")
-       if _row_live(year, key, "spin"):
-           for l in h["spin"]:
-               for k, x in enumerate(em):
-                   plants.append(dict(x=x, y=lat[l - 1], r=5, key="spinach",
-                                      label=SPINACH[k] if k < 2 else ""))
-       if _row_live(year, key, "grn"):
-           for l in h["grn"]:
-               for k, x in enumerate(em):
-                   plants.append(dict(x=x, y=lat[l - 1], r=5, key="greens",
-                                      label=GREENS[k] if k < 2 and
-                                      l == h["grn"][0] else ""))
+       for l in _live_rows(year, key, "spin", h["spin"]):
+           for k, x in enumerate(em):
+               plants.append(dict(x=x, y=lat[l - 1], r=5, key="spinach",
+                                  label=SPINACH[k] if k < 2 else ""))
+       grn = _live_rows(year, key, "grn", h["grn"])
+       for l in grn:
+           for k, x in enumerate(em):
+               plants.append(dict(x=x, y=lat[l - 1], r=5, key="greens",
+                                  label=GREENS[k] if k < 2 and
+                                  l == grn[0] else ""))
+   if year:
+       plants += row_plants(year, key)
    return plants, bands
 
 
 def counts(key, family, year=None):
    """Plant tallies for the task list and the side panel, from the log
-   where you have logged that plot."""
+   where you have logged that plot. Crops logged in particular rows are
+   already in the ground, so these count only what the plan still has."""
    p = PLOTS[key]
    if family == "allium":
-       return {b["crop"]: b["n"] for b in allium_bands(key, year)}
+       out = {}                          # M splits its carrots over two bands
+       for b in allium_bands(key, year):
+           out[b["crop"]] = out.get(b["crop"], 0) + b["n"]
+       return out
    h = HINTS[(family, p["geom"])]
    n_em = len(GRIDS[key]["emitters"])
 
@@ -835,13 +954,13 @@ def counts(key, family, year=None):
        return len(_fill(year, key, slot, cells, [("", 0)]))
 
    def row(slot, laterals):
-       return len(laterals) * n_em if _row_live(year, key, slot) else 0
+       return len(_live_rows(year, key, slot, laterals)) * n_em
 
    if family == "nightshade":
-       herb = _row_live(year, key, "herb")
+       herb = len(_live_rows(year, key, "herb", h["herb"]))
        return dict(tomato=n("tom", h["tom"]), pepper=n("pep", h["pep"]),
-                   basil=len(h["herb"]) * math.ceil(n_em / 2) * herb,
-                   marigold=len(h["herb"]) * (n_em // 2) * herb)
+                   basil=math.ceil(n_em / 2) * herb,
+                   marigold=(n_em // 2) * herb)
    if family == "cucurbit":
        return dict(cucumber=n("cuc", h["cuc"]), mini=n("mini", h["mini"]),
                    squash=n("sq", h["sq"]))
@@ -850,6 +969,8 @@ def counts(key, family, year=None):
 
 
 def brassica_mix(n):
+   if n < 6:
+       return "kale, broccoli or cauliflower"
    kale = math.ceil(n / 2)
    broc = 2 if n < 9 else 3
    extra = n - kale - broc - 1
@@ -901,35 +1022,58 @@ def trays(n):
 def tasks(year):
    R = []
 
-   def add(when, action, units, kind=""):
-       R.append(dict(when=when, action=action, units=units, kind=kind))
+   # `left` is how much of the planned crop the log still leaves to do: a
+   # task whose rows are all taken by your own plantings drops out.
+   def add(when, action, units, kind="", left=1):
+       if left:
+           R.append(dict(when=when, action=action, units=units, kind=kind))
 
    # Normally one plot per family. A log can leave a family with no
    # plot (its tasks drop out) or with two (each gets its own).
    def plots_of(fam):
-       return [k for k in PLOT_ORDER if ROTATION[year][k] == fam]
+       return [k for k in PLOT_ORDER if program_family(year, k) == fam]
+
+   def left(k, *crops, flush=0):
+       """Share of these crops' planned rows still on the plan, from 0 to 1.
+       Always 1 in a plot with nothing logged by row."""
+       if not any(r["rows"] and r["plot"] == k and rot_year(r["date"]) == year
+                  for r in LOG_ROWS if r["action"] in ("plant", "skip")):
+           return 1
+       now = {(p["crop"], p["start"]): p["rows"] for p in timeline(k)
+              if p["source"] == "plan" and p["year"] == year}
+       share = []
+       for c in crops:
+           p = [q for q in plan_plantings(year, k) if q["crop"] == c][flush]
+           share.append(len(now.get((c, p["start"]), ())) / len(p["rows"]))
+       return max(share)
 
    # brassicas
    for n_b, b in enumerate(plots_of("brassica")):
        cb = counts(b, "brassica", year)
        add("Sep 5 to 12", f"start brassicas in trays for {b}",
            f'{cb["large"]} plants: {brassica_mix(cb["large"])}. '
-           f'Sow {trays(cb["large"])} cells', "tray")
+           f'Sow {trays(cb["large"])} cells', "tray",
+           left(b, "kale", "broccoli", "cauliflower"))
        add("Oct 1 on", f"direct sow lettuce and Asian greens in {b}",
-           f'{cb["greens"]} positions, resown every 3 weeks to mid Feb', "direct")
+           f'{cb["greens"]} positions, resown every 3 weeks to mid Feb', "direct",
+           left(b, "lettuce", "asian greens"))
        add("Oct 15 on", f"direct sow spinach in {b}",
            f'{cb["spinach"]} positions, ~20 seeds each, every 2 to 3 weeks',
-           "direct")
+           "direct", left(b, "spinach"))
        add("Oct 15 to 25", f"transplant brassicas into {b}",
-           f'{cb["large"]} plants on the outer laterals, row cover on', "plant")
+           f'{cb["large"]} plants on the outer laterals, row cover on', "plant",
+           left(b, "kale", "broccoli", "cauliflower"))
        add("mid Jan", "last spinach sowing of the season",
-           "later sowings bolt before they are worth eating", "direct")
+           "later sowings bolt before they are worth eating", "direct",
+           left(b, "spinach"))
+       part = left(b, "buckwheat")
        add("late May", f"clear {b}, broadcast buckwheat",
-           f'{area_sqft(PLOTS[b]):.0f} sq ft, about '
-           f'{area_sqft(PLOTS[b]) * 0.04:.1f} oz', "direct")
+           f'{area_sqft(PLOTS[b]) * part:.0f} sq ft, about '
+           f'{area_sqft(PLOTS[b]) * part * 0.04:.1f} oz', "direct", part)
+       part = left(b, "cowpea")
        add("early Jul", f"chop buckwheat, sow cowpeas in {b}",
-           f'{area_sqft(PLOTS[b]):.0f} sq ft, about '
-           f'{area_sqft(PLOTS[b]) * 0.08:.1f} oz', "direct")
+           f'{area_sqft(PLOTS[b]) * part:.0f} sq ft, about '
+           f'{area_sqft(PLOTS[b]) * part * 0.08:.1f} oz', "direct", part)
 
    # alliums and roots
    for n_a, a in enumerate(plots_of("allium")):
@@ -937,26 +1081,31 @@ def tasks(year):
        lb = 1.0 if ca["garlic"] > 30 else 0.5
        add("Sep", "order softneck garlic before it sells out",
            f'{ca["garlic"]} cloves from ~{math.ceil(ca["garlic"] / 5)} bulbs, '
-           f'so order {lb:g} lb', "buy")
+           f'so order {lb:g} lb', "buy", left(a, "garlic"))
        add("Sep 10", f"start onions in trays for {a}",
-           f'{ca["onion"]} plants. Sow {trays(ca["onion"])} cells', "tray")
+           f'{ca["onion"]} plants. Sow {trays(ca["onion"])} cells', "tray",
+           left(a, "onion"))
        add("Sep 15 on", f"direct sow carrots in {a}",
            f'{ca["carrot"]} carrots total, in 6 sowings of '
-           f'~{max(1, round(ca["carrot"] / 6))} seeds', "direct")
+           f'~{max(1, round(ca["carrot"] / 6))} seeds', "direct",
+           left(a, "carrot"))
        add("Sep 15 on", "direct sow radish between the carrot sowings",
            f'{band_count("radish", PLOTS[a]["length"])} positions per round, '
-           f'4 in apart, marking the rows', "direct")
+           f'4 in apart, marking the rows', "direct", left(a, "radish"))
        add("Oct 25", f"plant garlic in {a}, double row 3 in either side",
-           f'{ca["garlic"]} cloves, 6 in apart', "plant")
+           f'{ca["garlic"]} cloves, 6 in apart', "plant", left(a, "garlic"))
        add("Oct 25", f"direct sow snap peas in {a} at the trellis",
-           f'{ca["pea"]} seeds, 3 in apart', "direct")
+           f'{ca["pea"]} seeds, 3 in apart', "direct", left(a, "snap pea"))
        add("Nov 10 to 20", f"transplant onions into {a}",
-           f'{ca["onion"]} plants, 5 in apart in a double row', "plant")
+           f'{ca["onion"]} plants, 5 in apart in a double row', "plant",
+           left(a, "onion"))
        add("Mar 20", f"pull spent peas, direct sow bush beans in {a}",
            f'{band_count("bean", PLOTS[a]["length"])} seeds, 6 in apart',
-           "direct")
+           "direct", left(a, "bush bean"))
        add("Jun 1 to 10", f"plant sweet potato slips in {a}",
-           "8 slips at 18 in, into the vacated garlic and onion bands", "plant")
+           f"{round(8 * left(a, 'sweet potato'))} slips at 18 in, into the "
+           f"vacated garlic and onion bands", "plant",
+           left(a, "sweet potato"))
 
    # nightshades
    for nn_, n_ in enumerate(plots_of("nightshade")):
@@ -965,32 +1114,38 @@ def tasks(year):
            "before the January catalogue rush thins the selection", "buy")
        add("Jan 15", f"start peppers on the heat mat for {n_}",
            f'{cn["pepper"]} plants at 80 to 85 F. Sow '
-           f'{trays(cn["pepper"]) + 2} cells, they germinate slowly', "tray")
+           f'{trays(cn["pepper"]) + 2} cells, they germinate slowly', "tray",
+           left(n_, "pepper"))
        add("Jan 20", f"start tomatoes on the heat mat for {n_}",
            f'{cn["tomato"]} plants at 75 to 85 F. Sow {trays(cn["tomato"])} '
-           f'cells', "tray")
+           f'cells', "tray", left(n_, "tomato"))
        add("Mar 1", "start basil and marigold in trays",
            f'{cn["basil"]} basil, {cn["marigold"]} marigold. Sow '
-           f'{trays(cn["basil"])} and {trays(cn["marigold"])} cells', "tray")
+           f'{trays(cn["basil"])} and {trays(cn["marigold"])} cells', "tray",
+           left(n_, "basil"))
        add("Mar 15", f"transplant tomatoes into {n_}, set the trellis",
            f'{cn["tomato"]} plants, staggered across the outer laterals',
-           "plant")
+           "plant", left(n_, "tomato"))
        add("Apr 10", f"transplant peppers, basil, marigold into {n_}",
            f'{cn["pepper"]} peppers, {cn["basil"]} basil, '
-           f'{cn["marigold"]} marigold', "plant")
+           f'{cn["marigold"]} marigold', "plant",
+           left(n_, "pepper", "basil"))
 
    # cucurbits
    for n_c, c in enumerate(plots_of("cucurbit")):
        cc = counts(c, "cucurbit", year)
        add("May 1", f"direct sow cucumbers in {c} at the trellis",
-           f'{cc["cucumber"]} positions, 2 seeds each, thin to 1', "direct")
+           f'{cc["cucumber"]} positions, 2 seeds each, thin to 1', "direct",
+           left(c, "cucumber"))
        add("May 1", f"direct sow summer squash in {c}",
-           f'{cc["squash"]} positions, 2 seeds each, thin to 1', "direct")
+           f'{cc["squash"]} positions, 2 seeds each, thin to 1', "direct",
+           left(c, "summer squash"))
        add("mid Jun", "direct sow the second cucumber flush",
-           f'{cc["cucumber"]} seeds into the trellis gaps', "direct")
+           f'{cc["cucumber"]} seeds into the trellis gaps', "direct",
+           left(c, "cucumber", flush=1))
        add("Jul 1 to 10", f"direct sow mini pumpkins in {c}",
            f'{cc["mini"] * 2} seeds at {cc["mini"]} trellis positions, thin '
-           f'to 1 each', "direct")
+           f'to 1 each', "direct", left(c, "mini pumpkin"))
 
    # cover crop on the two resting plots, unless the log says it was
    # skipped (or replaced) there this year
@@ -999,7 +1154,7 @@ def tasks(year):
                   for p in timeline(k))
    rest = [k for k in plots_of("nightshade") + plots_of("cucurbit")
            if has_cover(k)]
-   ra = sum(area_sqft(PLOTS[k]) for k in rest)
+   ra = sum(area_sqft(PLOTS[k]) * left(k, "winter cover") for k in rest)
    if rest:
        add("Nov 5 to 15",
            f'broadcast winter cover crop into {" and ".join(rest)}',
@@ -1069,6 +1224,8 @@ PULSES = [("carrots", "two 5 min pulses daily", "10 to 14 days"),
 #         as never planted;
 #       - a skip row drops a planned crop you never planted that season,
 #         without touching anything else in the plot;
+#       - a planting logged in particular rows replaces the plan in those
+#         rows only, and the plot's other rows carry on as planned;
 #       - a crop you log runs as long as the plan would have run it, from
 #         YOUR date, unless you log when it came out;
 #       - whatever family you mostly grew in a plot becomes that plot's
@@ -1120,6 +1277,7 @@ def _log_plantings():
        out.append(dict(crop=name, plot=r["plot"], year=y, start=r["date"],
                        end=r["date"] + dt.timedelta(days=_planned_span(name)),
                        count=r["count"], variety=r["variety"], source="log",
+                       rows=r["rows"],
                        line=r["line"]))
    return out
 
@@ -1128,14 +1286,27 @@ LOG_PLANTINGS = _log_plantings()
 
 
 def _logged_family(year, key):
-   """The rotation family you mostly grew in a plot that year, weighted
-   by days in the ground, or None if you logged none."""
-   days = {}
+   """The rotation family you mostly grew in a plot that year, or None if
+   you logged none. Each row goes to the family with the most days in the
+   ground there (a planting logged without a row counts in every row), a
+   row you logged nothing in stays with the plan, and the plot takes the
+   family holding the most rows. A tie keeps the plan's family."""
+   days = {r: {} for r in all_rows(key)}
    for p in LOG_PLANTINGS:
        f = CROP[p["crop"]]["family"]
        if p["plot"] == key and p["year"] == year and f in ROT_FAMILIES:
-           days[f] = days.get(f, 0) + (p["end"] - p["start"]).days
-   return max(days, key=days.get) if days else None
+           for r in p["rows"] or all_rows(key):
+               days[r][f] = days[r].get(f, 0) + (p["end"] - p["start"]).days
+   if not any(days.values()):
+       return None
+   plan = ROTATION_PLAN[year][key]
+   held, total = {}, {}
+   for d in days.values():
+       f = max(d, key=d.get) if d else plan
+       held[f] = held.get(f, 0) + 1
+       for g, n in d.items():
+           total[g] = total.get(g, 0) + n
+   return max(held, key=lambda f: (held[f], f == plan, total.get(f, 0)))
 
 
 def _best_year(rot, year):
@@ -1158,6 +1329,7 @@ def _best_year(rot, year):
 
 def _effective_rotation():
    rot = {y: dict(ROTATION_PLAN[y]) for y in ROTATION_PLAN}
+   # the annex is outside the rotation, so only the beds are asked
    logged = {(y, k): _logged_family(y, k) for y in rot for k in PLOT_ORDER}
    logged = {yk: f for yk, f in logged.items() if f}
    last = max((y for y, _ in logged), default=0)
@@ -1191,14 +1363,56 @@ def _effective_rotation():
 ROTATION = _effective_rotation()
 
 
+def program_family(year, key):
+   """The family whose program a plot's unlogged rows follow. That is the
+   plot's rotation family, except where you logged only by row: there the
+   other rows stay on the original plan, even if what you put in the rest
+   makes the plot count as another family for the rotation."""
+   mine = [p for p in LOG_PLANTINGS if p["plot"] == key and p["year"] == year]
+   if mine and all(p["rows"] for p in mine):
+       return ROTATION_PLAN[year][key]
+   return ROTATION[year][key]
+
+
 def plan_plantings(year, key):
-   fam = "annex" if key == "annex" else ROTATION[year][key]
+   fam = "annex" if key == "annex" else program_family(year, key)
    out = []
    for crop, a, b in PROGRAM[fam]:
        out.append(dict(crop=crop, plot=key, year=year,
                        start=ydate(year, *a), end=ydate(year, *b),
-                       count=None, variety="", source="plan", line=None))
+                       count=None, variety="", source="plan", line=None,
+                       rows=plan_rows(crop, fam, key)))
    return out
+
+
+def _out_by(q, row):
+   """When a logged planting leaves a given row: its own end, or sooner if
+   you logged a pull that covers it."""
+   return min([q["end"]] + [
+       r["date"] for r in LOG_ROWS
+       if r["action"] == "pull" and r["plot"] == q["plot"]
+       and r["crop"] in (None, q["crop"]) and q["start"] < r["date"]
+       and (r["rows"] is None or row in r["rows"])])
+
+
+def _gives_way(p, row, logged):
+   """Does planned crop `p` give up this row to what you logged in it? Yes
+   if it would have been less than half done when yours went in; if yours is
+   still young when it is due (under a quarter of its time in the ground);
+   or, for a broadcast cover, if yours is still growing there. A planned
+   crop that was finishing anyway is taken to have happened."""
+   cover = CROP[p["crop"]]["family"] == "cover"
+   for q in logged:
+       if not q["rows"] or row not in q["rows"]:
+           continue
+       if p["start"] <= q["start"]:
+           if p["end"] - q["start"] > (p["end"] - p["start"]) / 2:
+               return True
+       elif p["start"] < _out_by(q, row) and (
+               cover or (p["start"] - q["start"]).days <
+               (q["end"] - q["start"]).days / 4):
+           return True
+   return False
 
 
 @lru_cache(maxsize=None)
@@ -1213,46 +1427,74 @@ def timeline(key):
        if not logged:
            out += plan
            continue
-       horizon = max(p["start"] for p in logged)
-       have = {p["crop"] for p in logged}
+       whole = [p for p in logged if not p["rows"]]
+       horizon = max((p["start"] for p in whole), default=dt.date.min)
+       have = {p["crop"] for p in whole}
        for p in plan:
            if p["crop"] in have:
                continue
            if p["start"] > horizon:
-               out.append(p)
+               lost = [r for r in p["rows"] if _gives_way(p, r, logged)]
+               if lost:
+                   _note(y, "row taken", f'{key} {rows_text(lost)}: what you '
+                         f'logged there replaces the planned {p["crop"]} '
+                         f'({p["start"]:%b %d})')
+                   p["rows"] = tuple(r for r in p["rows"] if r not in lost)
+               if p["rows"]:
+                   out.append(p)
            else:
                _note(y, "not logged", f'{key}: planned {p["crop"]} '
                      f'({p["start"]:%b %d}) is not in the log, so it is '
                      f'taken as not planted')
        for p in logged:
            f = CROP[p["crop"]]["family"]
-           if key != "annex" and f in ROT_FAMILIES and f != ROTATION[y][key]:
-               _note(y, "mixed", f'{key}: {p["crop"]} ({f}) planted in a '
-                     f'{ROTATION[y][key]} year')
+           if key != "annex" and f in ROT_FAMILIES and \
+                   f != program_family(y, key):
+               at = f' {rows_text(p["rows"])}' if p["rows"] else ""
+               _note(y, "mixed", f'{key}{at}: {p["crop"]} ({f}) planted in a '
+                     f'{program_family(y, key)} year')
        out += logged
    for r in LOG_ROWS:
        if r["action"] != "skip" or r["plot"] != key or not r["crop"]:
            continue
        y = rot_year(r["date"])
+       at = f' {rows_text(r["rows"])}' if r["rows"] else ""
        gone = [p for p in out if p["source"] == "plan"
-               and p["crop"] == r["crop"] and rot_year(p["start"]) == y]
+               and p["crop"] == r["crop"] and rot_year(p["start"]) == y
+               and set(p["rows"]) & set(r["rows"] or p["rows"])]
        if gone:
-           out = [p for p in out if p not in gone]
-           _note(y, "skipped", f'{key}: planned {r["crop"]} '
+           for p in gone:
+               p["rows"] = tuple(n for n in p["rows"]
+                                 if r["rows"] and n not in r["rows"])
+           out = [p for p in out if p["source"] == "log" or p["rows"]]
+           _note(y, "skipped", f'{key}{at}: planned {r["crop"]} '
                  f'({gone[0]["start"]:%b %d}) was not planted')
-       else:
+       elif not (1 <= y <= 4 and any(
+               p["crop"] == r["crop"] and
+               set(p["rows"]) & set(r["rows"] or p["rows"])
+               for p in plan_plantings(y, key))):
            _note(y, "problem", f'line {r["line"]}: skip of {r["crop"]} in '
-                 f'{key} matched nothing planned in year {y}')
+                 f'{key}{at} matched nothing planned in year {y}')
    for r in LOG_ROWS:
        if r["action"] != "pull" or r["plot"] != key:
            continue
+       at = f' {rows_text(r["rows"])}' if r["rows"] else ""
        hit = [p for p in out if p["start"] < r["date"] < p["end"]
-              and (r["crop"] is None or p["crop"] == r["crop"])]
+              and (r["crop"] is None or p["crop"] == r["crop"])
+              and (r["rows"] is None or
+                   set(p["rows"] or all_rows(key)) & set(r["rows"]))]
        for p in hit:
+           rows = p["rows"] or all_rows(key)
+           stay = tuple(n for n in rows if r["rows"] and n not in r["rows"])
+           if stay:                      # the other rows keep growing
+               n = p["count"] and round(p["count"] * len(stay) / len(rows))
+               out.append(dict(p, rows=stay, count=n))
+               p["rows"] = tuple(n for n in rows if n not in stay)
+               p["count"] = p["count"] and p["count"] - n
            p["end"] = r["date"]
        if not hit:
            _note(rot_year(r["date"]), "problem", f'line {r["line"]}: pull of '
-                 f'{r["crop"] or "everything"} in {key} on {r["date"]} '
+                 f'{r["crop"] or "everything"} in {key}{at} on {r["date"]} '
                  f'matched nothing growing')
    return out
 
@@ -1401,15 +1643,19 @@ def valve_notes(year):
 
 def logged_slots(year, key):
    """Labels per map slot from the log, in planting order and expanded by
-   count, and the set of slots the blended plan still fills."""
-   got = {}
+   count (plantings logged in particular rows are drawn by row_plants
+   instead), and {slot: rows} for what the blended plan still fills."""
+   got, live = {}, {}
    for p in LOG_PLANTINGS:
        slot = CROP[p["crop"]]["slot"]
-       if p["plot"] == key and p["year"] == year and slot:
+       if p["plot"] == key and p["year"] == year and slot and not p["rows"]:
            label = p["variety"] or p["crop"]
            got.setdefault(slot, []).extend([label] * (p["count"] or 1))
-   live = {CROP[p["crop"]]["slot"] for p in timeline(key)
-           if p["year"] == year and CROP[p["crop"]]["slot"]}
+   for p in timeline(key):
+       slot = "slips" if p["crop"] == "sweet potato" \
+           else CROP[p["crop"]]["slot"]
+       if p["year"] == year and slot:
+           live.setdefault(slot, set()).update(p["rows"] or all_rows(key))
    return got, live
 
 
@@ -1437,7 +1683,7 @@ def actual_report():
                      f'will not suggest over it until you log value auto')
    seen, out = set(), []
    order = {"problem": 0, "rotation": 1, "re-planned": 2, "mixed": 3,
-            "not logged": 4, "your settings": 5}
+            "row taken": 4, "not logged": 5, "your settings": 6}
    def line_no(text):
        m = re.match(r"line (\d+)", text)
        return int(m.group(1)) if m else 0

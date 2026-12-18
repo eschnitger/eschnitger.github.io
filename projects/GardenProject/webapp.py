@@ -62,6 +62,9 @@ def state(year):
        growing[k] = [dict(crop=p["crop"], start=p["start"].isoformat(),
                           end=p["end"].isoformat(), source=p["source"],
                           variety=p["variety"], count=p["count"],
+                          rows="" if not p["rows"] or
+                          p["rows"] == G.all_rows(k)
+                          else G.rows_text(p["rows"]),
                           family=G.CROP[p["crop"]]["family"])
                      for p in G.timeline(k)
                      if p["start"] <= G.year_end(year)
@@ -105,7 +108,8 @@ def crops():
    groups = {}
    for name, c in G.CROP.items():
        groups.setdefault(c["family"], []).append(name)
-   return json.dumps(dict(groups=groups, aliases=sorted(G.ALIASES)))
+   return json.dumps(dict(groups=groups, aliases=sorted(G.ALIASES),
+                          rows=garden_log.ROW_COUNT))
 
 
 
