@@ -74,6 +74,12 @@ ul.task-list li input[type="checkbox"] {
 <script src="https://cdn.jsdelivr.net/npm/requirejs@2.3.6/require.min.js" integrity="sha384-c9c+LnTbwQ3aujuU7ULEPVvgLs+Fn6fJUvIGTsuu1ZcCf11fiEubah0ttpca4ntM sha384-6V1/AdqZRWk1KAlWbKBlGhN7VG4iE/yAZcO6NZPMF8od0vukrvr0tg4qY6NSrItx" crossorigin="anonymous"></script>
 
 <script type="application/javascript">define('jquery', [],function() {return window.jQuery;})</script>
+<script>
+window.PlotlyConfig = {MathJaxConfig: 'local'};
+if (window.MathJax && window.MathJax.Hub && window.MathJax.Hub.Config) {window.MathJax.Hub.Config({SVG: {font: "STIX-Web"}});}
+</script>
+<script type="module">import "https://cdn.plot.ly/plotly-3.5.0.min"</script>
+
 <link rel="preconnect" href="https://api.fontshare.com">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
@@ -140,7 +146,7 @@ ul.task-list li input[type="checkbox"] {
     </nav>
 </header>
 <!-- content -->
-<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-full page-navbar">
 <!-- sidebar -->
   <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation floating overflow-auto">
     <nav id="TOC" role="doc-toc" class="toc-active">
@@ -167,7 +173,7 @@ ul.task-list li input[type="checkbox"] {
     <div id="quarto-margin-sidebar" class="sidebar margin-sidebar zindex-bottom">
     </div>
 <!-- main -->
-<main class="content" id="quarto-document-content">
+<main class="content column-page-right" id="quarto-document-content">
 
 <header id="title-block-header" class="quarto-title-block default">
 <div class="quarto-title">
@@ -176,7 +182,7 @@ ul.task-list li input[type="checkbox"] {
 
 
 
-<div class="quarto-title-meta">
+<div class="quarto-title-meta column-page-right">
 
     
   
@@ -205,10 +211,9 @@ ul.task-list li input[type="checkbox"] {
 <li><strong>34 clubs</strong> have reached the last four, but <strong>12 of them</strong> fill roughly three-quarters of the places</li>
 </ul>
 <p><em>Data note: 1992/93 had a second group stage instead of semi-finals; the “semi-finalist” slots for that season hold the two group runners-up.</em></p>
-<div id="4b19ce3a" class="cell" data-quarto-private-1="{&quot;key&quot;:&quot;execution&quot;,&quot;value&quot;:{&quot;iopub.execute_input&quot;:&quot;2026-11-20T04:36:12.618712Z&quot;,&quot;iopub.status.busy&quot;:&quot;2026-11-20T04:36:12.618593Z&quot;,&quot;iopub.status.idle&quot;:&quot;2026-11-20T04:36:12.631445Z&quot;,&quot;shell.execute_reply&quot;:&quot;2026-11-20T04:36:12.631045Z&quot;}}" data-execution_count="2">
+<div id="0a9100f8" class="cell" data-quarto-private-1="{&quot;key&quot;:&quot;execution&quot;,&quot;value&quot;:{&quot;iopub.execute_input&quot;:&quot;2026-12-18T18:24:16.606942Z&quot;,&quot;iopub.status.busy&quot;:&quot;2026-12-18T18:24:16.606843Z&quot;,&quot;iopub.status.idle&quot;:&quot;2026-12-18T18:24:16.619872Z&quot;,&quot;shell.execute_reply&quot;:&quot;2026-12-18T18:24:16.619495Z&quot;}}" data-execution_count="2">
 <div class="cell-output cell-output-stdout">
-<pre><code>  [CL] loading Champions League data...
-  [CL] cached 33 seasons
+<pre><code>  [CL] cache hit (0.7d old)
 Loaded 33 Champions League seasons</code></pre>
 </div>
 <div class="cell-output cell-output-display" data-execution_count="2">
@@ -316,33 +321,108 @@ Loaded 33 Champions League seasons</code></pre>
 </section>
 <section id="champions-league-winners" class="level2">
 <h2 class="anchored" data-anchor-id="champions-league-winners">Champions League Winners</h2>
-<div id="0d82f679" class="cell" data-quarto-private-1="{&quot;key&quot;:&quot;execution&quot;,&quot;value&quot;:{&quot;iopub.execute_input&quot;:&quot;2026-11-20T04:36:12.632713Z&quot;,&quot;iopub.status.busy&quot;:&quot;2026-11-20T04:36:12.632633Z&quot;,&quot;iopub.status.idle&quot;:&quot;2026-11-20T04:36:13.313473Z&quot;,&quot;shell.execute_reply&quot;:&quot;2026-11-20T04:36:13.313100Z&quot;}}" data-execution_count="3">
+<div id="f4be21e3" class="cell" data-quarto-private-1="{&quot;key&quot;:&quot;execution&quot;,&quot;value&quot;:{&quot;iopub.execute_input&quot;:&quot;2026-12-18T18:24:16.621068Z&quot;,&quot;iopub.status.busy&quot;:&quot;2026-12-18T18:24:16.620983Z&quot;,&quot;iopub.status.idle&quot;:&quot;2026-12-18T18:24:16.699666Z&quot;,&quot;shell.execute_reply&quot;:&quot;2026-12-18T18:24:16.699235Z&quot;}}" data-execution_count="3">
 <div class="cell-output cell-output-display">
-<pre><code>Unable to display output for mime type(s): application/vnd.plotly.v1+json</code></pre>
+<div>            <script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.5/MathJax.js?config=TeX-AMS-MML_SVG"></script><script>if (window.MathJax && window.MathJax.Hub && window.MathJax.Hub.Config) {window.MathJax.Hub.Config({SVG: {font: "STIX-Web"}});}</script>                <script>window.PlotlyConfig = {MathJaxConfig: 'local'};</script>
+        <script charset="utf-8" src="https://cdn.plot.ly/plotly-3.5.0.min.js" integrity="sha256-fHbNLP+GlIXN+efbQec78UkemUz3NJp7UmfGxC1tNxs=" crossorigin="anonymous"></script>                <div id="ea3be7e8-c768-4402-9c70-378d334b5c85" class="plotly-graph-div" style="height:450px; width:100%;"></div>            <script>                window.PLOTLYENV=window.PLOTLYENV || {};                                if (document.getElementById("ea3be7e8-c768-4402-9c70-378d334b5c85")) {                    Plotly.newPlot(                        "ea3be7e8-c768-4402-9c70-378d334b5c85",                        [{"hovertemplate":"\u003cb\u003e%{y}\u003c\u002fb\u003e\u003cbr\u003e%{x} titles\u003cextra\u003e\u003c\u002fextra\u003e","marker":{"color":["#FFD54F","#FFD54F","#AB47BC","#66BB6A","#4FC3F7","#4FC3F7","#4FC3F7","#26C6DA","#FF7043","#AB47BC","#66BB6A","#EF5350","#AB47BC","#4FC3F7","#26C6DA"]},"orientation":"h","x":{"dtype":"i1","bdata":"CQQDAwICAgEBAQEBAQEB"},"y":["Real Madrid","Barcelona","AC Milan","Bayern Munich","Manchester United","Liverpool","Chelsea","Marseille","Ajax","Juventus","Borussia Dortmund","Porto","Inter Milan","Manchester City","Paris Saint-Germain"],"type":"bar"}],                        {"template":{"data":{"barpolar":[{"marker":{"line":{"color":"rgb(17,17,17)","width":0.5},"pattern":{"fillmode":"overlay","size":10,"solidity":0.2}},"type":"barpolar"}],"bar":[{"error_x":{"color":"#f2f5fa"},"error_y":{"color":"#f2f5fa"},"marker":{"line":{"color":"rgb(17,17,17)","width":0.5},"pattern":{"fillmode":"overlay","size":10,"solidity":0.2}},"type":"bar"}],"carpet":[{"aaxis":{"endlinecolor":"#A2B1C6","gridcolor":"#506784","linecolor":"#506784","minorgridcolor":"#506784","startlinecolor":"#A2B1C6"},"baxis":{"endlinecolor":"#A2B1C6","gridcolor":"#506784","linecolor":"#506784","minorgridcolor":"#506784","startlinecolor":"#A2B1C6"},"type":"carpet"}],"choropleth":[{"colorbar":{"outlinewidth":0,"ticks":""},"type":"choropleth"}],"contourcarpet":[{"colorbar":{"outlinewidth":0,"ticks":""},"type":"contourcarpet"}],"contour":[{"colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"type":"contour"}],"heatmap":[{"colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"type":"heatmap"}],"histogram2dcontour":[{"colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"type":"histogram2dcontour"}],"histogram2d":[{"colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"type":"histogram2d"}],"histogram":[{"marker":{"pattern":{"fillmode":"overlay","size":10,"solidity":0.2}},"type":"histogram"}],"mesh3d":[{"colorbar":{"outlinewidth":0,"ticks":""},"type":"mesh3d"}],"parcoords":[{"line":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"parcoords"}],"pie":[{"automargin":true,"type":"pie"}],"scatter3d":[{"line":{"colorbar":{"outlinewidth":0,"ticks":""}},"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scatter3d"}],"scattercarpet":[{"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scattercarpet"}],"scattergeo":[{"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scattergeo"}],"scattergl":[{"marker":{"line":{"color":"#283442"}},"type":"scattergl"}],"scattermapbox":[{"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scattermapbox"}],"scattermap":[{"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scattermap"}],"scatterpolargl":[{"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scatterpolargl"}],"scatterpolar":[{"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scatterpolar"}],"scatter":[{"marker":{"line":{"color":"#283442"}},"type":"scatter"}],"scatterternary":[{"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scatterternary"}],"surface":[{"colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"type":"surface"}],"table":[{"cells":{"fill":{"color":"#506784"},"line":{"color":"rgb(17,17,17)"}},"header":{"fill":{"color":"#2a3f5f"},"line":{"color":"rgb(17,17,17)"}},"type":"table"}]},"layout":{"annotationdefaults":{"arrowcolor":"#f2f5fa","arrowhead":0,"arrowwidth":1},"autotypenumbers":"strict","coloraxis":{"colorbar":{"outlinewidth":0,"ticks":""}},"colorscale":{"diverging":[[0,"#8e0152"],[0.1,"#c51b7d"],[0.2,"#de77ae"],[0.3,"#f1b6da"],[0.4,"#fde0ef"],[0.5,"#f7f7f7"],[0.6,"#e6f5d0"],[0.7,"#b8e186"],[0.8,"#7fbc41"],[0.9,"#4d9221"],[1,"#276419"]],"sequential":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"sequentialminus":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]]},"colorway":["#636efa","#EF553B","#00cc96","#ab63fa","#FFA15A","#19d3f3","#FF6692","#B6E880","#FF97FF","#FECB52"],"font":{"color":"#f2f5fa"},"geo":{"bgcolor":"rgb(17,17,17)","lakecolor":"rgb(17,17,17)","landcolor":"rgb(17,17,17)","showlakes":true,"showland":true,"subunitcolor":"#506784"},"hoverlabel":{"align":"left"},"hovermode":"closest","mapbox":{"style":"dark"},"paper_bgcolor":"rgb(17,17,17)","plot_bgcolor":"rgb(17,17,17)","polar":{"angularaxis":{"gridcolor":"#506784","linecolor":"#506784","ticks":""},"bgcolor":"rgb(17,17,17)","radialaxis":{"gridcolor":"#506784","linecolor":"#506784","ticks":""}},"scene":{"xaxis":{"backgroundcolor":"rgb(17,17,17)","gridcolor":"#506784","gridwidth":2,"linecolor":"#506784","showbackground":true,"ticks":"","zerolinecolor":"#C8D4E3"},"yaxis":{"backgroundcolor":"rgb(17,17,17)","gridcolor":"#506784","gridwidth":2,"linecolor":"#506784","showbackground":true,"ticks":"","zerolinecolor":"#C8D4E3"},"zaxis":{"backgroundcolor":"rgb(17,17,17)","gridcolor":"#506784","gridwidth":2,"linecolor":"#506784","showbackground":true,"ticks":"","zerolinecolor":"#C8D4E3"}},"shapedefaults":{"line":{"color":"#f2f5fa"}},"sliderdefaults":{"bgcolor":"#C8D4E3","bordercolor":"rgb(17,17,17)","borderwidth":1,"tickwidth":0},"ternary":{"aaxis":{"gridcolor":"#506784","linecolor":"#506784","ticks":""},"baxis":{"gridcolor":"#506784","linecolor":"#506784","ticks":""},"bgcolor":"rgb(17,17,17)","caxis":{"gridcolor":"#506784","linecolor":"#506784","ticks":""}},"title":{"x":0.05},"updatemenudefaults":{"bgcolor":"#506784","borderwidth":0},"xaxis":{"automargin":true,"gridcolor":"#283442","linecolor":"#506784","ticks":"","title":{"standoff":15},"zerolinecolor":"#283442","zerolinewidth":2},"yaxis":{"automargin":true,"gridcolor":"#283442","linecolor":"#506784","ticks":"","title":{"standoff":15},"zerolinecolor":"#283442","zerolinewidth":2}}},"title":{"font":{"size":16},"text":"Champions League Winners (1992-2025)"},"xaxis":{"title":{"text":"Titles Won"},"dtick":1},"yaxis":{"categoryorder":"total ascending"},"height":450},                        {"responsive": true}                    ).then(function(){
+                            
+var gd = document.getElementById('ea3be7e8-c768-4402-9c70-378d334b5c85');
+var x = new MutationObserver(function (mutations, observer) {{
+        var display = window.getComputedStyle(gd).display;
+        if (!display || display === 'none') {{
+            console.log([gd, 'removed!']);
+            Plotly.purge(gd);
+            observer.disconnect();
+        }}
+}});
+
+// Listen for the removal of the full notebook cells
+var notebookContainer = gd.closest('#notebook-container');
+if (notebookContainer) {{
+    x.observe(notebookContainer, {childList: true});
+}}
+
+// Listen for the clearing of the current output cell
+var outputEl = gd.closest('.output');
+if (outputEl) {{
+    x.observe(outputEl, {childList: true});
+}}
+
+                        })                };            </script>        </div>
 </div>
 </div>
 </section>
 <section id="country-dominance-over-time" class="level2">
 <h2 class="anchored" data-anchor-id="country-dominance-over-time">Country Dominance Over Time</h2>
 <p>The stacked area chart shows how many of the four last-four places each country occupies per season. Outside the Big 5, only a handful of clubs (Ajax, Porto, PSV, Dynamo Kyiv, Panathinaikos) have broken in.</p>
-<div id="9b6b643d" class="cell" data-quarto-private-1="{&quot;key&quot;:&quot;execution&quot;,&quot;value&quot;:{&quot;iopub.execute_input&quot;:&quot;2026-11-20T04:36:13.314872Z&quot;,&quot;iopub.status.busy&quot;:&quot;2026-11-20T04:36:13.314765Z&quot;,&quot;iopub.status.idle&quot;:&quot;2026-11-20T04:36:13.378844Z&quot;,&quot;shell.execute_reply&quot;:&quot;2026-11-20T04:36:13.378414Z&quot;}}" data-execution_count="4">
+<div id="41dbd6e1" class="cell" data-quarto-private-1="{&quot;key&quot;:&quot;execution&quot;,&quot;value&quot;:{&quot;iopub.execute_input&quot;:&quot;2026-12-18T18:24:16.700951Z&quot;,&quot;iopub.status.busy&quot;:&quot;2026-12-18T18:24:16.700846Z&quot;,&quot;iopub.status.idle&quot;:&quot;2026-12-18T18:24:16.726875Z&quot;,&quot;shell.execute_reply&quot;:&quot;2026-12-18T18:24:16.726501Z&quot;}}" data-execution_count="4">
 <div class="cell-output cell-output-display">
-<pre><code>Unable to display output for mime type(s): application/vnd.plotly.v1+json</code></pre>
+<div>            <script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.5/MathJax.js?config=TeX-AMS-MML_SVG"></script><script>if (window.MathJax && window.MathJax.Hub && window.MathJax.Hub.Config) {window.MathJax.Hub.Config({SVG: {font: "STIX-Web"}});}</script>                <script>window.PlotlyConfig = {MathJaxConfig: 'local'};</script>
+        <script charset="utf-8" src="https://cdn.plot.ly/plotly-3.5.0.min.js" integrity="sha256-fHbNLP+GlIXN+efbQec78UkemUz3NJp7UmfGxC1tNxs=" crossorigin="anonymous"></script>                <div id="f509e97c-ccb2-4773-b224-12b36e24cbad" class="plotly-graph-div" style="height:500px; width:100%;"></div>            <script>                window.PLOTLYENV=window.PLOTLYENV || {};                                if (document.getElementById("f509e97c-ccb2-4773-b224-12b36e24cbad")) {                    Plotly.newPlot(                        "f509e97c-ccb2-4773-b224-12b36e24cbad",                        [{"fillcolor":"#FFD54F","hovertemplate":"\u003cb\u003eSpain\u003c\u002fb\u003e\u003cbr\u003e%{x}\u003cbr\u003e%{y} in top 4\u003cextra\u003e\u003c\u002fextra\u003e","line":{"color":"#FFD54F","width":0.5},"mode":"lines","name":"Spain","stackgroup":"one","x":["1992\u002f93","1993\u002f94","1994\u002f95","1995\u002f96","1996\u002f97","1997\u002f98","1998\u002f99","1999\u002f00","2000\u002f01","2001\u002f02","2002\u002f03","2003\u002f04","2004\u002f05","2005\u002f06","2006\u002f07","2007\u002f08","2008\u002f09","2009\u002f10","2010\u002f11","2011\u002f12","2012\u002f13","2013\u002f14","2014\u002f15","2015\u002f16","2016\u002f17","2017\u002f18","2018\u002f19","2019\u002f20","2020\u002f21","2021\u002f22","2022\u002f23","2023\u002f24","2024\u002f25"],"y":{"dtype":"i1","bdata":"AAEAAAABAAMCAgEBAAIAAQEBAgICAgICAgEBAAECAQEB"},"type":"scatter"},{"fillcolor":"#4FC3F7","hovertemplate":"\u003cb\u003eEngland\u003c\u002fb\u003e\u003cbr\u003e%{x}\u003cbr\u003e%{y} in top 4\u003cextra\u003e\u003c\u002fextra\u003e","line":{"color":"#4FC3F7","width":0.5},"mode":"lines","name":"England","stackgroup":"one","x":["1992\u002f93","1993\u002f94","1994\u002f95","1995\u002f96","1996\u002f97","1997\u002f98","1998\u002f99","1999\u002f00","2000\u002f01","2001\u002f02","2002\u002f03","2003\u002f04","2004\u002f05","2005\u002f06","2006\u002f07","2007\u002f08","2008\u002f09","2009\u002f10","2010\u002f11","2011\u002f12","2012\u002f13","2013\u002f14","2014\u002f15","2015\u002f16","2016\u002f17","2017\u002f18","2018\u002f19","2019\u002f20","2020\u002f21","2021\u002f22","2022\u002f23","2023\u002f24","2024\u002f25"],"y":{"dtype":"i1","bdata":"AAAAAAEAAQABAQABAgEDAwMAAQEAAQABAAECAAICAQAB"},"type":"scatter"},{"fillcolor":"#66BB6A","hovertemplate":"\u003cb\u003eGermany\u003c\u002fb\u003e\u003cbr\u003e%{x}\u003cbr\u003e%{y} in top 4\u003cextra\u003e\u003c\u002fextra\u003e","line":{"color":"#66BB6A","width":0.5},"mode":"lines","name":"Germany","stackgroup":"one","x":["1992\u002f93","1993\u002f94","1994\u002f95","1995\u002f96","1996\u002f97","1997\u002f98","1998\u002f99","1999\u002f00","2000\u002f01","2001\u002f02","2002\u002f03","2003\u002f04","2004\u002f05","2005\u002f06","2006\u002f07","2007\u002f08","2008\u002f09","2009\u002f10","2010\u002f11","2011\u002f12","2012\u002f13","2013\u002f14","2014\u002f15","2015\u002f16","2016\u002f17","2017\u002f18","2018\u002f19","2019\u002f20","2020\u002f21","2021\u002f22","2022\u002f23","2023\u002f24","2024\u002f25"],"y":{"dtype":"i1","bdata":"AAABAAEBAQEBAQAAAAAAAAABAQECAQEBAAEAAgAAAAIA"},"type":"scatter"},{"fillcolor":"#AB47BC","hovertemplate":"\u003cb\u003eItaly\u003c\u002fb\u003e\u003cbr\u003e%{x}\u003cbr\u003e%{y} in top 4\u003cextra\u003e\u003c\u002fextra\u003e","line":{"color":"#AB47BC","width":0.5},"mode":"lines","name":"Italy","stackgroup":"one","x":["1992\u002f93","1993\u002f94","1994\u002f95","1995\u002f96","1996\u002f97","1997\u002f98","1998\u002f99","1999\u002f00","2000\u002f01","2001\u002f02","2002\u002f03","2003\u002f04","2004\u002f05","2005\u002f06","2006\u002f07","2007\u002f08","2008\u002f09","2009\u002f10","2010\u002f11","2011\u002f12","2012\u002f13","2013\u002f14","2014\u002f15","2015\u002f16","2016\u002f17","2017\u002f18","2018\u002f19","2019\u002f20","2020\u002f21","2021\u002f22","2022\u002f23","2023\u002f24","2024\u002f25"],"y":{"dtype":"i1","bdata":"AQEBAQEBAQAAAAMAAQEBAAABAAAAAAEAAQEAAAAAAgAB"},"type":"scatter"},{"fillcolor":"#26C6DA","hovertemplate":"\u003cb\u003eFrance\u003c\u002fb\u003e\u003cbr\u003e%{x}\u003cbr\u003e%{y} in top 4\u003cextra\u003e\u003c\u002fextra\u003e","line":{"color":"#26C6DA","width":0.5},"mode":"lines","name":"France","stackgroup":"one","x":["1992\u002f93","1993\u002f94","1994\u002f95","1995\u002f96","1996\u002f97","1997\u002f98","1998\u002f99","1999\u002f00","2000\u002f01","2001\u002f02","2002\u002f03","2003\u002f04","2004\u002f05","2005\u002f06","2006\u002f07","2007\u002f08","2008\u002f09","2009\u002f10","2010\u002f11","2011\u002f12","2012\u002f13","2013\u002f14","2014\u002f15","2015\u002f16","2016\u002f17","2017\u002f18","2018\u002f19","2019\u002f20","2020\u002f21","2021\u002f22","2022\u002f23","2023\u002f24","2024\u002f25"],"y":{"dtype":"i1","bdata":"AQEBAQABAAAAAAABAAAAAAABAAAAAAAAAQAAAgEAAAEB"},"type":"scatter"},{"fillcolor":"rgba(150,150,150,0.3)","line":{"color":"rgba(150,150,150,0.8)","width":0.5},"mode":"lines","name":"Other","stackgroup":"one","x":["1992\u002f93","1993\u002f94","1994\u002f95","1995\u002f96","1996\u002f97","1997\u002f98","1998\u002f99","1999\u002f00","2000\u002f01","2001\u002f02","2002\u002f03","2003\u002f04","2004\u002f05","2005\u002f06","2006\u002f07","2007\u002f08","2008\u002f09","2009\u002f10","2010\u002f11","2011\u002f12","2012\u002f13","2013\u002f14","2014\u002f15","2015\u002f16","2016\u002f17","2017\u002f18","2018\u002f19","2019\u002f20","2020\u002f21","2021\u002f22","2022\u002f23","2023\u002f24","2024\u002f25"],"y":{"dtype":"i1","bdata":"AgEBAgEAAQAAAAABAQAAAAAAAAAAAAAAAAABAAAAAAAA"},"type":"scatter"}],                        {"template":{"data":{"barpolar":[{"marker":{"line":{"color":"rgb(17,17,17)","width":0.5},"pattern":{"fillmode":"overlay","size":10,"solidity":0.2}},"type":"barpolar"}],"bar":[{"error_x":{"color":"#f2f5fa"},"error_y":{"color":"#f2f5fa"},"marker":{"line":{"color":"rgb(17,17,17)","width":0.5},"pattern":{"fillmode":"overlay","size":10,"solidity":0.2}},"type":"bar"}],"carpet":[{"aaxis":{"endlinecolor":"#A2B1C6","gridcolor":"#506784","linecolor":"#506784","minorgridcolor":"#506784","startlinecolor":"#A2B1C6"},"baxis":{"endlinecolor":"#A2B1C6","gridcolor":"#506784","linecolor":"#506784","minorgridcolor":"#506784","startlinecolor":"#A2B1C6"},"type":"carpet"}],"choropleth":[{"colorbar":{"outlinewidth":0,"ticks":""},"type":"choropleth"}],"contourcarpet":[{"colorbar":{"outlinewidth":0,"ticks":""},"type":"contourcarpet"}],"contour":[{"colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"type":"contour"}],"heatmap":[{"colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"type":"heatmap"}],"histogram2dcontour":[{"colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"type":"histogram2dcontour"}],"histogram2d":[{"colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"type":"histogram2d"}],"histogram":[{"marker":{"pattern":{"fillmode":"overlay","size":10,"solidity":0.2}},"type":"histogram"}],"mesh3d":[{"colorbar":{"outlinewidth":0,"ticks":""},"type":"mesh3d"}],"parcoords":[{"line":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"parcoords"}],"pie":[{"automargin":true,"type":"pie"}],"scatter3d":[{"line":{"colorbar":{"outlinewidth":0,"ticks":""}},"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scatter3d"}],"scattercarpet":[{"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scattercarpet"}],"scattergeo":[{"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scattergeo"}],"scattergl":[{"marker":{"line":{"color":"#283442"}},"type":"scattergl"}],"scattermapbox":[{"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scattermapbox"}],"scattermap":[{"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scattermap"}],"scatterpolargl":[{"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scatterpolargl"}],"scatterpolar":[{"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scatterpolar"}],"scatter":[{"marker":{"line":{"color":"#283442"}},"type":"scatter"}],"scatterternary":[{"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scatterternary"}],"surface":[{"colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"type":"surface"}],"table":[{"cells":{"fill":{"color":"#506784"},"line":{"color":"rgb(17,17,17)"}},"header":{"fill":{"color":"#2a3f5f"},"line":{"color":"rgb(17,17,17)"}},"type":"table"}]},"layout":{"annotationdefaults":{"arrowcolor":"#f2f5fa","arrowhead":0,"arrowwidth":1},"autotypenumbers":"strict","coloraxis":{"colorbar":{"outlinewidth":0,"ticks":""}},"colorscale":{"diverging":[[0,"#8e0152"],[0.1,"#c51b7d"],[0.2,"#de77ae"],[0.3,"#f1b6da"],[0.4,"#fde0ef"],[0.5,"#f7f7f7"],[0.6,"#e6f5d0"],[0.7,"#b8e186"],[0.8,"#7fbc41"],[0.9,"#4d9221"],[1,"#276419"]],"sequential":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"sequentialminus":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]]},"colorway":["#636efa","#EF553B","#00cc96","#ab63fa","#FFA15A","#19d3f3","#FF6692","#B6E880","#FF97FF","#FECB52"],"font":{"color":"#f2f5fa"},"geo":{"bgcolor":"rgb(17,17,17)","lakecolor":"rgb(17,17,17)","landcolor":"rgb(17,17,17)","showlakes":true,"showland":true,"subunitcolor":"#506784"},"hoverlabel":{"align":"left"},"hovermode":"closest","mapbox":{"style":"dark"},"paper_bgcolor":"rgb(17,17,17)","plot_bgcolor":"rgb(17,17,17)","polar":{"angularaxis":{"gridcolor":"#506784","linecolor":"#506784","ticks":""},"bgcolor":"rgb(17,17,17)","radialaxis":{"gridcolor":"#506784","linecolor":"#506784","ticks":""}},"scene":{"xaxis":{"backgroundcolor":"rgb(17,17,17)","gridcolor":"#506784","gridwidth":2,"linecolor":"#506784","showbackground":true,"ticks":"","zerolinecolor":"#C8D4E3"},"yaxis":{"backgroundcolor":"rgb(17,17,17)","gridcolor":"#506784","gridwidth":2,"linecolor":"#506784","showbackground":true,"ticks":"","zerolinecolor":"#C8D4E3"},"zaxis":{"backgroundcolor":"rgb(17,17,17)","gridcolor":"#506784","gridwidth":2,"linecolor":"#506784","showbackground":true,"ticks":"","zerolinecolor":"#C8D4E3"}},"shapedefaults":{"line":{"color":"#f2f5fa"}},"sliderdefaults":{"bgcolor":"#C8D4E3","bordercolor":"rgb(17,17,17)","borderwidth":1,"tickwidth":0},"ternary":{"aaxis":{"gridcolor":"#506784","linecolor":"#506784","ticks":""},"baxis":{"gridcolor":"#506784","linecolor":"#506784","ticks":""},"bgcolor":"rgb(17,17,17)","caxis":{"gridcolor":"#506784","linecolor":"#506784","ticks":""}},"title":{"x":0.05},"updatemenudefaults":{"bgcolor":"#506784","borderwidth":0},"xaxis":{"automargin":true,"gridcolor":"#283442","linecolor":"#506784","ticks":"","title":{"standoff":15},"zerolinecolor":"#283442","zerolinewidth":2},"yaxis":{"automargin":true,"gridcolor":"#283442","linecolor":"#506784","ticks":"","title":{"standoff":15},"zerolinecolor":"#283442","zerolinewidth":2}}},"title":{"font":{"size":16},"text":"Champions League: Country Representation in Top 4"},"xaxis":{"tickangle":-45,"dtick":3},"yaxis":{"title":{"text":"Clubs in Top 4"},"range":[0,4.2]},"legend":{"orientation":"h","yanchor":"top","y":-0.28,"xanchor":"center","x":0.5},"height":500,"hovermode":"x unified"},                        {"responsive": true}                    ).then(function(){
+                            
+var gd = document.getElementById('f509e97c-ccb2-4773-b224-12b36e24cbad');
+var x = new MutationObserver(function (mutations, observer) {{
+        var display = window.getComputedStyle(gd).display;
+        if (!display || display === 'none') {{
+            console.log([gd, 'removed!']);
+            Plotly.purge(gd);
+            observer.disconnect();
+        }}
+}});
+
+// Listen for the removal of the full notebook cells
+var notebookContainer = gd.closest('#notebook-container');
+if (notebookContainer) {{
+    x.observe(notebookContainer, {childList: true});
+}}
+
+// Listen for the clearing of the current output cell
+var outputEl = gd.closest('.output');
+if (outputEl) {{
+    x.observe(outputEl, {childList: true});
+}}
+
+                        })                };            </script>        </div>
 </div>
 </div>
 </section>
 <section id="concentration-trends" class="level2">
 <h2 class="anchored" data-anchor-id="concentration-trends">Concentration Trends</h2>
 <p>Is the Champions League becoming <strong>less competitive</strong>? We measure this with rolling 5-season windows: how many <strong>unique winners</strong> and how many <strong>unique countries</strong> appear in the last four?</p>
-<div id="cb8ec6bc" class="cell" data-quarto-private-1="{&quot;key&quot;:&quot;execution&quot;,&quot;value&quot;:{&quot;iopub.execute_input&quot;:&quot;2026-11-20T04:36:13.380097Z&quot;,&quot;iopub.status.busy&quot;:&quot;2026-11-20T04:36:13.379997Z&quot;,&quot;iopub.status.idle&quot;:&quot;2026-11-20T04:36:13.408936Z&quot;,&quot;shell.execute_reply&quot;:&quot;2026-11-20T04:36:13.408551Z&quot;}}" data-execution_count="5">
+<div id="5221b34f" class="cell" data-quarto-private-1="{&quot;key&quot;:&quot;execution&quot;,&quot;value&quot;:{&quot;iopub.execute_input&quot;:&quot;2026-12-18T18:24:16.728205Z&quot;,&quot;iopub.status.busy&quot;:&quot;2026-12-18T18:24:16.728097Z&quot;,&quot;iopub.status.idle&quot;:&quot;2026-12-18T18:24:16.816702Z&quot;,&quot;shell.execute_reply&quot;:&quot;2026-12-18T18:24:16.816143Z&quot;}}" data-execution_count="5">
 <div class="cell-output cell-output-display">
-<pre><code>Unable to display output for mime type(s): application/vnd.plotly.v1+json</code></pre>
+<div>            <script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.5/MathJax.js?config=TeX-AMS-MML_SVG"></script><script>if (window.MathJax && window.MathJax.Hub && window.MathJax.Hub.Config) {window.MathJax.Hub.Config({SVG: {font: "STIX-Web"}});}</script>                <script>window.PlotlyConfig = {MathJaxConfig: 'local'};</script>
+        <script charset="utf-8" src="https://cdn.plot.ly/plotly-3.5.0.min.js" integrity="sha256-fHbNLP+GlIXN+efbQec78UkemUz3NJp7UmfGxC1tNxs=" crossorigin="anonymous"></script>                <div id="a6232eff-a613-40a4-96da-d8ae26554f7a" class="plotly-graph-div" style="height:700px; width:100%;"></div>            <script>                window.PLOTLYENV=window.PLOTLYENV || {};                                if (document.getElementById("a6232eff-a613-40a4-96da-d8ae26554f7a")) {                    Plotly.newPlot(                        "a6232eff-a613-40a4-96da-d8ae26554f7a",                        [{"hovertemplate":"\u003cb\u003e%{x}\u003c\u002fb\u003e\u003cbr\u003e%{y} unique winners\u003cextra\u003e\u003c\u002fextra\u003e","line":{"color":"#FFD54F","width":3},"marker":{"size":6},"mode":"lines+markers","name":"Unique Winners","x":["1996\u002f97","1997\u002f98","1998\u002f99","1999\u002f00","2000\u002f01","2001\u002f02","2002\u002f03","2003\u002f04","2004\u002f05","2005\u002f06","2006\u002f07","2007\u002f08","2008\u002f09","2009\u002f10","2010\u002f11","2011\u002f12","2012\u002f13","2013\u002f14","2014\u002f15","2015\u002f16","2016\u002f17","2017\u002f18","2018\u002f19","2019\u002f20","2020\u002f21","2021\u002f22","2022\u002f23","2023\u002f24","2024\u002f25"],"y":[5,5,5,4,4,3,4,4,5,5,4,5,4,4,4,4,4,5,4,4,3,2,3,3,4,4,5,4,4],"type":"scatter","xaxis":"x","yaxis":"y"},{"hovertemplate":"\u003cb\u003e%{x}\u003c\u002fb\u003e\u003cbr\u003e%{y} unique countries\u003cextra\u003e\u003c\u002fextra\u003e","line":{"color":"#4FC3F7","width":3},"marker":{"size":6},"mode":"lines+markers","name":"Unique Countries","x":["1996\u002f97","1997\u002f98","1998\u002f99","1999\u002f00","2000\u002f01","2001\u002f02","2002\u002f03","2003\u002f04","2004\u002f05","2005\u002f06","2006\u002f07","2007\u002f08","2008\u002f09","2009\u002f10","2010\u002f11","2011\u002f12","2012\u002f13","2013\u002f14","2014\u002f15","2015\u002f16","2016\u002f17","2017\u002f18","2018\u002f19","2019\u002f20","2020\u002f21","2021\u002f22","2022\u002f23","2023\u002f24","2024\u002f25"],"y":[10,8,8,8,7,6,5,6,7,7,6,6,4,5,5,5,5,5,4,4,5,5,6,6,6,6,6,5,5],"type":"scatter","xaxis":"x2","yaxis":"y2"},{"hoverinfo":"skip","line":{"color":"#FFD54F","dash":"dash","width":2},"mode":"lines","name":"Winner Trend (-0.033\u002fyr)","x":["1996\u002f97","1997\u002f98","1998\u002f99","1999\u002f00","2000\u002f01","2001\u002f02","2002\u002f03","2003\u002f04","2004\u002f05","2005\u002f06","2006\u002f07","2007\u002f08","2008\u002f09","2009\u002f10","2010\u002f11","2011\u002f12","2012\u002f13","2013\u002f14","2014\u002f15","2015\u002f16","2016\u002f17","2017\u002f18","2018\u002f19","2019\u002f20","2020\u002f21","2021\u002f22","2022\u002f23","2023\u002f24","2024\u002f25"],"y":{"dtype":"f8","bdata":"eYshnbcYEkA4Upa0bPcRQPcYC8wh1hFAtt9\u002f49a0EUB2pvT6i5MRQDVtaRJBchFA9DPeKfZQEUCz+lJBqy8RQHLBx1hgDhFAMYg8cBXtEEDxTrGHyssQQLAVJp9\u002fqhBAb9yatjSJEEAuow\u002fO6WcQQO1phOWeRhBArDD5\u002fFMlEEBs920UCQQQQFV8xVd8xQ9A1AmvhuaCD0BSl5i1UEAPQNAkguS6\u002fQ5ATrJrEyW7DkDNP1VCj3gOQEvNPnH5NQ5AyloooGPzDUBI6BHPzbANQMZ1+\u002f03bg1ARAPlLKIrDUDDkM5bDOkMQA=="},"type":"scatter","xaxis":"x","yaxis":"y"},{"hoverinfo":"skip","line":{"color":"#4FC3F7","dash":"dash","width":2},"mode":"lines","name":"Country Trend (-0.099\u002fyr)","x":["1996\u002f97","1997\u002f98","1998\u002f99","1999\u002f00","2000\u002f01","2001\u002f02","2002\u002f03","2003\u002f04","2004\u002f05","2005\u002f06","2006\u002f07","2007\u002f08","2008\u002f09","2009\u002f10","2010\u002f11","2011\u002f12","2012\u002f13","2013\u002f14","2014\u002f15","2015\u002f16","2016\u002f17","2017\u002f18","2018\u002f19","2019\u002f20","2020\u002f21","2021\u002f22","2022\u002f23","2023\u002f24","2024\u002f25"],"y":{"dtype":"f8","bdata":"t6cRlnsaHUAZflSXmLUcQHxUl5i1UBxA3iramdLrG0BAAR2b74YbQKLXX5wMIhtABK6inSm9GkBnhOWeRlgaQMlaKKBj8xlAKzFroYCOGUCOB66inSkZQPDd8KO6xBhAUrQzpddfGEC0inam9PoXQBZhuacRlhdAeTf8qC4xF0DbDT+qS8wWQD3kgatoZxZAoLrErIUCFkACkQeuop0VQGRnSq+\u002fOBVAxj2NsNzTFEAoFNCx+W4UQIvqErMWChRA7cBVtDOlE0BPl5i1UEATQLJt27Zt2xJAFEQeuIp2EkB2GmG5pxESQA=="},"type":"scatter","xaxis":"x2","yaxis":"y2"}],                        {"template":{"data":{"barpolar":[{"marker":{"line":{"color":"rgb(17,17,17)","width":0.5},"pattern":{"fillmode":"overlay","size":10,"solidity":0.2}},"type":"barpolar"}],"bar":[{"error_x":{"color":"#f2f5fa"},"error_y":{"color":"#f2f5fa"},"marker":{"line":{"color":"rgb(17,17,17)","width":0.5},"pattern":{"fillmode":"overlay","size":10,"solidity":0.2}},"type":"bar"}],"carpet":[{"aaxis":{"endlinecolor":"#A2B1C6","gridcolor":"#506784","linecolor":"#506784","minorgridcolor":"#506784","startlinecolor":"#A2B1C6"},"baxis":{"endlinecolor":"#A2B1C6","gridcolor":"#506784","linecolor":"#506784","minorgridcolor":"#506784","startlinecolor":"#A2B1C6"},"type":"carpet"}],"choropleth":[{"colorbar":{"outlinewidth":0,"ticks":""},"type":"choropleth"}],"contourcarpet":[{"colorbar":{"outlinewidth":0,"ticks":""},"type":"contourcarpet"}],"contour":[{"colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"type":"contour"}],"heatmap":[{"colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"type":"heatmap"}],"histogram2dcontour":[{"colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"type":"histogram2dcontour"}],"histogram2d":[{"colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"type":"histogram2d"}],"histogram":[{"marker":{"pattern":{"fillmode":"overlay","size":10,"solidity":0.2}},"type":"histogram"}],"mesh3d":[{"colorbar":{"outlinewidth":0,"ticks":""},"type":"mesh3d"}],"parcoords":[{"line":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"parcoords"}],"pie":[{"automargin":true,"type":"pie"}],"scatter3d":[{"line":{"colorbar":{"outlinewidth":0,"ticks":""}},"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scatter3d"}],"scattercarpet":[{"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scattercarpet"}],"scattergeo":[{"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scattergeo"}],"scattergl":[{"marker":{"line":{"color":"#283442"}},"type":"scattergl"}],"scattermapbox":[{"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scattermapbox"}],"scattermap":[{"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scattermap"}],"scatterpolargl":[{"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scatterpolargl"}],"scatterpolar":[{"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scatterpolar"}],"scatter":[{"marker":{"line":{"color":"#283442"}},"type":"scatter"}],"scatterternary":[{"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scatterternary"}],"surface":[{"colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"type":"surface"}],"table":[{"cells":{"fill":{"color":"#506784"},"line":{"color":"rgb(17,17,17)"}},"header":{"fill":{"color":"#2a3f5f"},"line":{"color":"rgb(17,17,17)"}},"type":"table"}]},"layout":{"annotationdefaults":{"arrowcolor":"#f2f5fa","arrowhead":0,"arrowwidth":1},"autotypenumbers":"strict","coloraxis":{"colorbar":{"outlinewidth":0,"ticks":""}},"colorscale":{"diverging":[[0,"#8e0152"],[0.1,"#c51b7d"],[0.2,"#de77ae"],[0.3,"#f1b6da"],[0.4,"#fde0ef"],[0.5,"#f7f7f7"],[0.6,"#e6f5d0"],[0.7,"#b8e186"],[0.8,"#7fbc41"],[0.9,"#4d9221"],[1,"#276419"]],"sequential":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"sequentialminus":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]]},"colorway":["#636efa","#EF553B","#00cc96","#ab63fa","#FFA15A","#19d3f3","#FF6692","#B6E880","#FF97FF","#FECB52"],"font":{"color":"#f2f5fa"},"geo":{"bgcolor":"rgb(17,17,17)","lakecolor":"rgb(17,17,17)","landcolor":"rgb(17,17,17)","showlakes":true,"showland":true,"subunitcolor":"#506784"},"hoverlabel":{"align":"left"},"hovermode":"closest","mapbox":{"style":"dark"},"paper_bgcolor":"rgb(17,17,17)","plot_bgcolor":"rgb(17,17,17)","polar":{"angularaxis":{"gridcolor":"#506784","linecolor":"#506784","ticks":""},"bgcolor":"rgb(17,17,17)","radialaxis":{"gridcolor":"#506784","linecolor":"#506784","ticks":""}},"scene":{"xaxis":{"backgroundcolor":"rgb(17,17,17)","gridcolor":"#506784","gridwidth":2,"linecolor":"#506784","showbackground":true,"ticks":"","zerolinecolor":"#C8D4E3"},"yaxis":{"backgroundcolor":"rgb(17,17,17)","gridcolor":"#506784","gridwidth":2,"linecolor":"#506784","showbackground":true,"ticks":"","zerolinecolor":"#C8D4E3"},"zaxis":{"backgroundcolor":"rgb(17,17,17)","gridcolor":"#506784","gridwidth":2,"linecolor":"#506784","showbackground":true,"ticks":"","zerolinecolor":"#C8D4E3"}},"shapedefaults":{"line":{"color":"#f2f5fa"}},"sliderdefaults":{"bgcolor":"#C8D4E3","bordercolor":"rgb(17,17,17)","borderwidth":1,"tickwidth":0},"ternary":{"aaxis":{"gridcolor":"#506784","linecolor":"#506784","ticks":""},"baxis":{"gridcolor":"#506784","linecolor":"#506784","ticks":""},"bgcolor":"rgb(17,17,17)","caxis":{"gridcolor":"#506784","linecolor":"#506784","ticks":""}},"title":{"x":0.05},"updatemenudefaults":{"bgcolor":"#506784","borderwidth":0},"xaxis":{"automargin":true,"gridcolor":"#283442","linecolor":"#506784","ticks":"","title":{"standoff":15},"zerolinecolor":"#283442","zerolinewidth":2},"yaxis":{"automargin":true,"gridcolor":"#283442","linecolor":"#506784","ticks":"","title":{"standoff":15},"zerolinecolor":"#283442","zerolinewidth":2}}},"xaxis":{"anchor":"y","domain":[0.0,1.0],"matches":"x2","showticklabels":false},"yaxis":{"anchor":"x","domain":[0.55,1.0],"title":{"text":"Unique Winners"}},"xaxis2":{"anchor":"y2","domain":[0.0,1.0],"tickangle":-45,"dtick":3},"yaxis2":{"anchor":"x2","domain":[0.0,0.45],"title":{"text":"Unique Countries"}},"annotations":[{"font":{"size":16},"showarrow":false,"text":"Unique Winners (5-Season Rolling Window)","x":0.5,"xanchor":"center","xref":"paper","y":1.0,"yanchor":"bottom","yref":"paper"},{"font":{"size":16},"showarrow":false,"text":"Unique Countries in Top 4 (5-Season Rolling Window)","x":0.5,"xanchor":"center","xref":"paper","y":0.45,"yanchor":"bottom","yref":"paper"}],"title":{"font":{"size":16},"text":"Champions League Concentration Over Time"},"legend":{"orientation":"h","yanchor":"top","y":-0.17,"xanchor":"center","x":0.5},"height":700,"hovermode":"x unified"},                        {"responsive": true}                    ).then(function(){
+                            
+var gd = document.getElementById('a6232eff-a613-40a4-96da-d8ae26554f7a');
+var x = new MutationObserver(function (mutations, observer) {{
+        var display = window.getComputedStyle(gd).display;
+        if (!display || display === 'none') {{
+            console.log([gd, 'removed!']);
+            Plotly.purge(gd);
+            observer.disconnect();
+        }}
+}});
+
+// Listen for the removal of the full notebook cells
+var notebookContainer = gd.closest('#notebook-container');
+if (notebookContainer) {{
+    x.observe(notebookContainer, {childList: true});
+}}
+
+// Listen for the clearing of the current output cell
+var outputEl = gd.closest('.output');
+if (outputEl) {{
+    x.observe(outputEl, {childList: true});
+}}
+
+                        })                };            </script>        </div>
 </div>
 </div>
 </section>
 <section id="top-4-places-by-club" class="level2">
 <h2 class="anchored" data-anchor-id="top-4-places-by-club">Top-4 Places by Club</h2>
-<div id="1aec5527" class="cell" data-quarto-private-1="{&quot;key&quot;:&quot;execution&quot;,&quot;value&quot;:{&quot;iopub.execute_input&quot;:&quot;2026-11-20T04:36:13.410114Z&quot;,&quot;iopub.status.busy&quot;:&quot;2026-11-20T04:36:13.410027Z&quot;,&quot;iopub.status.idle&quot;:&quot;2026-11-20T04:36:13.413986Z&quot;,&quot;shell.execute_reply&quot;:&quot;2026-11-20T04:36:13.413631Z&quot;}}" data-execution_count="6">
+<div id="186bff87" class="cell" data-quarto-private-1="{&quot;key&quot;:&quot;execution&quot;,&quot;value&quot;:{&quot;iopub.execute_input&quot;:&quot;2026-12-18T18:24:16.818188Z&quot;,&quot;iopub.status.busy&quot;:&quot;2026-12-18T18:24:16.818057Z&quot;,&quot;iopub.status.idle&quot;:&quot;2026-12-18T18:24:16.822703Z&quot;,&quot;shell.execute_reply&quot;:&quot;2026-12-18T18:24:16.822357Z&quot;}}" data-execution_count="6">
 <div class="cell-output cell-output-stdout">
 <pre><code>34 clubs have reached the last four; the top 12 fill 73% of 132 places.</code></pre>
 </div>
@@ -415,54 +495,54 @@ Loaded 33 Champions League seasons</code></pre>
 </section>
 <section id="country-breakdown-finals" class="level2">
 <h2 class="anchored" data-anchor-id="country-breakdown-finals">Country Breakdown: Finals</h2>
-<div id="994196f3" class="cell" data-quarto-private-1="{&quot;key&quot;:&quot;execution&quot;,&quot;value&quot;:{&quot;iopub.execute_input&quot;:&quot;2026-11-20T04:36:13.415212Z&quot;,&quot;iopub.status.busy&quot;:&quot;2026-11-20T04:36:13.415131Z&quot;,&quot;iopub.status.idle&quot;:&quot;2026-11-20T04:36:13.442933Z&quot;,&quot;shell.execute_reply&quot;:&quot;2026-11-20T04:36:13.442580Z&quot;}}" data-execution_count="7">
+<div id="5195e3cd" class="cell" data-quarto-private-1="{&quot;key&quot;:&quot;execution&quot;,&quot;value&quot;:{&quot;iopub.execute_input&quot;:&quot;2026-12-18T18:24:16.823948Z&quot;,&quot;iopub.status.busy&quot;:&quot;2026-12-18T18:24:16.823870Z&quot;,&quot;iopub.status.idle&quot;:&quot;2026-12-18T18:24:16.853687Z&quot;,&quot;shell.execute_reply&quot;:&quot;2026-12-18T18:24:16.853293Z&quot;}}" data-execution_count="7">
 <div class="cell-output cell-output-display" data-execution_count="7">
 <style type="text/css">
 </style>
 
-<table id="T_a2378" class="caption-top table table-sm table-striped small">
+<table id="T_b01f7" class="caption-top table table-sm table-striped small">
 <thead>
 <tr class="header">
-<th id="T_a2378_level0_col0" class="col_heading level0 col0" data-quarto-table-cell-role="th">Country</th>
-<th id="T_a2378_level0_col1" class="col_heading level0 col1" data-quarto-table-cell-role="th">Finals Appearances</th>
-<th id="T_a2378_level0_col2" class="col_heading level0 col2" data-quarto-table-cell-role="th">Win %</th>
+<th id="T_b01f7_level0_col0" class="col_heading level0 col0" data-quarto-table-cell-role="th">Country</th>
+<th id="T_b01f7_level0_col1" class="col_heading level0 col1" data-quarto-table-cell-role="th">Finals Appearances</th>
+<th id="T_b01f7_level0_col2" class="col_heading level0 col2" data-quarto-table-cell-role="th">Win %</th>
 </tr>
 </thead>
 <tbody>
 <tr class="odd">
-<td id="T_a2378_row0_col0" class="data row0 col0">Spain</td>
-<td id="T_a2378_row0_col1" class="data row0 col1">18</td>
-<td id="T_a2378_row0_col2" class="data row0 col2">72.200000</td>
+<td id="T_b01f7_row0_col0" class="data row0 col0">Spain</td>
+<td id="T_b01f7_row0_col1" class="data row0 col1">18</td>
+<td id="T_b01f7_row0_col2" class="data row0 col2">72.200000</td>
 </tr>
 <tr class="even">
-<td id="T_a2378_row1_col0" class="data row1 col0">England</td>
-<td id="T_a2378_row1_col1" class="data row1 col1">16</td>
-<td id="T_a2378_row1_col2" class="data row1 col2">43.800000</td>
+<td id="T_b01f7_row1_col0" class="data row1 col0">England</td>
+<td id="T_b01f7_row1_col1" class="data row1 col1">16</td>
+<td id="T_b01f7_row1_col2" class="data row1 col2">43.800000</td>
 </tr>
 <tr class="odd">
-<td id="T_a2378_row2_col0" class="data row2 col0">Italy</td>
-<td id="T_a2378_row2_col1" class="data row2 col1">15</td>
-<td id="T_a2378_row2_col2" class="data row2 col2">33.300000</td>
+<td id="T_b01f7_row2_col0" class="data row2 col0">Italy</td>
+<td id="T_b01f7_row2_col1" class="data row2 col1">15</td>
+<td id="T_b01f7_row2_col2" class="data row2 col2">33.300000</td>
 </tr>
 <tr class="even">
-<td id="T_a2378_row3_col0" class="data row3 col0">Germany</td>
-<td id="T_a2378_row3_col1" class="data row3 col1">10</td>
-<td id="T_a2378_row3_col2" class="data row3 col2">40.000000</td>
+<td id="T_b01f7_row3_col0" class="data row3 col0">Germany</td>
+<td id="T_b01f7_row3_col1" class="data row3 col1">10</td>
+<td id="T_b01f7_row3_col2" class="data row3 col2">40.000000</td>
 </tr>
 <tr class="odd">
-<td id="T_a2378_row4_col0" class="data row4 col0">France</td>
-<td id="T_a2378_row4_col1" class="data row4 col1">4</td>
-<td id="T_a2378_row4_col2" class="data row4 col2">50.000000</td>
+<td id="T_b01f7_row4_col0" class="data row4 col0">France</td>
+<td id="T_b01f7_row4_col1" class="data row4 col1">4</td>
+<td id="T_b01f7_row4_col2" class="data row4 col2">50.000000</td>
 </tr>
 <tr class="even">
-<td id="T_a2378_row5_col0" class="data row5 col0">Netherlands</td>
-<td id="T_a2378_row5_col1" class="data row5 col1">2</td>
-<td id="T_a2378_row5_col2" class="data row5 col2">50.000000</td>
+<td id="T_b01f7_row5_col0" class="data row5 col0">Netherlands</td>
+<td id="T_b01f7_row5_col1" class="data row5 col1">2</td>
+<td id="T_b01f7_row5_col2" class="data row5 col2">50.000000</td>
 </tr>
 <tr class="odd">
-<td id="T_a2378_row6_col0" class="data row6 col0">Portugal</td>
-<td id="T_a2378_row6_col1" class="data row6 col1">1</td>
-<td id="T_a2378_row6_col2" class="data row6 col2">100.000000</td>
+<td id="T_b01f7_row6_col0" class="data row6 col0">Portugal</td>
+<td id="T_b01f7_row6_col1" class="data row6 col1">1</td>
+<td id="T_b01f7_row6_col2" class="data row6 col2">100.000000</td>
 </tr>
 </tbody>
 </table>
@@ -471,7 +551,7 @@ Loaded 33 Champions League seasons</code></pre>
 </section>
 <section id="same-country-finals" class="level2">
 <h2 class="anchored" data-anchor-id="same-country-finals">Same-Country Finals</h2>
-<div id="776e9519" class="cell" data-quarto-private-1="{&quot;key&quot;:&quot;execution&quot;,&quot;value&quot;:{&quot;iopub.execute_input&quot;:&quot;2026-11-20T04:36:13.444235Z&quot;,&quot;iopub.status.busy&quot;:&quot;2026-11-20T04:36:13.444151Z&quot;,&quot;iopub.status.idle&quot;:&quot;2026-11-20T04:36:13.447650Z&quot;,&quot;shell.execute_reply&quot;:&quot;2026-11-20T04:36:13.447338Z&quot;}}" data-execution_count="8">
+<div id="fc1341dc" class="cell" data-quarto-private-1="{&quot;key&quot;:&quot;execution&quot;,&quot;value&quot;:{&quot;iopub.execute_input&quot;:&quot;2026-12-18T18:24:16.855016Z&quot;,&quot;iopub.status.busy&quot;:&quot;2026-12-18T18:24:16.854926Z&quot;,&quot;iopub.status.idle&quot;:&quot;2026-12-18T18:24:16.858830Z&quot;,&quot;shell.execute_reply&quot;:&quot;2026-12-18T18:24:16.858421Z&quot;}}" data-execution_count="8">
 <div class="cell-output cell-output-stdout">
 <pre><code>8 finals between clubs from the same country:
 </code></pre>
@@ -480,63 +560,63 @@ Loaded 33 Champions League seasons</code></pre>
 <style type="text/css">
 </style>
 
-<table id="T_f115a" class="caption-top table table-sm table-striped small">
+<table id="T_67df9" class="caption-top table table-sm table-striped small">
 <thead>
 <tr class="header">
-<th id="T_f115a_level0_col0" class="col_heading level0 col0" data-quarto-table-cell-role="th">Season</th>
-<th id="T_f115a_level0_col1" class="col_heading level0 col1" data-quarto-table-cell-role="th">Winner</th>
-<th id="T_f115a_level0_col2" class="col_heading level0 col2" data-quarto-table-cell-role="th">Runner-Up</th>
-<th id="T_f115a_level0_col3" class="col_heading level0 col3" data-quarto-table-cell-role="th">Winner Country</th>
+<th id="T_67df9_level0_col0" class="col_heading level0 col0" data-quarto-table-cell-role="th">Season</th>
+<th id="T_67df9_level0_col1" class="col_heading level0 col1" data-quarto-table-cell-role="th">Winner</th>
+<th id="T_67df9_level0_col2" class="col_heading level0 col2" data-quarto-table-cell-role="th">Runner-Up</th>
+<th id="T_67df9_level0_col3" class="col_heading level0 col3" data-quarto-table-cell-role="th">Winner Country</th>
 </tr>
 </thead>
 <tbody>
 <tr class="odd">
-<td id="T_f115a_row0_col0" class="data row0 col0">1999/00</td>
-<td id="T_f115a_row0_col1" class="data row0 col1">Real Madrid</td>
-<td id="T_f115a_row0_col2" class="data row0 col2">Valencia</td>
-<td id="T_f115a_row0_col3" class="data row0 col3">Spain</td>
+<td id="T_67df9_row0_col0" class="data row0 col0">1999/00</td>
+<td id="T_67df9_row0_col1" class="data row0 col1">Real Madrid</td>
+<td id="T_67df9_row0_col2" class="data row0 col2">Valencia</td>
+<td id="T_67df9_row0_col3" class="data row0 col3">Spain</td>
 </tr>
 <tr class="even">
-<td id="T_f115a_row1_col0" class="data row1 col0">2002/03</td>
-<td id="T_f115a_row1_col1" class="data row1 col1">AC Milan</td>
-<td id="T_f115a_row1_col2" class="data row1 col2">Juventus</td>
-<td id="T_f115a_row1_col3" class="data row1 col3">Italy</td>
+<td id="T_67df9_row1_col0" class="data row1 col0">2002/03</td>
+<td id="T_67df9_row1_col1" class="data row1 col1">AC Milan</td>
+<td id="T_67df9_row1_col2" class="data row1 col2">Juventus</td>
+<td id="T_67df9_row1_col3" class="data row1 col3">Italy</td>
 </tr>
 <tr class="odd">
-<td id="T_f115a_row2_col0" class="data row2 col0">2007/08</td>
-<td id="T_f115a_row2_col1" class="data row2 col1">Manchester United</td>
-<td id="T_f115a_row2_col2" class="data row2 col2">Chelsea</td>
-<td id="T_f115a_row2_col3" class="data row2 col3">England</td>
+<td id="T_67df9_row2_col0" class="data row2 col0">2007/08</td>
+<td id="T_67df9_row2_col1" class="data row2 col1">Manchester United</td>
+<td id="T_67df9_row2_col2" class="data row2 col2">Chelsea</td>
+<td id="T_67df9_row2_col3" class="data row2 col3">England</td>
 </tr>
 <tr class="even">
-<td id="T_f115a_row3_col0" class="data row3 col0">2012/13</td>
-<td id="T_f115a_row3_col1" class="data row3 col1">Bayern Munich</td>
-<td id="T_f115a_row3_col2" class="data row3 col2">Borussia Dortmund</td>
-<td id="T_f115a_row3_col3" class="data row3 col3">Germany</td>
+<td id="T_67df9_row3_col0" class="data row3 col0">2012/13</td>
+<td id="T_67df9_row3_col1" class="data row3 col1">Bayern Munich</td>
+<td id="T_67df9_row3_col2" class="data row3 col2">Borussia Dortmund</td>
+<td id="T_67df9_row3_col3" class="data row3 col3">Germany</td>
 </tr>
 <tr class="odd">
-<td id="T_f115a_row4_col0" class="data row4 col0">2013/14</td>
-<td id="T_f115a_row4_col1" class="data row4 col1">Real Madrid</td>
-<td id="T_f115a_row4_col2" class="data row4 col2">Atletico Madrid</td>
-<td id="T_f115a_row4_col3" class="data row4 col3">Spain</td>
+<td id="T_67df9_row4_col0" class="data row4 col0">2013/14</td>
+<td id="T_67df9_row4_col1" class="data row4 col1">Real Madrid</td>
+<td id="T_67df9_row4_col2" class="data row4 col2">Atletico Madrid</td>
+<td id="T_67df9_row4_col3" class="data row4 col3">Spain</td>
 </tr>
 <tr class="even">
-<td id="T_f115a_row5_col0" class="data row5 col0">2015/16</td>
-<td id="T_f115a_row5_col1" class="data row5 col1">Real Madrid</td>
-<td id="T_f115a_row5_col2" class="data row5 col2">Atletico Madrid</td>
-<td id="T_f115a_row5_col3" class="data row5 col3">Spain</td>
+<td id="T_67df9_row5_col0" class="data row5 col0">2015/16</td>
+<td id="T_67df9_row5_col1" class="data row5 col1">Real Madrid</td>
+<td id="T_67df9_row5_col2" class="data row5 col2">Atletico Madrid</td>
+<td id="T_67df9_row5_col3" class="data row5 col3">Spain</td>
 </tr>
 <tr class="odd">
-<td id="T_f115a_row6_col0" class="data row6 col0">2018/19</td>
-<td id="T_f115a_row6_col1" class="data row6 col1">Liverpool</td>
-<td id="T_f115a_row6_col2" class="data row6 col2">Tottenham</td>
-<td id="T_f115a_row6_col3" class="data row6 col3">England</td>
+<td id="T_67df9_row6_col0" class="data row6 col0">2018/19</td>
+<td id="T_67df9_row6_col1" class="data row6 col1">Liverpool</td>
+<td id="T_67df9_row6_col2" class="data row6 col2">Tottenham</td>
+<td id="T_67df9_row6_col3" class="data row6 col3">England</td>
 </tr>
 <tr class="even">
-<td id="T_f115a_row7_col0" class="data row7 col0">2020/21</td>
-<td id="T_f115a_row7_col1" class="data row7 col1">Chelsea</td>
-<td id="T_f115a_row7_col2" class="data row7 col2">Manchester City</td>
-<td id="T_f115a_row7_col3" class="data row7 col3">England</td>
+<td id="T_67df9_row7_col0" class="data row7 col0">2020/21</td>
+<td id="T_67df9_row7_col1" class="data row7 col1">Chelsea</td>
+<td id="T_67df9_row7_col2" class="data row7 col2">Manchester City</td>
+<td id="T_67df9_row7_col3" class="data row7 col3">England</td>
 </tr>
 </tbody>
 </table>
@@ -545,57 +625,82 @@ Loaded 33 Champions League seasons</code></pre>
 </section>
 <section id="diversity-of-the-last-four" class="level2">
 <h2 class="anchored" data-anchor-id="diversity-of-the-last-four">Diversity of the Last Four</h2>
-<div id="05512e45" class="cell" data-quarto-private-1="{&quot;key&quot;:&quot;execution&quot;,&quot;value&quot;:{&quot;iopub.execute_input&quot;:&quot;2026-11-20T04:36:13.448901Z&quot;,&quot;iopub.status.busy&quot;:&quot;2026-11-20T04:36:13.448833Z&quot;,&quot;iopub.status.idle&quot;:&quot;2026-11-20T04:36:13.460417Z&quot;,&quot;shell.execute_reply&quot;:&quot;2026-11-20T04:36:13.459993Z&quot;}}" data-execution_count="9">
+<div id="81ba1b26" class="cell" data-quarto-private-1="{&quot;key&quot;:&quot;execution&quot;,&quot;value&quot;:{&quot;iopub.execute_input&quot;:&quot;2026-12-18T18:24:16.860247Z&quot;,&quot;iopub.status.busy&quot;:&quot;2026-12-18T18:24:16.860155Z&quot;,&quot;iopub.status.idle&quot;:&quot;2026-12-18T18:24:16.878882Z&quot;,&quot;shell.execute_reply&quot;:&quot;2026-12-18T18:24:16.878493Z&quot;}}" data-execution_count="9">
 <div class="cell-output cell-output-display">
-<pre><code>Unable to display output for mime type(s): application/vnd.plotly.v1+json</code></pre>
+<div>            <script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.5/MathJax.js?config=TeX-AMS-MML_SVG"></script><script>if (window.MathJax && window.MathJax.Hub && window.MathJax.Hub.Config) {window.MathJax.Hub.Config({SVG: {font: "STIX-Web"}});}</script>                <script>window.PlotlyConfig = {MathJaxConfig: 'local'};</script>
+        <script charset="utf-8" src="https://cdn.plot.ly/plotly-3.5.0.min.js" integrity="sha256-fHbNLP+GlIXN+efbQec78UkemUz3NJp7UmfGxC1tNxs=" crossorigin="anonymous"></script>                <div id="89dea4d1-b4e5-4330-b5c1-9d8f9e760e00" class="plotly-graph-div" style="height:400px; width:100%;"></div>            <script>                window.PLOTLYENV=window.PLOTLYENV || {};                                if (document.getElementById("89dea4d1-b4e5-4330-b5c1-9d8f9e760e00")) {                    Plotly.newPlot(                        "89dea4d1-b4e5-4330-b5c1-9d8f9e760e00",                        [{"hovertemplate":"\u003cb\u003e%{x}\u003c\u002fb\u003e\u003cbr\u003e%{y} countries\u003cextra\u003e\u003c\u002fextra\u003e","line":{"color":"#26C6DA","width":3},"marker":{"size":6},"mode":"lines+markers","name":"Unique Countries","x":["1992\u002f93","1993\u002f94","1994\u002f95","1995\u002f96","1996\u002f97","1997\u002f98","1998\u002f99","1999\u002f00","2000\u002f01","2001\u002f02","2002\u002f03","2003\u002f04","2004\u002f05","2005\u002f06","2006\u002f07","2007\u002f08","2008\u002f09","2009\u002f10","2010\u002f11","2011\u002f12","2012\u002f13","2013\u002f14","2014\u002f15","2015\u002f16","2016\u002f17","2017\u002f18","2018\u002f19","2019\u002f20","2020\u002f21","2021\u002f22","2022\u002f23","2023\u002f24","2024\u002f25"],"y":{"dtype":"i1","bdata":"BAQEBAQEBAIDAwIEAwMCAgIEAwMCAwMDAwQDAgMCAwME"},"type":"scatter"},{"hoverinfo":"skip","line":{"color":"#26C6DA","dash":"dash","width":2},"mode":"lines","name":"Trend (-0.027\u002fseason)","x":["1992\u002f93","1993\u002f94","1994\u002f95","1995\u002f96","1996\u002f97","1997\u002f98","1998\u002f99","1999\u002f00","2000\u002f01","2001\u002f02","2002\u002f03","2003\u002f04","2004\u002f05","2005\u002f06","2006\u002f07","2007\u002f08","2008\u002f09","2009\u002f10","2010\u002f11","2011\u002f12","2012\u002f13","2013\u002f14","2014\u002f15","2015\u002f16","2016\u002f17","2017\u002f18","2018\u002f19","2019\u002f20","2020\u002f21","2021\u002f22","2022\u002f23","2023\u002f24","2024\u002f25"],"y":{"dtype":"f8","bdata":"JGyD4FQmDEDtYzV7ku8LQLZb5xXQuAtAgFOZsA2CC0BJS0tLS0sLQBJD\u002feWIFAtA2zqvgMbdCkClMmEbBKcKQG4qE7ZBcApANyLFUH85CkAAGnfrvAIKQMoRKYb6ywlAkwnbIDiVCUBcAY27dV4JQCX5PlazJwlA7\u002fDw8PDwCEC46KKLLroIQIHgVCZsgwhAStgGwalMCEAU0Lhb5xUIQN3HavYk3wdApr8ckWKoB0Bvt84roHEHQDivgMbdOgdAAqcyYRsEB0DLnuT7WM0GQJSWlpaWlgZAXo5IMdRfBkAnhvrLESkGQPB9rGZP8gVAuXVeAY27BUCCbRCcyoQFQExlwjYITgVA"},"type":"scatter"}],                        {"template":{"data":{"barpolar":[{"marker":{"line":{"color":"rgb(17,17,17)","width":0.5},"pattern":{"fillmode":"overlay","size":10,"solidity":0.2}},"type":"barpolar"}],"bar":[{"error_x":{"color":"#f2f5fa"},"error_y":{"color":"#f2f5fa"},"marker":{"line":{"color":"rgb(17,17,17)","width":0.5},"pattern":{"fillmode":"overlay","size":10,"solidity":0.2}},"type":"bar"}],"carpet":[{"aaxis":{"endlinecolor":"#A2B1C6","gridcolor":"#506784","linecolor":"#506784","minorgridcolor":"#506784","startlinecolor":"#A2B1C6"},"baxis":{"endlinecolor":"#A2B1C6","gridcolor":"#506784","linecolor":"#506784","minorgridcolor":"#506784","startlinecolor":"#A2B1C6"},"type":"carpet"}],"choropleth":[{"colorbar":{"outlinewidth":0,"ticks":""},"type":"choropleth"}],"contourcarpet":[{"colorbar":{"outlinewidth":0,"ticks":""},"type":"contourcarpet"}],"contour":[{"colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"type":"contour"}],"heatmap":[{"colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"type":"heatmap"}],"histogram2dcontour":[{"colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"type":"histogram2dcontour"}],"histogram2d":[{"colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"type":"histogram2d"}],"histogram":[{"marker":{"pattern":{"fillmode":"overlay","size":10,"solidity":0.2}},"type":"histogram"}],"mesh3d":[{"colorbar":{"outlinewidth":0,"ticks":""},"type":"mesh3d"}],"parcoords":[{"line":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"parcoords"}],"pie":[{"automargin":true,"type":"pie"}],"scatter3d":[{"line":{"colorbar":{"outlinewidth":0,"ticks":""}},"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scatter3d"}],"scattercarpet":[{"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scattercarpet"}],"scattergeo":[{"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scattergeo"}],"scattergl":[{"marker":{"line":{"color":"#283442"}},"type":"scattergl"}],"scattermapbox":[{"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scattermapbox"}],"scattermap":[{"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scattermap"}],"scatterpolargl":[{"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scatterpolargl"}],"scatterpolar":[{"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scatterpolar"}],"scatter":[{"marker":{"line":{"color":"#283442"}},"type":"scatter"}],"scatterternary":[{"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scatterternary"}],"surface":[{"colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"type":"surface"}],"table":[{"cells":{"fill":{"color":"#506784"},"line":{"color":"rgb(17,17,17)"}},"header":{"fill":{"color":"#2a3f5f"},"line":{"color":"rgb(17,17,17)"}},"type":"table"}]},"layout":{"annotationdefaults":{"arrowcolor":"#f2f5fa","arrowhead":0,"arrowwidth":1},"autotypenumbers":"strict","coloraxis":{"colorbar":{"outlinewidth":0,"ticks":""}},"colorscale":{"diverging":[[0,"#8e0152"],[0.1,"#c51b7d"],[0.2,"#de77ae"],[0.3,"#f1b6da"],[0.4,"#fde0ef"],[0.5,"#f7f7f7"],[0.6,"#e6f5d0"],[0.7,"#b8e186"],[0.8,"#7fbc41"],[0.9,"#4d9221"],[1,"#276419"]],"sequential":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"sequentialminus":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]]},"colorway":["#636efa","#EF553B","#00cc96","#ab63fa","#FFA15A","#19d3f3","#FF6692","#B6E880","#FF97FF","#FECB52"],"font":{"color":"#f2f5fa"},"geo":{"bgcolor":"rgb(17,17,17)","lakecolor":"rgb(17,17,17)","landcolor":"rgb(17,17,17)","showlakes":true,"showland":true,"subunitcolor":"#506784"},"hoverlabel":{"align":"left"},"hovermode":"closest","mapbox":{"style":"dark"},"paper_bgcolor":"rgb(17,17,17)","plot_bgcolor":"rgb(17,17,17)","polar":{"angularaxis":{"gridcolor":"#506784","linecolor":"#506784","ticks":""},"bgcolor":"rgb(17,17,17)","radialaxis":{"gridcolor":"#506784","linecolor":"#506784","ticks":""}},"scene":{"xaxis":{"backgroundcolor":"rgb(17,17,17)","gridcolor":"#506784","gridwidth":2,"linecolor":"#506784","showbackground":true,"ticks":"","zerolinecolor":"#C8D4E3"},"yaxis":{"backgroundcolor":"rgb(17,17,17)","gridcolor":"#506784","gridwidth":2,"linecolor":"#506784","showbackground":true,"ticks":"","zerolinecolor":"#C8D4E3"},"zaxis":{"backgroundcolor":"rgb(17,17,17)","gridcolor":"#506784","gridwidth":2,"linecolor":"#506784","showbackground":true,"ticks":"","zerolinecolor":"#C8D4E3"}},"shapedefaults":{"line":{"color":"#f2f5fa"}},"sliderdefaults":{"bgcolor":"#C8D4E3","bordercolor":"rgb(17,17,17)","borderwidth":1,"tickwidth":0},"ternary":{"aaxis":{"gridcolor":"#506784","linecolor":"#506784","ticks":""},"baxis":{"gridcolor":"#506784","linecolor":"#506784","ticks":""},"bgcolor":"rgb(17,17,17)","caxis":{"gridcolor":"#506784","linecolor":"#506784","ticks":""}},"title":{"x":0.05},"updatemenudefaults":{"bgcolor":"#506784","borderwidth":0},"xaxis":{"automargin":true,"gridcolor":"#283442","linecolor":"#506784","ticks":"","title":{"standoff":15},"zerolinecolor":"#283442","zerolinewidth":2},"yaxis":{"automargin":true,"gridcolor":"#283442","linecolor":"#506784","ticks":"","title":{"standoff":15},"zerolinecolor":"#283442","zerolinewidth":2}}},"xaxis":{"tickangle":-45,"dtick":3},"yaxis":{"title":{"text":"Unique Countries"},"range":[0,5]},"title":{"text":"How Many Countries Reach the CL Last Four?"},"height":400,"hovermode":"x unified"},                        {"responsive": true}                    ).then(function(){
+                            
+var gd = document.getElementById('89dea4d1-b4e5-4330-b5c1-9d8f9e760e00');
+var x = new MutationObserver(function (mutations, observer) {{
+        var display = window.getComputedStyle(gd).display;
+        if (!display || display === 'none') {{
+            console.log([gd, 'removed!']);
+            Plotly.purge(gd);
+            observer.disconnect();
+        }}
+}});
+
+// Listen for the removal of the full notebook cells
+var notebookContainer = gd.closest('#notebook-container');
+if (notebookContainer) {{
+    x.observe(notebookContainer, {childList: true});
+}}
+
+// Listen for the clearing of the current output cell
+var outputEl = gd.closest('.output');
+if (outputEl) {{
+    x.observe(outputEl, {childList: true});
+}}
+
+                        })                };            </script>        </div>
 </div>
 </div>
 </section>
 <section id="decade-by-decade-winners" class="level2">
 <h2 class="anchored" data-anchor-id="decade-by-decade-winners">Decade-by-Decade Winners</h2>
-<div id="2b49de2b" class="cell" data-quarto-private-1="{&quot;key&quot;:&quot;execution&quot;,&quot;value&quot;:{&quot;iopub.execute_input&quot;:&quot;2026-11-20T04:36:13.461710Z&quot;,&quot;iopub.status.busy&quot;:&quot;2026-11-20T04:36:13.461620Z&quot;,&quot;iopub.status.idle&quot;:&quot;2026-11-20T04:36:13.466874Z&quot;,&quot;shell.execute_reply&quot;:&quot;2026-11-20T04:36:13.466515Z&quot;}}" data-execution_count="10">
+<div id="257225fa" class="cell" data-quarto-private-1="{&quot;key&quot;:&quot;execution&quot;,&quot;value&quot;:{&quot;iopub.execute_input&quot;:&quot;2026-12-18T18:24:16.880227Z&quot;,&quot;iopub.status.busy&quot;:&quot;2026-12-18T18:24:16.880134Z&quot;,&quot;iopub.status.idle&quot;:&quot;2026-12-18T18:24:16.885631Z&quot;,&quot;shell.execute_reply&quot;:&quot;2026-12-18T18:24:16.885293Z&quot;}}" data-execution_count="10">
 <div class="cell-output cell-output-display" data-execution_count="10">
 <style type="text/css">
 </style>
 
-<table id="T_5091f" class="caption-top table table-sm table-striped small">
+<table id="T_7cbdf" class="caption-top table table-sm table-striped small">
 <thead>
 <tr class="header">
-<th id="T_5091f_level0_col0" class="col_heading level0 col0" data-quarto-table-cell-role="th">Decade</th>
-<th id="T_5091f_level0_col1" class="col_heading level0 col1" data-quarto-table-cell-role="th">Seasons</th>
-<th id="T_5091f_level0_col2" class="col_heading level0 col2" data-quarto-table-cell-role="th">Unique Winners</th>
-<th id="T_5091f_level0_col3" class="col_heading level0 col3" data-quarto-table-cell-role="th">Most Successful</th>
-<th id="T_5091f_level0_col4" class="col_heading level0 col4" data-quarto-table-cell-role="th">Unique Countries (Winners)</th>
+<th id="T_7cbdf_level0_col0" class="col_heading level0 col0" data-quarto-table-cell-role="th">Decade</th>
+<th id="T_7cbdf_level0_col1" class="col_heading level0 col1" data-quarto-table-cell-role="th">Seasons</th>
+<th id="T_7cbdf_level0_col2" class="col_heading level0 col2" data-quarto-table-cell-role="th">Unique Winners</th>
+<th id="T_7cbdf_level0_col3" class="col_heading level0 col3" data-quarto-table-cell-role="th">Most Successful</th>
+<th id="T_7cbdf_level0_col4" class="col_heading level0 col4" data-quarto-table-cell-role="th">Unique Countries (Winners)</th>
 </tr>
 </thead>
 <tbody>
 <tr class="odd">
-<td id="T_5091f_row0_col0" class="data row0 col0">1990s</td>
-<td id="T_5091f_row0_col1" class="data row0 col1">8</td>
-<td id="T_5091f_row0_col2" class="data row0 col2">7</td>
-<td id="T_5091f_row0_col3" class="data row0 col3">Real Madrid (2)</td>
-<td id="T_5091f_row0_col4" class="data row0 col4">6</td>
+<td id="T_7cbdf_row0_col0" class="data row0 col0">1990s</td>
+<td id="T_7cbdf_row0_col1" class="data row0 col1">8</td>
+<td id="T_7cbdf_row0_col2" class="data row0 col2">7</td>
+<td id="T_7cbdf_row0_col3" class="data row0 col3">Real Madrid (2)</td>
+<td id="T_7cbdf_row0_col4" class="data row0 col4">6</td>
 </tr>
 <tr class="even">
-<td id="T_5091f_row1_col0" class="data row1 col0">2000s</td>
-<td id="T_5091f_row1_col1" class="data row1 col1">10</td>
-<td id="T_5091f_row1_col2" class="data row1 col2">8</td>
-<td id="T_5091f_row1_col3" class="data row1 col3">AC Milan (2)</td>
-<td id="T_5091f_row1_col4" class="data row1 col4">5</td>
+<td id="T_7cbdf_row1_col0" class="data row1 col0">2000s</td>
+<td id="T_7cbdf_row1_col1" class="data row1 col1">10</td>
+<td id="T_7cbdf_row1_col2" class="data row1 col2">8</td>
+<td id="T_7cbdf_row1_col3" class="data row1 col3">AC Milan (2)</td>
+<td id="T_7cbdf_row1_col4" class="data row1 col4">5</td>
 </tr>
 <tr class="odd">
-<td id="T_5091f_row2_col0" class="data row2 col0">2010s</td>
-<td id="T_5091f_row2_col1" class="data row2 col1">10</td>
-<td id="T_5091f_row2_col2" class="data row2 col2">5</td>
-<td id="T_5091f_row2_col3" class="data row2 col3">Real Madrid (4)</td>
-<td id="T_5091f_row2_col4" class="data row2 col4">3</td>
+<td id="T_7cbdf_row2_col0" class="data row2 col0">2010s</td>
+<td id="T_7cbdf_row2_col1" class="data row2 col1">10</td>
+<td id="T_7cbdf_row2_col2" class="data row2 col2">5</td>
+<td id="T_7cbdf_row2_col3" class="data row2 col3">Real Madrid (4)</td>
+<td id="T_7cbdf_row2_col4" class="data row2 col4">3</td>
 </tr>
 <tr class="even">
-<td id="T_5091f_row3_col0" class="data row3 col0">2020s</td>
-<td id="T_5091f_row3_col1" class="data row3 col1">5</td>
-<td id="T_5091f_row3_col2" class="data row3 col2">4</td>
-<td id="T_5091f_row3_col3" class="data row3 col3">Real Madrid (2)</td>
-<td id="T_5091f_row3_col4" class="data row3 col4">3</td>
+<td id="T_7cbdf_row3_col0" class="data row3 col0">2020s</td>
+<td id="T_7cbdf_row3_col1" class="data row3 col1">5</td>
+<td id="T_7cbdf_row3_col2" class="data row3 col2">4</td>
+<td id="T_7cbdf_row3_col3" class="data row3 col3">Real Madrid (2)</td>
+<td id="T_7cbdf_row3_col4" class="data row3 col4">3</td>
 </tr>
 </tbody>
 </table>
@@ -604,7 +709,7 @@ Loaded 33 Champions League seasons</code></pre>
 </section>
 <section id="big-5-presence-in-the-last-four" class="level2">
 <h2 class="anchored" data-anchor-id="big-5-presence-in-the-last-four">Big 5 Presence in the Last Four</h2>
-<div id="afae09c0" class="cell" data-quarto-private-1="{&quot;key&quot;:&quot;execution&quot;,&quot;value&quot;:{&quot;iopub.execute_input&quot;:&quot;2026-11-20T04:36:13.468070Z&quot;,&quot;iopub.status.busy&quot;:&quot;2026-11-20T04:36:13.467991Z&quot;,&quot;iopub.status.idle&quot;:&quot;2026-11-20T04:36:13.474579Z&quot;,&quot;shell.execute_reply&quot;:&quot;2026-11-20T04:36:13.474171Z&quot;}}" data-execution_count="11">
+<div id="9d0e1c65" class="cell" data-quarto-private-1="{&quot;key&quot;:&quot;execution&quot;,&quot;value&quot;:{&quot;iopub.execute_input&quot;:&quot;2026-12-18T18:24:16.886839Z&quot;,&quot;iopub.status.busy&quot;:&quot;2026-12-18T18:24:16.886761Z&quot;,&quot;iopub.status.idle&quot;:&quot;2026-12-18T18:24:16.893309Z&quot;,&quot;shell.execute_reply&quot;:&quot;2026-12-18T18:24:16.892960Z&quot;}}" data-execution_count="11">
 <div class="cell-output cell-output-display" data-execution_count="11">
 <div>
 
