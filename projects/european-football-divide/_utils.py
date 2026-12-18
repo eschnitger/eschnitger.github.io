@@ -671,7 +671,7 @@ def build_league_chart(df: pd.DataFrame,
    if len(eras) > 1:
        menus = [dict(
            type="dropdown", direction="down", active=0,
-           x=0.0, xanchor="left", y=1.18, yanchor="top",
+           x=0.0, xanchor="left", y=1.1, yanchor="top",
            bgcolor="rgba(50,50,50,0.9)",
            bordercolor="rgba(255,255,255,0.3)",
            font=dict(color="white", size=12), buttons=buttons,
@@ -679,11 +679,12 @@ def build_league_chart(df: pd.DataFrame,
 
    fig.update_layout(
        template="plotly_dark",
-       title=dict(text=eras[0]["title"], font=dict(size=18)),
-       height=1000, width=1100, hovermode="closest",
-       legend=dict(orientation="h", yanchor="bottom", y=1.05,
+       title=dict(text=eras[0]["title"], font=dict(size=16),
+                  y=0.97, yanchor="top"),
+       height=1000, hovermode="closest",
+       legend=dict(orientation="h", yanchor="top", y=-0.1,
                    xanchor="center", x=0.5, font=dict(size=10)),
-       margin=dict(t=150),
+       margin=dict(t=140),
        annotations=era_annotations.get(0, []),
        updatemenus=menus,
    )
@@ -726,9 +727,9 @@ def build_comparison_chart(league_data: dict[str, pd.DataFrame],
 
    fig.update_layout(
        template="plotly_dark",
-       title=dict(text=title, font=dict(size=18)),
-       height=600, width=1100, hovermode="x unified",
-       legend=dict(orientation="h", yanchor="bottom", y=1.02,
+       title=dict(text=title, font=dict(size=16)),
+       height=600, hovermode="x unified",
+       legend=dict(orientation="h", yanchor="top", y=-0.22,
                    xanchor="center", x=0.5, font=dict(size=10)),
        xaxis=dict(tickangle=-45, dtick=3),
        yaxis=dict(title=metric),
@@ -1049,11 +1050,11 @@ def build_cl_country_dominance_chart(df: pd.DataFrame) -> go.Figure:
    fig.update_layout(
        template="plotly_dark",
        title=dict(text="Champions League: Country Representation in Top 4",
-                  font=dict(size=18)),
-       height=500, width=1100,
+                  font=dict(size=16)),
+       height=500,
        xaxis=dict(tickangle=-45, dtick=3),
        yaxis=dict(title="Clubs in Top 4", range=[0, 4.2]),
-       legend=dict(orientation="h", yanchor="bottom", y=1.02,
+       legend=dict(orientation="h", yanchor="top", y=-0.28,
                    xanchor="center", x=0.5),
        hovermode="x unified",
    )
@@ -1083,9 +1084,8 @@ def build_cl_winners_chart(df: pd.DataFrame) -> go.Figure:
    fig.update_layout(
        template="plotly_dark",
        title=dict(text="Champions League Winners (1992-2025)",
-                  font=dict(size=18)),
+                  font=dict(size=16)),
        height=max(400, len(winners) * 30),
-       width=900,
        xaxis=dict(title="Titles Won", dtick=1),
        yaxis=dict(categoryorder="total ascending"),
    )
@@ -1157,9 +1157,9 @@ def build_cl_concentration_chart(df: pd.DataFrame) -> go.Figure:
    fig.update_layout(
        template="plotly_dark",
        title=dict(text="Champions League Concentration Over Time",
-                  font=dict(size=18)),
-       height=700, width=1100,
-       legend=dict(orientation="h", yanchor="bottom", y=1.05,
+                  font=dict(size=16)),
+       height=700,
+       legend=dict(orientation="h", yanchor="top", y=-0.17,
                    xanchor="center", x=0.5),
        hovermode="x unified",
    )
