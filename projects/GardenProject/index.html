@@ -216,12 +216,15 @@ ul.task-list li input[type="checkbox"] {
 .gp table { border-collapse: collapse; width: 100%; font-size: .9rem; }
 .gp th, .gp td { padding: .4rem .5rem; text-align: left; vertical-align: top; border-bottom: 1px solid var(--gp-line); }
 .gp th { font-weight: 600; color: var(--gp-muted); font-size: .8rem; text-transform: uppercase; letter-spacing: .03em; }
-.gp-grid td, .gp-grid th { text-align: center; border: 5px solid var(--color-bg, #faf9f5); padding: .35rem .1rem; min-width: 3.6rem; }
+.gp-grid td, .gp-grid th { text-align: center; border: 5px solid transparent; background-clip: padding-box; padding: .35rem .1rem; min-width: 3.6rem; }
 .gp-grid th.gp-rowhead, .gp-grid td.gp-rowhead { text-align: right; min-width: 8rem; padding-right: .7rem; background: none; }
 .gp-grid .kc { font-size: 1.15rem; font-weight: 700; display: block; }
 .gp-grid td.fill { color: #fff; }
+/* These cells set their own background and text, so ask Safari's Adaptive
+   Dark Mode (27.3 on) not to recolour them. The rest of the page may adapt. */
+.gp-grid td.fill, .gp-grid td.off { color-scheme: only light; }
 .gp-grid .sub { font-size: .8rem; color: inherit; display: block; line-height: 1.25; }
-.gp-grid .off { color: #4a4842; font-style: italic; font-size: .8rem; background: #e9e7e0; }
+.gp-grid .off { color: #4a4842; font-style: italic; font-size: .8rem; background-color: #e9e7e0; }
 .gp-grid .chg { outline: 3px solid #c4281c; outline-offset: -2px; }
 .gp-grid .yours { color: inherit; font-size: .8rem; font-style: italic; font-weight: 600; display: block; }
 .gp-rot td { text-align: center; font-weight: 600; border: 2px solid #fff; }
@@ -530,7 +533,7 @@ ul.task-list li input[type="checkbox"] {
           g += `<td class="off${chg ? " chg" : ""}">off<br>schedule</td>`; prev = m; return; }
         const chg = !prev || !prev.on || m.kc !== prev.kc || m.rd !== prev.rd;
         const col = famColour(m.fams[0]);
-        g += `<td class="fill${chg ? " chg" : ""}" style="background:${deep(col, m.kc)}">` +
+        g += `<td class="fill${chg ? " chg" : ""}" style="background-color:${deep(col, m.kc)}">` +
              `<span class="kc">${m.kc.toFixed(2)}</span>` +
              `<span class="sub">${esc(m.every).replace("every ", "every<br>")}</span>` +
              `<span class="sub">${m.mins} min</span>` +
@@ -542,7 +545,7 @@ ul.task-list li input[type="checkbox"] {
     }
     g += "<tr><td class='gp-rowhead'><b>Bed L valves</b><br><small>manual</small></td>";
     S.valves.forEach((v, i) => { const note = S.valve_notes[String(i)];
-      g += `<td class="fill" style="background:${v === "both" ? "#5f5d56" : "#8a2f2f"}"><span class="sub">open ${v}</span>${note ? `<span class="sub" style="font-style:italic">${esc(note)}</span>` : ""}</td>`; });
+      g += `<td class="fill" style="background-color:${v === "both" ? "#5f5d56" : "#8a2f2f"}"><span class="sub">open ${v}</span>${note ? `<span class="sub" style="font-style:italic">${esc(note)}</span>` : ""}</td>`; });
     $("gp-grid").innerHTML = g + "</tr>";
 
     // edit checklist
