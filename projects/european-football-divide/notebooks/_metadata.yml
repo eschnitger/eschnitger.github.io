@@ -1,0 +1,4 @@
+# Charts need the room: use the full page width for the notebook pages
+format:
+  html:
+    page-layout: full

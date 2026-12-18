@@ -53,6 +53,10 @@ from _utils import (
 import pandas as pd
 import numpy as np
 import plotly.graph_objects as go
+import plotly.io as pio
+
+# Save an HTML copy of each chart too, so Quarto can show it on the website
+pio.renderers.default = "plotly_mimetype+notebook_connected"
 """
 
 
@@ -516,7 +520,7 @@ fig.update_layout(
    template="plotly_dark",
    title="Competitive Concentration: Top 3 Clubs' Share of Top-4 Finishes",
    xaxis=dict(title="% of Top-4 Slots", range=[0, 100]),
-   height=400, width=900,
+   height=400,
 )
 fig
 """),
@@ -549,8 +553,8 @@ fig.update_layout(
    barmode="group",
    xaxis=dict(title="Decade"),
    yaxis=dict(title="Avg Gap (38g equivalent)"),
-   height=500, width=1000,
-   legend=dict(orientation="h", yanchor="bottom", y=1.02,
+   height=500,
+   legend=dict(orientation="h", yanchor="top", y=-0.2,
                xanchor="center", x=0.5),
 )
 fig
@@ -703,7 +707,7 @@ fig.add_trace(go.Scatter(
 fig.update_layout(
    template="plotly_dark",
    title="How Many Countries Reach the CL Last Four?",
-   height=400, width=1100,
+   height=400,
    xaxis=dict(tickangle=-45, dtick=3),
    yaxis=dict(title="Unique Countries", range=[0, 5]),
    hovermode="x unified",
