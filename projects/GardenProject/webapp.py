@@ -47,6 +47,7 @@ def _zone(st, year):
        months.append(dict(on=True, kc=round(mo["kc"], 2),
                           ideal=round(mo["ideal"], 2), rd=mo["rd"],
                           mad=mo["mad"], days=round(days, 1), mins=mins,
+                          every=G.every_text(days),
                           fams=mo["fams"], own=sorted(mo["own"])))
    return dict(station=st, label=z["label"], rate=z["rate"], area=z["area"],
                families=z["families"], months=months)
