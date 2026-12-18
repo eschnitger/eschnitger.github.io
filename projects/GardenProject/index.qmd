@@ -64,7 +64,7 @@ Pick a year to see its plan. Under **Your log**, record what you really planted,
 .gp-edits tr.done td { opacity: .45; text-decoration: line-through; }
 .gp-edits input { transform: scale(1.15); }
 .gp-gantt { position: relative; }
-.gp-gantt .row { display: grid; grid-template-columns: 9rem 1fr; align-items: center; min-height: 1.6rem; }
+.gp-gantt .row { display: grid; grid-template-columns: 12rem 1fr; align-items: center; min-height: 1.6rem; }
 .gp-gantt .lab { text-align: right; padding-right: .7rem; font-size: .85rem; }
 .gp-gantt .lab b { display: block; }
 .gp-gantt .track { position: relative; height: 1.25rem; background: repeating-linear-gradient(90deg, transparent 0, transparent calc(100%/12 - 1px), var(--gp-line) calc(100%/12 - 1px), var(--gp-line) calc(100%/12)); }
@@ -72,7 +72,7 @@ Pick a year to see its plan. Under **Your log**, record what you really planted,
                  padding: 0 .3rem; white-space: nowrap; overflow: hidden; color: #222; }
 .gp-gantt .bar.plan { border: 1px dashed rgba(0,0,0,.35); }
 .gp-gantt .bar.log { border: 1px solid rgba(0,0,0,.45); }
-.gp-gantt .months { display: grid; grid-template-columns: 9rem repeat(12, 1fr); font-size: .75rem; color: var(--gp-muted); text-align: center; margin-bottom: .2rem; }
+.gp-gantt .months { display: grid; grid-template-columns: 12rem repeat(12, 1fr); font-size: .75rem; color: var(--gp-muted); text-align: center; margin-bottom: .2rem; }
 .gp-gantt .plot { margin-top: .7rem; }
 .gp-legend { display: flex; gap: 1.2rem; flex-wrap: wrap; font-size: .82rem; color: var(--gp-muted); margin: .4rem 0 .8rem; }
 .gp-legend span::before { content: ""; display: inline-block; width: 1.6rem; height: .7rem; margin-right: .35rem; vertical-align: middle; border-radius: 2px; }
@@ -84,6 +84,11 @@ Pick a year to see its plan. Under **Your log**, record what you really planted,
 .gp-form input, .gp-form select { font: inherit; font-size: .95rem; padding: .35rem .45rem; border: 1px solid rgba(0,0,0,.2);
                                   border-radius: 6px; background: #fff; color: #222; }
 .gp-form .wide { grid-column: span 2; }
+.gp-rows { border: 0; margin: 0; padding: 0; min-width: 0; }
+.gp-rows legend { float: none; width: auto; margin: 0 0 .2rem; padding: 0; font-size: .8rem; color: var(--gp-muted); }
+.gp-rows div { display: flex; flex-wrap: wrap; gap: .3rem; }
+.gp-form .gp-rows label { display: inline-flex; flex-direction: row; align-items: center; gap: .3rem; font-size: .95rem; color: #222;
+                          background: #fff; border: 1px solid rgba(0,0,0,.2); border-radius: 6px; padding: .35rem .6rem; cursor: pointer; }
 .gp-btn { font: inherit; padding: .45rem .95rem; border-radius: 6px; border: 1px solid rgba(0,0,0,.25); background: #fff; cursor: pointer; color: #222; }
 .gp-btn.primary { background: var(--gp-accent); border-color: var(--gp-accent); color: #fff; }
 .gp-btn:hover { filter: brightness(.95); }
@@ -192,6 +197,10 @@ Pick a year to see its plan. Under **Your log**, record what you really planted,
           <option>L1</option><option>L2</option><option>M</option><option>S</option>
           <option>annex</option>
         </select></label>
+      <fieldset class="gp-rows wide" data-for="plant pull skip note">
+        <legend id="gp-rows-legend">Row</legend>
+        <div id="gp-rows"></div>
+      </fieldset>
       <label data-for="plant pull skip">Crop<select name="crop" id="gp-crop"></select></label>
       <label data-for="plant">Variety<input name="variety" placeholder="optional"></label>
       <label data-for="plant">Count<input name="count" type="number" min="1" placeholder="optional"></label>
@@ -210,7 +219,8 @@ Pick a year to see its plan. Under **Your log**, record what you really planted,
       <label class="gp-btn">Load a CSV…<input type="file" accept=".csv,text/csv" id="gp-upload" class="gp-hidden"></label>
       <button class="gp-btn" id="gp-clear" type="button">Clear the log</button>
     </div>
-    <p class="gp-note">A plot you never log follows the plan. Once you log a plot for a season, log every planting there: planned crops dated before your latest entry in that plot are taken as not planted. For a pull, leave the crop blank to clear the whole plot. If you never planted something the plan expected, log it as <b>didn't plant</b>, dated any day in that season: it drops just that crop and leaves the rest of the plot on the plan. A Rachio change holds until you log the same setting with the value <code>auto</code>.</p>
+    <p class="gp-note"><b>Rows</b> are the drip lines. Row 1 is the north edge, where the trellis is; in the annex it is the line nearest Bed M. If a bed is mixed, add one entry per crop and tick its row, say cucumber in row 1 of M and kale in row 2. Your entry replaces the plan in that row only, and the other rows stay on the plan. Leave the rows unticked if the entry covers the whole plot.</p>
+    <p class="gp-note">A plot you never log follows the plan. Once you log a plot for a season without giving rows, log every planting there: planned crops dated before your latest entry in that plot are taken as not planted. For a pull, leave the crop blank to clear the whole plot. If you never planted something the plan expected, log it as <b>didn't plant</b>, dated any day in that season: it drops just that crop and leaves the rest of the plot on the plan. A Rachio change holds until you log the same setting with the value <code>auto</code>.</p>
     <h3>Entries</h3>
     <div class="gp-scroll"><table class="gp-log" id="gp-log"></table></div>
   </section>
@@ -228,10 +238,10 @@ Pick a year to see its plan. Under **Your log**, record what you really planted,
 <script>
 (() => {
   const LOG_KEY = "garden-planner-log-v1", DONE_KEY = "garden-planner-done-v1";
-  const FIELDS = ["date","plot","action","crop","variety","count","setting","value","note"];
+  const FIELDS = ["date","plot","row","action","crop","variety","count","setting","value","note"];
   const $ = id => document.getElementById(id);
   const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-  let py = null, S = null, year = 1, tab = "overview";
+  let ROWS = {}, py = null, S = null, year = 1, tab = "overview";
 
   // ---- CSV, small and strict enough for this log -------------------------
   function parseCSV(text) {
@@ -263,7 +273,7 @@ Pick a year to see its plan. Under **Your log**, record what you really planted,
       }
       py.runPython("import sys; sys.path.insert(0, '/home/pyodide'); import webapp");
       const crops = JSON.parse(py.runPython("webapp.crops()"));
-      fillCrops(crops);
+      ROWS = crops.rows || {}; fillCrops(crops); drawRows();
       await recompute();
       $("gp-status").classList.add("gp-hidden");
       show(tab);
@@ -365,8 +375,8 @@ Pick a year to see its plan. Under **Your log**, record what you really planted,
       gt += `<div class="plot"><div class="row"><div class="lab"><b>${esc(p === "annex" ? "Annex" : p)}</b>${p === "annex" ? "" : esc(S.family_label[S.rotation[year][p]])}</div><div></div></div>`;
       if (!items.length) gt += `<div class="row"><div class="lab gp-note">empty</div><div class="track"></div></div>`;
       for (const it of items) {
-        const a = pos(it.start), b = pos(it.end), label = it.crop + (it.variety ? " · " + it.variety : "") + (it.count ? " × " + it.count : "");
-        gt += `<div class="row"><div class="lab">${esc(it.crop)}</div><div class="track"><div class="bar ${it.source}" style="left:${a*100}%;width:${Math.max(.6,(b-a)*100)}%;background:${tint(famColour(it.family), it.source === "log" ? .8 : .4)}" title="${esc(label)}: ${fmtDate(it.start)} to ${fmtDate(it.end)}">${it.start < S.year_start ? "from last year → " + esc(fmtDate(it.end)) : it.end > S.year_end ? esc(fmtDate(it.start)) + " → into next year" : esc(fmtDate(it.start)) + " – " + esc(fmtDate(it.end))}</div></div></div>`;
+        const a = pos(it.start), b = pos(it.end), label = it.crop + (it.rows ? ", " + it.rows : "") + (it.variety ? " · " + it.variety : "") + (it.count ? " × " + it.count : "");
+        gt += `<div class="row"><div class="lab">${esc(it.crop)}${it.rows ? `<small class="gp-note"> · ${esc(it.rows)}</small>` : ""}</div><div class="track"><div class="bar ${it.source}" style="left:${a*100}%;width:${Math.max(.6,(b-a)*100)}%;background:${tint(famColour(it.family), it.source === "log" ? .8 : .4)}" title="${esc(label)}: ${fmtDate(it.start)} to ${fmtDate(it.end)}">${it.start < S.year_start ? "from last year → " + esc(fmtDate(it.end)) : it.end > S.year_end ? esc(fmtDate(it.start)) + " → into next year" : esc(fmtDate(it.start)) + " – " + esc(fmtDate(it.end))}</div></div></div>`;
       }
       gt += "</div>";
     }
@@ -390,7 +400,7 @@ Pick a year to see its plan. Under **Your log**, record what you really planted,
   function drawLog() {
     const rows = loadRows();
     $("gp-log").innerHTML = rows.length
-      ? "<tr><th>Date</th><th>Plot</th><th>Action</th><th>Crop</th><th>Variety</th><th>Count</th><th>Setting</th><th>Value</th><th>Note</th><th></th></tr>" +
+      ? "<tr><th>Date</th><th>Plot</th><th>Row</th><th>Action</th><th>Crop</th><th>Variety</th><th>Count</th><th>Setting</th><th>Value</th><th>Note</th><th></th></tr>" +
         rows.map((r, i) => `<tr>${FIELDS.map(f => `<td>${esc(r[f])}</td>`).join("")}<td class="x"><button type="button" data-del="${i}" aria-label="Delete this entry" title="Delete">✕</button></td></tr>`).join("")
       : `<tr><td class="gp-note">No entries yet. Everything on this page is the plan.</td></tr>`;
   }
@@ -410,13 +420,21 @@ Pick a year to see its plan. Under **Your log**, record what you really planted,
     if (blank) blank.disabled = a === "plant" || a === "skip";
     if ((a === "plant" || a === "skip") && !F("crop").value) F("crop").selectedIndex = 1;
   }
+  function drawRows() {
+    const n = ROWS[F("plot").value] || 0;
+    $("gp-rows-legend").textContent = F("plot").value === "annex" ? "Row (1 = nearest Bed M; none = whole plot)" : "Row (1 = north, trellis side; none = whole plot)";
+    $("gp-rows").innerHTML = Array.from({length: n}, (_, i) =>
+      `<label><input type="checkbox" name="row" value="${i + 1}">${i + 1}</label>`).join("");
+  }
+  F("plot").addEventListener("change", drawRows);
   F("action").addEventListener("change", syncForm);
   F("date").value = new Date().toISOString().slice(0, 10);
   syncForm();
   form.addEventListener("submit", async e => {
     e.preventDefault();
     const f = Object.fromEntries(new FormData(form));
-    const r = {date: f.date, plot: f.plot, action: f.action, crop: "", variety: "", count: "", setting: "", value: "", note: f.note || ""};
+    const bedRows = f.action === "rachio" ? "" : new FormData(form).getAll("row").join(" ");
+    const r = {date: f.date, plot: f.plot, row: bedRows, action: f.action, crop: "", variety: "", count: "", setting: "", value: "", note: f.note || ""};
     if (["plant", "pull", "skip"].includes(f.action)) r.crop = f.crop || "";
     if (f.action === "plant") { r.variety = f.variety || ""; r.count = f.count || ""; }
     if (f.action === "rachio") {
@@ -426,6 +444,7 @@ Pick a year to see its plan. Under **Your log**, record what you really planted,
     }
     const rows = loadRows(); rows.push(r); rows.sort((a, b) => a.date.localeCompare(b.date)); saveRows(rows);
     F("variety").value = ""; F("count").value = ""; F("note").value = ""; F("value").value = "";
+    drawRows();
     await recompute();
   });
   $("gp-log").addEventListener("click", async e => {

@@ -6,6 +6,10 @@
 # season: planned crops dated before your latest entry there, and not in the
 # log, are taken as never planted. The plan-vs-actual sheet lists them.
 #
+# To log a mixed bed, give each crop its row. Your entry then replaces the
+# plan in that row only, for as long as your crop is there. The other rows
+# stay on the plan, so you do not have to log the whole plot.
+#
 # action   plant   a crop went in (transplanted or direct sown) on this date
 #          pull    a crop came out; leave crop blank to clear the whole plot
 #          skip    a planned crop you never planted, dated any day that
@@ -15,18 +19,24 @@
 #                  hand the setting back to the model
 #          note    free text, kept for the record
 # plot     L1 L2 M S annex. For rachio the station number (1, 2, 3, or 5) works too
+# row      optional; the drip line(s) it went in, such as 2, or 1 3 for two
+#          rows. Row 1 is the north edge, where the trellis is (in the annex,
+#          the line nearest Bed M). L1, L2 and S have 4 rows, M has 5, the
+#          annex 8. Blank means the whole plot. Works for plant, pull, skip
+#          and note
 # crop     python garden_data.py --crops lists the names
 # variety  optional; labels the bed maps
 # count    optional; plants, or seeds/cloves for row crops
 #
 # Examples (delete the leading # to use one):
-# 2026-10-22,S,plant,kale,Lacinato,4,,,
-# 2026-10-22,S,plant,broccoli,De Cicco,2,,,
-# 2027-03-20,M,plant,tomato,Cherokee Purple,2,,,went in M instead of S
-# 2027-07-05,M,pull,summer squash,,,,,mildew
-# 2027-07-12,2,rachio,,,,kc,0.70,M looked dry
-# 2027-08-01,2,rachio,,,,kc,auto,back to the model
-date,plot,action,crop,variety,count,setting,value,note
-2026-12-14,L1,skip,winter cover,,,,,not sown this year
-2026-12-14,M,skip,winter cover,,,,,not sown this year
-2026-12-14,annex,skip,winter cover,,,,,not sown this year
+# 2026-10-22,S,,plant,kale,Lacinato,4,,,
+# 2026-10-22,S,,plant,broccoli,De Cicco,2,,,
+# 2027-05-01,M,1,plant,cucumber,Calypso,6,,,
+# 2027-05-01,M,2,plant,kale,Lacinato,8,,,a different row of the same bed
+# 2027-07-05,M,3,pull,summer squash,,,,,mildew
+# 2027-07-12,2,,rachio,,,,kc,0.70,M looked dry
+# 2027-08-01,2,,rachio,,,,kc,auto,back to the model
+date,plot,row,action,crop,variety,count,setting,value,note
+2026-12-14,L1,,skip,winter cover,,,,,not sown this year
+2026-12-14,M,,skip,winter cover,,,,,not sown this year
+2026-12-14,annex,,skip,winter cover,,,,,not sown this year

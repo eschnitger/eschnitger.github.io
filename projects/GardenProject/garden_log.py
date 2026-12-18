@@ -11,14 +11,18 @@ can carry its own instructions.
 import csv
 import datetime as dt
 import os
+import re
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 DEFAULT_PATH = os.path.join(HERE, "garden_log.csv")
 
-FIELDS = ["date", "plot", "action", "crop", "variety", "count", "setting",
-         "value", "note"]
+FIELDS = ["date", "plot", "row", "action", "crop", "variety", "count",
+         "setting", "value", "note"]
 ACTIONS = ("plant", "pull", "skip", "rachio", "note")
 PLOTS = ("L1", "L2", "M", "S", "annex")
+# Bed rows are the drip lines. Row 1 is the north edge (the trellis side) of
+# a bed; in the annex it is the line nearest Bed M.
+ROW_COUNT = {"L1": 4, "L2": 4, "M": 5, "S": 4, "annex": 8}
 STATION_OF = {"L1": 1, "L2": 1, "M": 2, "S": 3, "annex": 5}
 SETTINGS = {"kc": "Crop Coefficient", "root_depth": "Root Depth",
            "depletion": "Allowed Depletion"}
@@ -30,6 +34,21 @@ def _plot(raw):
        if raw.strip().lower() == p.lower():
            return p
    return None
+
+
+def _bed_rows(raw, plot):
+   """Bed rows from text like '2', '1 3', '1,3' or '1-3', as a sorted tuple.
+   None for blank (the whole plot); ValueError if it makes no sense."""
+   if not raw:
+       return None
+   if not re.fullmatch(r"\d+(\s*-\s*\d+)?([\s,;+&]+\d+(\s*-\s*\d+)?)*", raw):
+       raise ValueError(raw)
+   got = set()
+   for a, b in re.findall(r"(\d+)(?:\s*-\s*(\d+))?", raw):
+       got |= set(range(int(a), int(b or a) + 1))
+   if not got or min(got) < 1 or max(got) > ROW_COUNT[plot]:
+       raise ValueError(raw)
+   return tuple(sorted(got))
 
 
 def load(path=DEFAULT_PATH):
@@ -69,7 +88,7 @@ def load(path=DEFAULT_PATH):
            continue
        row = dict(line=lineno, date=date, action=action,
                   crop=r["crop"].lower(), variety=r["variety"],
-                  note=r["note"], count=None, plot=None, station=None,
+                  note=r["note"], count=None, plot=None, rows=None, station=None,
                   setting=None, value=None)
 
        if action == "rachio":
@@ -107,6 +126,13 @@ def load(path=DEFAULT_PATH):
            continue
        row["plot"] = p
        row["station"] = STATION_OF.get(p)
+       if p:
+           try:
+               row["rows"] = _bed_rows(r["row"], p)
+           except ValueError:
+               bad(f"bed row '{r['row']}' is not in {p}, which has rows 1 to "
+                   f"{ROW_COUNT[p]}; entry skipped")
+               continue
        if action in ("plant", "skip") and not row["crop"]:
            bad(f"{action} row has no crop, row skipped")
            continue
@@ -125,7 +151,10 @@ def main():
    rows, problems = load()
    for r in rows:
        what = r["crop"] or r["setting"] or ""
-       print(f'{r["date"]}  {r["action"]:6} {str(r["plot"] or r["station"]):10}'
+       where = str(r["plot"] or r["station"])
+       if r["rows"]:
+           where += " r" + ",".join(map(str, r["rows"]))
+       print(f'{r["date"]}  {r["action"]:6} {where:10}'
              f' {what:16} {r["variety"]:18} {r["count"] or "":>4} '
              f'{"" if r["value"] is None else r["value"]}  {r["note"]}')
    for p in problems:

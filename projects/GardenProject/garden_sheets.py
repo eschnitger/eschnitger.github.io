@@ -368,9 +368,21 @@ def panel_sections(key, family, season, year=None):
        for b in G.allium_bands(key, year):
            wk = {"pea": "snap peas", "garlic": "garlic", "onion": "onions",
                  "root": "carrots + radish"}[b["key"]]
+           if year and not b["n"]:
+               continue
            sec(f'L{b["lat"]}', b["title"],
                f'{b["n"]} {"cloves" if b["crop"] == "garlic" else "plants"}',
                wk, b["after"])
+   if year:
+       S = [s for s in S if not s["lines"][0][1].startswith("0 ")]
+       for q in G.row_plantings(year, key):
+           lines = [("planted", f'{q["start"]:%b} {q["start"].day}, '
+                                f'your log')]
+           if q["count"]:
+               lines.insert(0, ("plants", f'{q["count"]}'))
+           S.append(dict(lat=" + ".join(f"L{r}" for r in q["rows"]),
+                         title=(q["variety"] + " " if q["variety"] else "")
+                         .upper() + q["crop"].upper(), lines=lines))
    return S
 
 
@@ -438,7 +450,7 @@ NOTES = {
 
 def plot_map(outdir, year, key, season="winter"):
    plot, grid = PLOTS[key], GRIDS[key]
-   fam = ROTATION[year][key]
+   fam = G.program_family(year, key)
    plants, bands = layout(key, fam, season, year)
    st = plot["station"]
    tag = " . JUNE TO OCTOBER" if season == "summer" else ""
@@ -1313,6 +1325,7 @@ def fig_actual(outdir):
           "A plot you log uses your plantings and dates. Planned",
           "crops after your latest entry there are still expected;",
           "earlier ones you did not log are taken as not planted.",
+          "Log by row and this applies to that row only.",
           "A logged crop stays in as long as the plan would keep",
           "it, counted from your date, unless you log a pull.",
           "The family you mostly grew sets the plot's year, and",
@@ -1389,7 +1402,7 @@ def main():
            fig_tasks(a.outdir, y)
            for key in PLOT_ORDER:
                plot_map(a.outdir, y, key)
-               if ROTATION[y][key] == "allium":
+               if G.program_family(y, key) == "allium":
                    plot_map(a.outdir, y, key, season="summer")
    finally:
        if PDF is not None:
