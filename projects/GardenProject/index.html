@@ -445,7 +445,7 @@ ul.task-list li input[type="checkbox"] {
       }
       py.runPython("import sys; sys.path.insert(0, '/home/pyodide'); import webapp");
       const crops = JSON.parse(py.runPython("webapp.crops()"));
-      ROWS = crops.rows || {}; fillCrops(crops); drawRows();
+      ROWS = crops.rows || {}; fillCrops(crops); syncForm(); drawRows();
       await recompute();
       $("gp-status").classList.add("gp-hidden");
       show(tab);
@@ -589,8 +589,9 @@ ul.task-list li input[type="checkbox"] {
     form.querySelectorAll("[data-for]").forEach(l => l.classList.toggle("gp-hidden", !l.dataset.for.split(" ").includes(a)));
     F("plot").querySelectorAll("option").forEach(o => o.disabled = false);
     const blank = F("crop").querySelector('option[value=""]');
-    if (blank) blank.disabled = a === "plant" || a === "skip";
-    if ((a === "plant" || a === "skip") && !F("crop").value) F("crop").selectedIndex = 1;
+    const needsCrop = a === "plant" || a === "skip";
+    if (blank) blank.textContent = needsCrop ? "choose a crop…" : "(everything there)";
+    F("crop").required = needsCrop;   // the browser then refuses a blank one
   }
   function drawRows() {
     const n = ROWS[F("plot").value] || 0;
@@ -615,7 +616,7 @@ ul.task-list li input[type="checkbox"] {
       if (!r.value) { $("gp-problems").textContent = "⚠ A Rachio change needs a value: a number, or auto."; return; }
     }
     const rows = loadRows(); rows.push(r); rows.sort((a, b) => a.date.localeCompare(b.date)); saveRows(rows);
-    F("variety").value = ""; F("count").value = ""; F("note").value = ""; F("value").value = "";
+    F("variety").value = ""; F("count").value = ""; F("note").value = ""; F("value").value = ""; F("crop").value = "";
     drawRows();
     await recompute();
   });
