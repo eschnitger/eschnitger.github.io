@@ -202,7 +202,9 @@ def test_get_num_teams_for_season():
    assert get_num_teams_for_season(pl, 1995) == 20
    assert get_num_teams_for_season(pl, 2024) == 20
    l1 = LEAGUES["ligue_1"]
-   assert get_num_teams_for_season(l1, 2000) == 20
+   assert get_num_teams_for_season(l1, 1996) == 20
+   assert get_num_teams_for_season(l1, 2000) == 18  # D1 shrank 1997/98-2001/02
+   assert get_num_teams_for_season(l1, 2002) == 20
    assert get_num_teams_for_season(l1, 2023) == 18
    sa = LEAGUES["serie_a"]
    assert get_num_teams_for_season(sa, 1995) == 18
@@ -1138,6 +1140,91 @@ def test_cl_english_clubs_post_2018():
    print("PASS test_cl_english_clubs_post_2018")
 
 # ─────────────────────────────────────────────────────────────────────────────
+# TESTS: Millennium URLs, HTML sanitizing, CL data corrections
+# ─────────────────────────────────────────────────────────────────────────────
+
+from _utils import (
+   _format_season_suffix, _pl_url, _simple_url, _cl_url, _sanitize_html,
+)
+
+
+def test_format_season_suffix():
+   assert _format_season_suffix(1998) == "99"
+   assert _format_season_suffix(1999) == "2000"  # millennium
+   assert _format_season_suffix(2000) == "01"
+   assert _format_season_suffix(2009) == "10"
+   assert _format_season_suffix(2023) == "24"
+   assert _format_season_suffix(2099) == "2100"
+   print("PASS test_format_season_suffix")
+
+
+def test_pl_url_millennium():
+   assert "1999%E2%80%932000_FA_Premier_League" in _pl_url(1999)
+   assert "1998%E2%80%9399" in _pl_url(1998)
+   assert "2000%E2%80%9301" in _pl_url(2000)
+   print("PASS test_pl_url_millennium")
+
+
+def test_simple_url_millennium():
+   url_fn = _simple_url("Bundesliga")
+   assert url_fn(1999).endswith("1999%E2%80%932000_Bundesliga")
+   assert "1998%E2%80%9399" in url_fn(1998)
+   assert "2000%E2%80%9301" in url_fn(2000)
+   assert "1999%E2%80%932000" in _cl_url(1999)
+   print("PASS test_simple_url_millennium")
+
+
+@patch("_utils.fetch_page")
+def test_scrape_season_millennium_url(mock_fetch):
+   """1999/00 season requests the '1999–2000' page title."""
+   calls = []
+
+   def capture(url):
+       calls.append(url)
+       return _build_standings_html(num_teams=18, top_pts=73)
+
+   mock_fetch.side_effect = capture
+   result = scrape_season("bundesliga", 1999, LEAGUES["bundesliga"])
+   assert result is not None
+   assert calls[0].endswith("1999%E2%80%932000_Bundesliga"), calls
+   print("PASS test_scrape_season_millennium_url")
+
+
+def test_sanitize_html_fixes_malformed_rowspan():
+   bad = '<td rowspan="3  style=">x</td><td colspan=2>y</td>'
+   out = _sanitize_html(bad)
+   assert 'rowspan="3"' in out
+   assert 'colspan="2"' in out
+   print("PASS test_sanitize_html_fixes_malformed_rowspan")
+
+
+@patch("_utils.fetch_page")
+def test_scrape_season_survives_malformed_rowspan(mock_fetch):
+   """1996-97 La Liga page has rowspan="3  style=" which broke read_html."""
+   html = _build_standings_html(num_teams=20, top_pts=85)
+   html = html.replace("<td>", '<td rowspan="1  style=">', 1)
+   mock_fetch.return_value = html
+   result = scrape_season("la_liga", 2000, LEAGUES["la_liga"])
+   assert result is not None
+   print("PASS test_scrape_season_survives_malformed_rowspan")
+
+
+def test_cl_corrected_results():
+   r = _get_cl_known_results()
+   assert r[2024]["Winner"] == "Paris Saint-Germain"
+   assert r[2024]["Runner-Up"] == "Inter Milan"
+   assert {r[1996]["Semi-Finalist 1"], r[1996]["Semi-Finalist 2"]} == {"Ajax", "Manchester United"}
+   assert {r[2003]["Semi-Finalist 1"], r[2003]["Semi-Finalist 2"]} == {"Deportivo La Coruna", "Chelsea"}
+   assert {r[2004]["Semi-Finalist 1"], r[2004]["Semi-Finalist 2"]} == {"Chelsea", "PSV"}
+   # A club can't be both finalist and semi-finalist in the same season
+   for y, row in r.items():
+       clubs = [row["Winner"], row["Runner-Up"],
+                row["Semi-Finalist 1"], row["Semi-Finalist 2"]]
+       assert len(set(clubs)) == 4, f"{y}: duplicate club {clubs}"
+   print("PASS test_cl_corrected_results")
+
+
+# ─────────────────────────────────────────────────────────────────────────────
 # MAIN
 # ─────────────────────────────────────────────────────────────────────────────
 
@@ -1223,6 +1310,14 @@ if __name__ == "__main__":
        test_build_cl_concentration_chart,
        test_cl_real_madrid_dominance,
        test_cl_english_clubs_post_2018,
+       # Millennium URLs, HTML sanitizing, CL corrections
+       test_format_season_suffix,
+       test_pl_url_millennium,
+       test_simple_url_millennium,
+       test_scrape_season_millennium_url,
+       test_sanitize_html_fixes_malformed_rowspan,
+       test_scrape_season_survives_malformed_rowspan,
+       test_cl_corrected_results,
    ]
 
    print(f"Running {len(tests)} tests...\n")

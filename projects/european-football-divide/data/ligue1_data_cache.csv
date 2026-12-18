@@ -4,10 +4,11 @@ Season,Start Year,Num Teams,Matches,Champion,Title-Winning Points,2nd Place,2nd 
 1994/95,1994,20,38,Nantes,79,Lyon,69,Paris Saint-Germain,67,Auxerre,62,Montpellier,41,Saint-Étienne,Caen,Sochaux
 1995/96,1995,20,38,Auxerre,72,Paris Saint-Germain,68,Monaco,68,Metz,65,Lille,39,Gueugnon,Saint-Étienne,Martigues
 1996/97,1996,20,38,Monaco,79,Paris Saint-Germain,67,Nantes,64,Bordeaux,63,Caen,37,Nancy,Lille,Nice
-1997/98,1997,18,38,Lens,68,Metz,68,Monaco,59,Marseille,57,Toulouse,36,Guingamp,Châteauroux,Cannes
-1998/99,1998,18,38,Bordeaux,72,Marseille,71,Lyon,63,Monaco,62,Le Havre,35,Lorient,Sochaux,Toulouse
-2000/01,2000,18,38,Nantes,68,Lyon,64,Lille,59,Bordeaux,57,Marseille,40,Toulouse,Saint-Étienne,Strasbourg
-2001/02,2001,18,38,Lyon,66,Lens,64,Auxerre,59,Paris Saint-Germain,58,Monaco,39,Guingamp,Metz,Lorient
+1997/98,1997,18,34,Lens,68,Metz,68,Monaco,59,Marseille,57,Toulouse,36,Guingamp,Châteauroux,Cannes
+1998/99,1998,18,34,Bordeaux,72,Marseille,71,Lyon,63,Monaco,62,Le Havre,35,Lorient,Sochaux,Toulouse
+1999/00,1999,18,34,Monaco,65,Paris Saint-Germain,58,Lyon,56,Bordeaux,54,Marseille,42,Nancy,Le Havre,Montpellier
+2000/01,2000,18,34,Nantes,68,Lyon,64,Lille,59,Bordeaux,57,Marseille,40,Toulouse,Saint-Étienne,Strasbourg
+2001/02,2001,18,34,Lyon,66,Lens,64,Auxerre,59,Paris Saint-Germain,58,Monaco,39,Guingamp,Metz,Lorient
 2002/03,2002,20,38,Lyon,68,Monaco,67,Marseille,65,Bordeaux,64,Ajaccio,39,Le Havre,Sedan,Troyes
 2003/04,2003,20,38,Lyon,79,Paris Saint-Germain,76,Monaco,75,Auxerre,65,Bastia,39,Guingamp,Le Mans,Montpellier
 2004/05,2004,20,38,Lyon,79,Lille,67,Monaco,63,Rennes,55,Nantes,43,Caen,Bastia,Istres
@@ -27,6 +28,7 @@ Season,Start Year,Num Teams,Matches,Champion,Title-Winning Points,2nd Place,2nd 
 2018/19,2018,20,38,Paris Saint-Germain,91,Lille,75,Lyon,72,Saint-Étienne,66,Monaco,36,Dijon,Caen,Guingamp
 2019/20,2019,20,38,Paris Saint-Germain,68,Marseille,56,Rennes,50,Lille,49,Saint-Étienne,30,Nîmes,Amiens,Toulouse
 2020/21,2020,20,38,Lille,83,Paris Saint-Germain,82,Monaco,78,Lyon,76,Brest,41,Nantes,Nîmes,Dijon
+2021/22,2021,20,38,Paris Saint-Germain,86,Marseille,71,Monaco,69,Rennes,66,Clermont,36,Saint-Étienne,Metz,Bordeaux
 2022/23,2022,20,38,Paris Saint-Germain,85,Lens,84,Marseille,73,Rennes,68,Auxerre,35,Ajaccio,Troyes,Angers
 2023/24,2023,18,34,Paris Saint-Germain,76,Monaco,67,Brest,61,Lille,59,Le Havre,32,Metz,Lorient,Clermont
 2024/25,2024,18,34,Paris Saint-Germain,84,Marseille,65,Monaco,61,Nice,60,Le Havre,34,Reims,Saint-Étienne,Montpellier

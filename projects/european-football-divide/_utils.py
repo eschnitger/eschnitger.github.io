@@ -40,13 +40,27 @@ class LeagueConfig:
    url_patterns: list[Callable[[int], str]] = field(default_factory=list)
 
 
+def _format_season_suffix(y: int) -> str:
+   """Second year of a season as Wikipedia titles it: '99', '2000', '01'.
+
+   Wikipedia writes the full year when the century changes
+   (e.g. '1999–2000 Bundesliga', not '1999–00').
+   """
+   next_year = y + 1
+   if next_year % 100 == 0:
+       return str(next_year)
+   return str(next_year)[-2:]
+
+
 def _pl_url(y: int) -> str:
    label = "FA_Premier_League" if y <= 2006 else "Premier_League"
-   return f"https://en.wikipedia.org/wiki/{y}%E2%80%93{str(y+1)[-2:]}_{label}"
+   return f"https://en.wikipedia.org/wiki/{y}%E2%80%93{_format_season_suffix(y)}_{label}"
 
 
 def _simple_url(slug: str) -> Callable[[int], str]:
-   return lambda y: f"https://en.wikipedia.org/wiki/{y}%E2%80%93{str(y+1)[-2:]}_{slug}"
+   return lambda y: (
+       f"https://en.wikipedia.org/wiki/{y}%E2%80%93{_format_season_suffix(y)}_{slug}"
+   )
 
 
 LEAGUES: dict[str, LeagueConfig] = {
@@ -83,7 +97,9 @@ LEAGUES: dict[str, LeagueConfig] = {
        name="Ligue 1", short_name="L1", country="France",
        color="#26C6DA", color_secondary="#FF8A65",
        start_year=1992, end_year=2024, num_teams=18,
-       num_teams_history={y: 20 for y in range(1992, 2023)},
+       # 20 teams except 1997/98-2001/02 (18); 18 again from 2023/24
+       num_teams_history={y: (18 if 1997 <= y <= 2001 else 20)
+                          for y in range(1992, 2023)},
        relegation_count=3, cl_spots=3,
        cache_file="ligue1_data_cache.csv",
        url_patterns=[
@@ -271,6 +287,18 @@ def fetch_page(url: str, timeout: int = 15) -> Optional[str]:
    return None
 
 
+_SPAN_ATTR_RE = re.compile(r"""(rowspan|colspan)\s*=\s*(["']?)\s*(\d+)[^"'>]*\2""", re.I)
+
+
+def _sanitize_html(html: str) -> str:
+   """Normalize malformed rowspan/colspan attributes.
+
+   Some Wikipedia pages (e.g. 1996-97 La Liga) contain values like
+   rowspan="3  style=" which make pd.read_html raise on the whole page.
+   """
+   return _SPAN_ATTR_RE.sub(lambda m: f'{m.group(1)}="{m.group(3)}"', html)
+
+
 def scrape_season(league_key: str, start_year: int,
                  config: LeagueConfig) -> Optional[dict]:
    num_teams = get_num_teams_for_season(config, start_year)
@@ -286,7 +314,7 @@ def scrape_season(league_key: str, start_year: int,
        return None
 
    try:
-       tables = pd.read_html(StringIO(html))
+       tables = pd.read_html(StringIO(_sanitize_html(html)))
    except (ValueError, ImportError):
        return None
    if not tables:
@@ -740,7 +768,7 @@ CL_END_YEAR = 2024
 
 
 def _cl_url(start_year: int) -> str:
-   yy = str(start_year + 1)[-2:]
+   yy = _format_season_suffix(start_year)
    return (
        f"https://en.wikipedia.org/wiki/"
        f"{start_year}%E2%80%93{yy}_UEFA_Champions_League"
@@ -748,7 +776,7 @@ def _cl_url(start_year: int) -> str:
 
 
 def _cl_knockout_url(start_year: int) -> str:
-   yy = str(start_year + 1)[-2:]
+   yy = _format_season_suffix(start_year)
    return (
        f"https://en.wikipedia.org/wiki/"
        f"{start_year}%E2%80%93{yy}_UEFA_Champions_League_knockout_phase"
@@ -837,6 +865,8 @@ _CLUB_COUNTRY = {
    "Olympiacos": "Greece", "Panathinaikos": "Greece",
    "Deportivo La Coruna": "Spain", "Valencia": "Spain",
    "Leeds United": "England",
+   "Nantes": "France", "Schalke 04": "Germany",
+   "IFK Goteborg": "Sweden", "Club Brugge": "Belgium",
 }
 
 
@@ -851,19 +881,20 @@ def _get_cl_known_results() -> dict[int, dict]:
    Returns dict keyed by start_year with full result dicts.
    """
    raw = [
-       (1992, "Marseille", "AC Milan", "Rangers", "Club Brugge"),
+       # 1992/93 had no semi-finals; SF slots hold the two group runners-up.
+       (1992, "Marseille", "AC Milan", "Rangers", "IFK Goteborg"),
        (1993, "AC Milan", "Barcelona", "Porto", "Monaco"),
        (1994, "Ajax", "AC Milan", "Bayern Munich", "Paris Saint-Germain"),
        (1995, "Juventus", "Ajax", "Nantes", "Panathinaikos"),
-       (1996, "Borussia Dortmund", "Juventus", "Ajax", "Real Madrid"),
+       (1996, "Borussia Dortmund", "Juventus", "Ajax", "Manchester United"),
        (1997, "Real Madrid", "Juventus", "Borussia Dortmund", "Monaco"),
        (1998, "Manchester United", "Bayern Munich", "Dynamo Kyiv", "Juventus"),
        (1999, "Real Madrid", "Valencia", "Bayern Munich", "Barcelona"),
        (2000, "Bayern Munich", "Valencia", "Real Madrid", "Leeds United"),
        (2001, "Real Madrid", "Bayer Leverkusen", "Manchester United", "Barcelona"),
        (2002, "AC Milan", "Juventus", "Real Madrid", "Inter Milan"),
-       (2003, "Porto", "Monaco", "Real Madrid", "Chelsea"),
-       (2004, "Liverpool", "AC Milan", "Chelsea", "Paris Saint-Germain"),
+       (2003, "Porto", "Monaco", "Deportivo La Coruna", "Chelsea"),
+       (2004, "Liverpool", "AC Milan", "Chelsea", "PSV"),
        (2005, "Barcelona", "Arsenal", "AC Milan", "Villarreal"),
        (2006, "AC Milan", "Liverpool", "Chelsea", "Manchester United"),
        (2007, "Manchester United", "Chelsea", "Barcelona", "Liverpool"),
@@ -883,7 +914,7 @@ def _get_cl_known_results() -> dict[int, dict]:
        (2021, "Real Madrid", "Liverpool", "Manchester City", "Villarreal"),
        (2022, "Manchester City", "Inter Milan", "Real Madrid", "AC Milan"),
        (2023, "Real Madrid", "Borussia Dortmund", "Paris Saint-Germain", "Bayern Munich"),
-       (2024, "Real Madrid", "Liverpool", "Barcelona", "Paris Saint-Germain"),
+       (2024, "Paris Saint-Germain", "Inter Milan", "Barcelona", "Arsenal"),
    ]
 
    results = {}
