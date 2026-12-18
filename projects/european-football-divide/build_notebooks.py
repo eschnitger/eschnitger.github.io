@@ -1,5 +1,5 @@
 """
-Generate all six Jupyter notebooks for the European Football Divide project.
+Generate all seven Jupyter notebooks for the European Football Divide project.
 Usage:
    python build_notebooks.py          # generate notebooks
    python build_notebooks.py --test   # run smoke tests first
@@ -563,9 +563,208 @@ fig
 3. **The rate differs by league.** England and Spain accelerated fastest; Germany was already uneven; France had a single shock; Italy has been chaotic.
 4. **Survival thresholds are universal.** ~33-37 points (38-game equivalent) across all leagues.
 5. **No regulation has worked.** Not 50+1, not collective TV deals, not FFP.
+
+## Individual Notebooks
+
+- [01_premier_league.ipynb](01_premier_league.ipynb)
+- [02_bundesliga.ipynb](02_bundesliga.ipynb)
+- [03_la_liga.ipynb](03_la_liga.ipynb)
+- [04_ligue_1.ipynb](04_ligue_1.ipynb)
+- [05_serie_a.ipynb](05_serie_a.ipynb)
+- [07_champions_league.ipynb](07_champions_league.ipynb) (the feedback loop)
        """),
    ]
    write_notebook(NOTEBOOKS_DIR / "06_comparison.ipynb", cells)
+
+
+def build_champions_league():
+   cells = [
+       md("""
+# Champions League: Europe's Feedback Loop
+**How continental competition concentrates success (1992-2025)**
+
+*Eric Schnitger, 2026*
+
+---
+
+## The Question
+
+The Champions League distributes hundreds of millions in prize money each year.
+Does that money flow back to the same clubs that already dominate their domestic
+leagues, creating a **self-reinforcing cycle**?
+
+## Key Findings
+
+- **Real Madrid** have won **9 of 33** titles since 1992/93
+- The **Big 5 leagues** fill 92% of last-four places overall, and all but one since 2005/06
+- **Spain and England** account for just over half of all finalists
+- The average number of **countries in the last four** fell from 3.75 in the 1990s to about 3 since
+- **34 clubs** have reached the last four, but **12 of them** fill roughly three-quarters of the places
+
+*Data note: 1992/93 had a second group stage instead of semi-finals; the
+"semi-finalist" slots for that season hold the two group runners-up.*
+       """),
+       code(IMPORTS + """
+from _utils import (
+   load_cl_data, enrich_cl_dataframe,
+   build_cl_country_dominance_chart, build_cl_winners_chart,
+   build_cl_concentration_chart,
+)
+"""),
+       code("""
+cl_df = load_cl_data(cache_dir="../data")
+cl_df = enrich_cl_dataframe(cl_df)
+print(f"Loaded {len(cl_df)} Champions League seasons")
+cl_df[["Season", "Winner", "Runner-Up", "Semi-Finalist 1", "Semi-Finalist 2"]].tail(10)
+"""),
+       md("## Champions League Winners"),
+       code("""
+fig = build_cl_winners_chart(cl_df)
+fig
+"""),
+       md("""
+## Country Dominance Over Time
+
+The stacked area chart shows how many of the four last-four places each
+country occupies per season. Outside the Big 5, only a handful of clubs
+(Ajax, Porto, PSV, Dynamo Kyiv, Panathinaikos) have broken in.
+"""),
+       code("""
+fig = build_cl_country_dominance_chart(cl_df)
+fig
+"""),
+       md("""
+## Concentration Trends
+
+Is the Champions League becoming **less competitive**? We measure this with
+rolling 5-season windows: how many **unique winners** and how many **unique
+countries** appear in the last four?
+"""),
+       code("""
+fig = build_cl_concentration_chart(cl_df)
+fig
+"""),
+       md("## Top-4 Places by Club"),
+       code("""
+club_cols = ["Winner", "Runner-Up", "Semi-Finalist 1", "Semi-Finalist 2"]
+club_counts = pd.concat([cl_df[c] for c in club_cols]).value_counts()
+total_slots = club_counts.sum()
+top12_share = club_counts.head(12).sum() / total_slots
+print(f"{len(club_counts)} clubs have reached the last four; "
+     f"the top 12 fill {top12_share:.0%} of {total_slots} places.")
+club_counts.head(12).rename("Top-4 Appearances").to_frame()
+"""),
+       md("## Country Breakdown: Finals"),
+       code("""
+from collections import Counter
+
+finalist_countries = list(cl_df["Winner Country"]) + list(cl_df["Runner-Up Country"])
+country_counts = Counter(finalist_countries)
+country_df = pd.DataFrame(
+   sorted(country_counts.items(), key=lambda x: -x[1]),
+   columns=["Country", "Finals Appearances"]
+)
+country_df["Win %"] = country_df["Country"].apply(
+   lambda c: round((cl_df["Winner Country"] == c).sum() / country_counts[c] * 100, 1)
+)
+country_df.style.hide(axis="index")
+"""),
+       md("## Same-Country Finals"),
+       code("""
+same_country = cl_df[cl_df["Same Country Final"]]
+print(f"{len(same_country)} finals between clubs from the same country:\\n")
+same_country[["Season", "Winner", "Runner-Up", "Winner Country"]].style.hide(axis="index")
+"""),
+       md("## Diversity of the Last Four"),
+       code("""
+fig = go.Figure()
+fig.add_trace(go.Scatter(
+   x=cl_df["Season"],
+   y=cl_df["Unique Countries in Top 4"],
+   mode="lines+markers",
+   name="Unique Countries",
+   line=dict(color="#26C6DA", width=3),
+   marker=dict(size=6),
+   hovertemplate="<b>%{x}</b><br>%{y} countries<extra></extra>",
+))
+
+x_num = np.arange(len(cl_df)).astype(float)
+y_vals = cl_df["Unique Countries in Top 4"].values.astype(float)
+coeffs = np.polyfit(x_num, y_vals, 1)
+fig.add_trace(go.Scatter(
+   x=cl_df["Season"],
+   y=np.polyval(coeffs, x_num),
+   name=f"Trend ({coeffs[0]:+.3f}/season)",
+   mode="lines",
+   line=dict(color="#26C6DA", width=2, dash="dash"),
+   hoverinfo="skip",
+))
+
+fig.update_layout(
+   template="plotly_dark",
+   title="How Many Countries Reach the CL Last Four?",
+   height=400, width=1100,
+   xaxis=dict(tickangle=-45, dtick=3),
+   yaxis=dict(title="Unique Countries", range=[0, 5]),
+   hovermode="x unified",
+)
+fig
+"""),
+       md("## Decade-by-Decade Winners"),
+       code("""
+tmp = cl_df.copy()
+tmp["Decade Label"] = ((tmp["Start Year"] // 10) * 10).astype(str) + "s"
+
+rows = []
+for decade, group in tmp.groupby("Decade Label"):
+   winners = group["Winner"].value_counts()
+   rows.append({
+       "Decade": decade,
+       "Seasons": len(group),
+       "Unique Winners": group["Winner"].nunique(),
+       "Most Successful": f"{winners.index[0]} ({winners.iloc[0]})",
+       "Unique Countries (Winners)": group["Winner Country"].nunique(),
+   })
+pd.DataFrame(rows).style.hide(axis="index")
+"""),
+       md("## Big 5 Presence in the Last Four"),
+       code("""
+country_cols = ["Winner Country", "Runner-Up Country",
+               "Semi-Finalist 1 Country", "Semi-Finalist 2 Country"]
+presence = {}
+for country in ["England", "Spain", "Germany", "Italy", "France"]:
+   in_top4 = (cl_df[country_cols] == country).sum(axis=1)
+   presence[country] = {
+       "Total Top-4 Appearances": int(in_top4.sum()),
+       "Winners": int((cl_df["Winner Country"] == country).sum()),
+       "Finalists": int(((cl_df["Winner Country"] == country) |
+                         (cl_df["Runner-Up Country"] == country)).sum()),
+   }
+
+presence_df = pd.DataFrame(presence).T
+presence_df.index.name = "Country"
+presence_df.sort_values("Total Top-4 Appearances", ascending=False)
+"""),
+       md("""
+## Conclusions
+
+1. **The last four is a near-closed shop.** Twelve clubs fill about three-quarters
+  of the places, and since 2005/06 only one club from outside the Big 5 (Ajax, 2018/19)
+  has got there.
+2. **Real Madrid are the outlier.** Nine titles in 33 seasons: dominant even within
+  the dominant group.
+3. **Country diversity has narrowed.** The 1990s averaged 3.75 countries in the last
+  four; every decade since has averaged about 3.
+4. **The feedback loop is a hypothesis, not yet a measurement.** These results are
+  consistent with CL revenue entrenching domestic leaders, but linking CL income to
+  the domestic gaps in notebooks 01-06 needs revenue data this notebook doesn't use.
+
+---
+
+*This notebook connects to the domestic league analysis in notebooks 01-06.*
+       """),
+   ]
+   write_notebook(NOTEBOOKS_DIR / "07_champions_league.ipynb", cells)
 
 
 def main():
@@ -584,6 +783,7 @@ def main():
    build_ligue_1()
    build_serie_a()
    build_comparison()
+   build_champions_league()
    print("\nDone. Open notebooks/ in Jupyter.")
 
 
