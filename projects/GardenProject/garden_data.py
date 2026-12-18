@@ -436,6 +436,18 @@ def flex_run(rd, mad, kc, rate, i):
    return days, max(1, round(reservoir / (rate * RACHIO_EFF) * 60))
 
 
+def every_text(days):
+   """Days between runs in words. A zone can only run on whole days, so an
+   average of 3.7 means some gaps of 3 days and some of 4."""
+   if days >= 9.95:
+       return "rain only"
+   lo = math.floor(days)
+   if days - lo <= 0.15 or lo + 1 - days <= 0.15 or lo < 1:
+       n = max(1, round(days))
+       return "every day" if n == 1 else f"every {n} days"
+   return f"every {lo}\u2013{lo + 1} days"
+
+
 def overrides_at(station, when):
    """Settings you have taken over on this station as of a date."""
    state = {}
@@ -1758,7 +1770,7 @@ def main():
                    if mo["own"] else ""
                print(f'  {MONTHS[i]}  Kc {mo["kc"]:.2f} (ideal '
                      f'{mo["ideal"]:.2f})  RD {mo["rd"]:g}  MAD {mo["mad"]:g}'
-                     f'  -> every {d:.1f} d, {mn} min{own}')
+                     f'  -> {every_text(d)}, {mn} min{own}')
        print(f"\nEDITS, year {y}")
        for when, st, what, why in rachio_edits(y):
            print(f'  {when:%b %d}  stn {st}  {what}   ({why})')
