@@ -265,7 +265,10 @@ ul.task-list li input[type="checkbox"] {
 .gp-btn.primary { background: var(--gp-accent); border-color: var(--gp-accent); color: #fff; }
 .gp-btn:hover { filter: brightness(.95); }
 .gp-btns { display: flex; flex-wrap: wrap; gap: .5rem; margin: .9rem 0; }
-.gp-log td.x { width: 2rem; }
+.gp-log td.x { width: 6rem; white-space: nowrap; text-align: right; }
+.gp .gp-log button.edit { color: var(--gp-blue); font-size: .9rem; text-decoration: underline; margin-right: .5rem; }
+.gp-log tr.editing td { background: var(--gp-soft); font-weight: 600; }
+#gp-form-title { scroll-margin-top: 6rem; }
 .gp-log button { border: 0; background: none; cursor: pointer; color: #8a2f2f; font-size: 1rem; }
 .gp-problems { color: #8a2f2f; font-size: .9rem; }
 .gp-hidden { display: none !important; }
@@ -355,7 +358,7 @@ ul.task-list li input[type="checkbox"] {
   </section>
 
   <section class="gp-panel" data-panel="log" hidden="">
-    <h3 class="anchored">Add to your log</h3>
+    <h3 id="gp-form-title" class="anchored">Add to your log</h3>
     <form class="gp-form" id="gp-form" autocomplete="off">
       <label>Date<input type="date" name="date" required=""></label>
       <label>Action
@@ -383,7 +386,8 @@ ul.task-list li input[type="checkbox"] {
         </select></label>
       <label data-for="rachio">Value<input name="value" placeholder="number, or auto"></label>
       <label class="wide">Note<input name="note" placeholder="optional"></label>
-      <div><button class="gp-btn primary" type="submit">Add</button></div>
+      <div class="wide" style="display:flex; flex-wrap:wrap; gap:.5rem"><button class="gp-btn primary" type="submit" id="gp-save">Add</button>
+        <button class="gp-btn gp-hidden" type="button" id="gp-cancel">Cancel</button></div>
     </form>
     <div class="gp-problems" id="gp-problems"></div>
     <div class="gp-btns">
@@ -394,6 +398,7 @@ ul.task-list li input[type="checkbox"] {
     <p class="gp-note"><b>Rows</b> are the drip lines. Row 1 is the north edge, where the trellis is; in the annex it is the line nearest Bed M. If a bed is mixed, add one entry per crop and tick its row, say cucumber in row 1 of M and kale in row 2. Your entry replaces the plan in that row only, and the other rows stay on the plan. Leave the rows unticked if the entry covers the whole plot.</p>
     <p class="gp-note">A plot you never log follows the plan. Once you log a plot for a season without giving rows, log every planting there: planned crops dated before your latest entry in that plot are taken as not planted. For a pull, leave the crop blank to clear the whole plot. If you never planted something the plan expected, log it as <b>didn't plant</b>, dated any day in that season: it drops just that crop and leaves the rest of the plot on the plan. A Rachio change holds until you log the same setting with the value <code>auto</code>.</p>
     <h3 class="anchored">Entries</h3>
+    <p class="gp-note">Press <b>Edit</b> to change an entry, including its date. It opens in the form above; <b>Save changes</b> updates it.</p>
     <div class="gp-scroll"><table class="gp-log" id="gp-log"></table></div>
   </section>
 
@@ -413,7 +418,7 @@ ul.task-list li input[type="checkbox"] {
   const FIELDS = ["date","plot","row","action","crop","variety","count","setting","value","note"];
   const $ = id => document.getElementById(id);
   const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-  let ROWS = {}, py = null, S = null, year = 1, tab = "overview";
+  let editing = null, ROWS = {}, py = null, S = null, year = 1, tab = "overview";
 
   // ---- CSV, small and strict enough for this log -------------------------
   function parseCSV(text) {
@@ -573,7 +578,7 @@ ul.task-list li input[type="checkbox"] {
     const rows = loadRows();
     $("gp-log").innerHTML = rows.length
       ? "<tr><th>Date</th><th>Plot</th><th>Row</th><th>Action</th><th>Crop</th><th>Variety</th><th>Count</th><th>Setting</th><th>Value</th><th>Note</th><th></th></tr>" +
-        rows.map((r, i) => `<tr>${FIELDS.map(f => `<td>${esc(r[f])}</td>`).join("")}<td class="x"><button type="button" data-del="${i}" aria-label="Delete this entry" title="Delete">✕</button></td></tr>`).join("")
+        rows.map((r, i) => `<tr class="${i === editing ? "editing" : ""}">${FIELDS.map(f => `<td>${esc(r[f])}</td>`).join("")}<td class="x"><button type="button" class="edit" data-edit="${i}" aria-label="Edit this entry">Edit</button><button type="button" data-del="${i}" aria-label="Delete this entry" title="Delete">✕</button></td></tr>`).join("")
       : `<tr><td class="gp-note">No entries yet. Everything on this page is the plan.</td></tr>`;
   }
 
@@ -603,6 +608,41 @@ ul.task-list li input[type="checkbox"] {
   F("action").addEventListener("change", syncForm);
   F("date").value = new Date().toISOString().slice(0, 10);
   syncForm();
+  // ---- editing an entry: it opens in the form and is saved in place -------
+  const stationPlot = {1: "L1", 2: "M", 3: "S", 5: "annex"};
+  function stopEdit() {
+    editing = null;
+    ["variety", "count", "note", "value", "crop"].forEach(n => F(n).value = "");
+    drawRows();
+    $("gp-form-title").textContent = "Add to your log"; $("gp-save").textContent = "Add";
+    $("gp-cancel").classList.add("gp-hidden");
+  }
+  function startEdit(i) {
+    const r = loadRows()[i]; if (!r) return;
+    stopEdit(); editing = i;
+    const pick = (name, want) => {   // a CSV may hold other spellings; keep them
+      if (!want) { F(name).value = ""; return; }
+      const opts = [...F(name).options];
+      const hit = opts.find(o => o.value.toLowerCase() === want.toLowerCase());
+      if (!hit) F(name).add(new Option(want, want));
+      F(name).value = hit ? hit.value : want;
+    };
+    F("date").value = r.date;
+    pick("action", r.action); syncForm();
+    pick("plot", r.action.toLowerCase() === "rachio" ? stationPlot[r.plot] || r.plot : r.plot); drawRows();
+    const ticked = new Set();
+    for (const m of r.row.matchAll(/(\d+)(?:\s*-\s*(\d+))?/g))
+      for (let n = +m[1]; n <= Math.min(+(m[2] || m[1]), 20); n++) ticked.add(String(n));
+    form.querySelectorAll('input[name="row"]').forEach(c => c.checked = ticked.has(c.value));
+    pick("crop", r.crop);
+    if (r.setting) pick("setting", r.setting);
+    ["variety", "count", "value", "note"].forEach(n => F(n).value = r[n]);
+    $("gp-form-title").textContent = "Edit this entry"; $("gp-save").textContent = "Save changes";
+    $("gp-cancel").classList.remove("gp-hidden"); $("gp-problems").textContent = "";
+    drawLog();
+    $("gp-form-title").scrollIntoView({block: "start"}); F("date").focus({preventScroll: true});
+  }
+  $("gp-cancel").addEventListener("click", async () => { stopEdit(); await recompute(); });
   form.addEventListener("submit", async e => {
     e.preventDefault();
     const f = Object.fromEntries(new FormData(form));
@@ -615,13 +655,16 @@ ul.task-list li input[type="checkbox"] {
       r.plot = String(st); r.setting = f.setting; r.value = (f.value || "").trim();
       if (!r.value) { $("gp-problems").textContent = "⚠ A Rachio change needs a value: a number, or auto."; return; }
     }
-    const rows = loadRows(); rows.push(r); rows.sort((a, b) => a.date.localeCompare(b.date)); saveRows(rows);
-    F("variety").value = ""; F("count").value = ""; F("note").value = ""; F("value").value = ""; F("crop").value = "";
-    drawRows();
+    const rows = loadRows();
+    if (editing !== null && rows[editing]) rows[editing] = r; else rows.push(r);
+    rows.sort((a, b) => a.date.localeCompare(b.date)); saveRows(rows);
+    stopEdit();
     await recompute();
   });
   $("gp-log").addEventListener("click", async e => {
+    const ed = e.target.closest("button[data-edit]"); if (ed) { startEdit(+ed.dataset.edit); return; }
     const b = e.target.closest("button[data-del]"); if (!b) return;
+    if (editing !== null) stopEdit();
     const rows = loadRows(); rows.splice(+b.dataset.del, 1); saveRows(rows); await recompute();
   });
   $("gp-edits").addEventListener("change", e => {
@@ -637,12 +680,12 @@ ul.task-list li input[type="checkbox"] {
     const file = e.target.files[0]; if (!file) return;
     const rows = parseCSV(await file.text());
     if (loadRows().length && !confirm(`Replace your ${loadRows().length} entries with the ${rows.length} in ${file.name}?`)) { e.target.value = ""; return; }
-    saveRows(rows); e.target.value = ""; await recompute();
+    stopEdit(); saveRows(rows); e.target.value = ""; await recompute();
   });
   $("gp-clear").addEventListener("click", async () => {
     const n = loadRows().length; if (!n) return;
     if (!confirm(`Delete all ${n} entries from this browser? Download the CSV first if you want to keep them.`)) return;
-    localStorage.removeItem(LOG_KEY); await recompute();
+    stopEdit(); localStorage.removeItem(LOG_KEY); await recompute();
   });
 
   // ---- Apple Reminders, through the "Garden Reminders" shortcut ----------
