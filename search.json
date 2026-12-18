@@ -200,28 +200,28 @@
     "href": "projects/european-football-divide/notebooks/07_champions_league.html#key-findings",
     "title": "Champions League: Europe’s Feedback Loop",
     "section": "Key Findings",
-    "text": "Key Findings\n\nReal Madrid have won 9 of 33 titles since 1992/93\nThe Big 5 leagues fill 92% of last-four places overall, and all but one since 2005/06\nSpain and England account for just over half of all finalists\nThe average number of countries in the last four fell from 3.75 in the 1990s to about 3 since\n34 clubs have reached the last four, but 12 of them fill roughly three-quarters of the places\n\nData note: 1992/93 had a second group stage instead of semi-finals; the “semi-finalist” slots for that season hold the two group runners-up.\n\n\n  [CL] loading Champions League data...\n  [CL] cached 33 seasons\nLoaded 33 Champions League seasons\n\n\n\n\n\n\n\n\n\nSeason\nWinner\nRunner-Up\nSemi-Finalist 1\nSemi-Finalist 2\n\n\n\n\n23\n2015/16\nReal Madrid\nAtletico Madrid\nManchester City\nBayern Munich\n\n\n24\n2016/17\nReal Madrid\nJuventus\nAtletico Madrid\nMonaco\n\n\n25\n2017/18\nReal Madrid\nLiverpool\nBayern Munich\nRoma\n\n\n26\n2018/19\nLiverpool\nTottenham\nAjax\nBarcelona\n\n\n27\n2019/20\nBayern Munich\nParis Saint-Germain\nLyon\nRB Leipzig\n\n\n28\n2020/21\nChelsea\nManchester City\nReal Madrid\nParis Saint-Germain\n\n\n29\n2021/22\nReal Madrid\nLiverpool\nManchester City\nVillarreal\n\n\n30\n2022/23\nManchester City\nInter Milan\nReal Madrid\nAC Milan\n\n\n31\n2023/24\nReal Madrid\nBorussia Dortmund\nParis Saint-Germain\nBayern Munich\n\n\n32\n2024/25\nParis Saint-Germain\nInter Milan\nBarcelona\nArsenal"
+    "text": "Key Findings\n\nReal Madrid have won 9 of 33 titles since 1992/93\nThe Big 5 leagues fill 92% of last-four places overall, and all but one since 2005/06\nSpain and England account for just over half of all finalists\nThe average number of countries in the last four fell from 3.75 in the 1990s to about 3 since\n34 clubs have reached the last four, but 12 of them fill roughly three-quarters of the places\n\nData note: 1992/93 had a second group stage instead of semi-finals; the “semi-finalist” slots for that season hold the two group runners-up.\n\n\n  [CL] cache hit (0.7d old)\nLoaded 33 Champions League seasons\n\n\n\n\n\n\n\n\n\nSeason\nWinner\nRunner-Up\nSemi-Finalist 1\nSemi-Finalist 2\n\n\n\n\n23\n2015/16\nReal Madrid\nAtletico Madrid\nManchester City\nBayern Munich\n\n\n24\n2016/17\nReal Madrid\nJuventus\nAtletico Madrid\nMonaco\n\n\n25\n2017/18\nReal Madrid\nLiverpool\nBayern Munich\nRoma\n\n\n26\n2018/19\nLiverpool\nTottenham\nAjax\nBarcelona\n\n\n27\n2019/20\nBayern Munich\nParis Saint-Germain\nLyon\nRB Leipzig\n\n\n28\n2020/21\nChelsea\nManchester City\nReal Madrid\nParis Saint-Germain\n\n\n29\n2021/22\nReal Madrid\nLiverpool\nManchester City\nVillarreal\n\n\n30\n2022/23\nManchester City\nInter Milan\nReal Madrid\nAC Milan\n\n\n31\n2023/24\nReal Madrid\nBorussia Dortmund\nParis Saint-Germain\nBayern Munich\n\n\n32\n2024/25\nParis Saint-Germain\nInter Milan\nBarcelona\nArsenal"
   },
   {
     "objectID": "projects/european-football-divide/notebooks/07_champions_league.html#champions-league-winners",
     "href": "projects/european-football-divide/notebooks/07_champions_league.html#champions-league-winners",
     "title": "Champions League: Europe’s Feedback Loop",
     "section": "Champions League Winners",
-    "text": "Champions League Winners\n\n\nUnable to display output for mime type(s): application/vnd.plotly.v1+json"
+    "text": "Champions League Winners"
   },
   {
     "objectID": "projects/european-football-divide/notebooks/07_champions_league.html#country-dominance-over-time",
     "href": "projects/european-football-divide/notebooks/07_champions_league.html#country-dominance-over-time",
     "title": "Champions League: Europe’s Feedback Loop",
     "section": "Country Dominance Over Time",
-    "text": "Country Dominance Over Time\nThe stacked area chart shows how many of the four last-four places each country occupies per season. Outside the Big 5, only a handful of clubs (Ajax, Porto, PSV, Dynamo Kyiv, Panathinaikos) have broken in.\n\n\nUnable to display output for mime type(s): application/vnd.plotly.v1+json"
+    "text": "Country Dominance Over Time\nThe stacked area chart shows how many of the four last-four places each country occupies per season. Outside the Big 5, only a handful of clubs (Ajax, Porto, PSV, Dynamo Kyiv, Panathinaikos) have broken in."
   },
   {
     "objectID": "projects/european-football-divide/notebooks/07_champions_league.html#concentration-trends",
     "href": "projects/european-football-divide/notebooks/07_champions_league.html#concentration-trends",
     "title": "Champions League: Europe’s Feedback Loop",
     "section": "Concentration Trends",
-    "text": "Concentration Trends\nIs the Champions League becoming less competitive? We measure this with rolling 5-season windows: how many unique winners and how many unique countries appear in the last four?\n\n\nUnable to display output for mime type(s): application/vnd.plotly.v1+json"
+    "text": "Concentration Trends\nIs the Champions League becoming less competitive? We measure this with rolling 5-season windows: how many unique winners and how many unique countries appear in the last four?"
   },
   {
     "objectID": "projects/european-football-divide/notebooks/07_champions_league.html#top-4-places-by-club",
@@ -249,7 +249,7 @@
     "href": "projects/european-football-divide/notebooks/07_champions_league.html#diversity-of-the-last-four",
     "title": "Champions League: Europe’s Feedback Loop",
     "section": "Diversity of the Last Four",
-    "text": "Diversity of the Last Four\n\n\nUnable to display output for mime type(s): application/vnd.plotly.v1+json"
+    "text": "Diversity of the Last Four"
   },
   {
     "objectID": "projects/european-football-divide/notebooks/07_champions_league.html#decade-by-decade-winners",
@@ -284,14 +284,14 @@
     "href": "projects/european-football-divide/notebooks/03_la_liga.html#key-findings",
     "title": "La Liga: The Duopoly and Beyond",
     "section": "Key Findings",
-    "text": "Key Findings\n\nReal + Barca account for ~27 of 33 titles\nAtletico’s 2014 title is the only genuine interruption\nTitle points peaked at 100 (2011/12 and 2012/13)\n\n\n\n  [LL] scraping 1992-2025...\n    1992/93... OK\n    1993/94... OK\n    1994/95... OK\n    1995/96... OK\n    1996/97... OK\n    1997/98... OK\n    1998/99... OK\n    1999/00... OK\n    2000/01... OK\n    2001/02... OK\n    2002/03... OK\n    2003/04... OK\n    2004/05... OK\n    2005/06... OK\n    2006/07... OK\n    2007/08... OK\n    2008/09... OK\n    2009/10... OK\n    2010/11... OK\n    2011/12... OK\n    2012/13... OK\n    2013/14... OK\n    2014/15... OK\n    2015/16... OK\n    2016/17... OK\n    2017/18... OK\n    2018/19... OK\n    2019/20... OK\n    2020/21... OK\n    2021/22... OK\n    2022/23... OK\n    2023/24... OK\n    2024/25... OK\n  [LL] cached 33 seasons, 0 failures\nLoaded 33 seasons\n\n\n\n\n\n\n\n\n\nSeason\nStart Year\nNum Teams\nMatches\nChampion\nTitle-Winning Points\n2nd Place\n2nd Place Points\n3rd Place\n3rd Place Points\n...\nRelegated 2\nRelegated 3\nGap\nRatio\nTitle PPG\nSurvival PPG\nGap PPG\nTitle Pts (38-game)\nSurvival Pts (38-game)\nGap (38-game)\n\n\n\n\n23\n2015/16\n2015\n20\n38\nBarcelona\n91\nReal Madrid\n90\nAtlético Madrid\n88\n...\nGetafe\nLevante\n52\n2.33\n2.395\n1.026\n1.369\n91.0\n39.0\n52.0\n\n\n24\n2016/17\n2016\n20\n38\nReal Madrid\n93\nBarcelona\n90\nAtlético Madrid\n78\n...\nOsasuna\nGranada\n58\n2.66\n2.447\n0.921\n1.526\n93.0\n35.0\n58.0\n\n\n25\n2017/18\n2017\n20\n38\nBarcelona\n93\nAtlético Madrid\n79\nReal Madrid\n76\n...\nLas Palmas\nMálaga\n50\n2.16\n2.447\n1.132\n1.315\n93.0\n43.0\n50.0\n\n\n26\n2018/19\n2018\n20\n38\nBarcelona\n87\nAtlético Madrid\n76\nReal Madrid\n68\n...\nHuesca\nRayo Vallecano\n46\n2.12\n2.289\n1.079\n1.210\n87.0\n41.0\n46.0\n\n\n27\n2019/20\n2019\n20\n38\nReal Madrid\n87\nBarcelona\n82\nAtlético Madrid\n70\n...\nMallorca\nEspanyol\n50\n2.35\n2.289\n0.974\n1.315\n87.0\n37.0\n50.0\n\n\n28\n2020/21\n2020\n20\n38\nAtlético Madrid\n86\nReal Madrid\n84\nBarcelona\n79\n...\nValladolid\nEibar\n50\n2.39\n2.263\n0.947\n1.316\n86.0\n36.0\n50.0\n\n\n29\n2021/22\n2021\n20\n38\nReal Madrid\n86\nBarcelona\n73\nAtlético Madrid\n71\n...\nLevante\nAlavés\n47\n2.21\n2.263\n1.026\n1.237\n86.0\n39.0\n47.0\n\n\n30\n2022/23\n2022\n20\n38\nBarcelona\n88\nReal Madrid\n78\nAtlético Madrid\n77\n...\nEspanyol\nElche\n47\n2.15\n2.316\n1.079\n1.237\n88.0\n41.0\n47.0\n\n\n31\n2023/24\n2023\n20\n38\nReal Madrid\n95\nBarcelona\n85\nGirona\n81\n...\nAlmería\nGranada\n57\n2.50\n2.500\n1.000\n1.500\n95.0\n38.0\n57.0\n\n\n32\n2024/25\n2024\n20\n38\nBarcelona\n88\nReal Madrid\n84\nAtlético Madrid\n76\n...\nLas Palmas\nValladolid\n47\n2.15\n2.316\n1.079\n1.237\n88.0\n41.0\n47.0\n\n\n\n\n10 rows × 25 columns"
+    "text": "Key Findings\n\nReal + Barca account for ~27 of 33 titles\nAtletico’s 2014 title is the only genuine interruption\nTitle points peaked at 100 (2011/12 and 2012/13)\n\n\n\n  [LL] cache hit (0.7d old)\nLoaded 33 seasons\n\n\n\n\n\n\n\n\n\nSeason\nStart Year\nNum Teams\nMatches\nChampion\nTitle-Winning Points\n2nd Place\n2nd Place Points\n3rd Place\n3rd Place Points\n...\nRelegated 2\nRelegated 3\nGap\nRatio\nTitle PPG\nSurvival PPG\nGap PPG\nTitle Pts (38-game)\nSurvival Pts (38-game)\nGap (38-game)\n\n\n\n\n23\n2015/16\n2015\n20\n38\nBarcelona\n91\nReal Madrid\n90\nAtlético Madrid\n88\n...\nGetafe\nLevante\n52\n2.33\n2.395\n1.026\n1.369\n91.0\n39.0\n52.0\n\n\n24\n2016/17\n2016\n20\n38\nReal Madrid\n93\nBarcelona\n90\nAtlético Madrid\n78\n...\nOsasuna\nGranada\n58\n2.66\n2.447\n0.921\n1.526\n93.0\n35.0\n58.0\n\n\n25\n2017/18\n2017\n20\n38\nBarcelona\n93\nAtlético Madrid\n79\nReal Madrid\n76\n...\nLas Palmas\nMálaga\n50\n2.16\n2.447\n1.132\n1.315\n93.0\n43.0\n50.0\n\n\n26\n2018/19\n2018\n20\n38\nBarcelona\n87\nAtlético Madrid\n76\nReal Madrid\n68\n...\nHuesca\nRayo Vallecano\n46\n2.12\n2.289\n1.079\n1.210\n87.0\n41.0\n46.0\n\n\n27\n2019/20\n2019\n20\n38\nReal Madrid\n87\nBarcelona\n82\nAtlético Madrid\n70\n...\nMallorca\nEspanyol\n50\n2.35\n2.289\n0.974\n1.315\n87.0\n37.0\n50.0\n\n\n28\n2020/21\n2020\n20\n38\nAtlético Madrid\n86\nReal Madrid\n84\nBarcelona\n79\n...\nValladolid\nEibar\n50\n2.39\n2.263\n0.947\n1.316\n86.0\n36.0\n50.0\n\n\n29\n2021/22\n2021\n20\n38\nReal Madrid\n86\nBarcelona\n73\nAtlético Madrid\n71\n...\nLevante\nAlavés\n47\n2.21\n2.263\n1.026\n1.237\n86.0\n39.0\n47.0\n\n\n30\n2022/23\n2022\n20\n38\nBarcelona\n88\nReal Madrid\n78\nAtlético Madrid\n77\n...\nEspanyol\nElche\n47\n2.15\n2.316\n1.079\n1.237\n88.0\n41.0\n47.0\n\n\n31\n2023/24\n2023\n20\n38\nReal Madrid\n95\nBarcelona\n85\nGirona\n81\n...\nAlmería\nGranada\n57\n2.50\n2.500\n1.000\n1.500\n95.0\n38.0\n57.0\n\n\n32\n2024/25\n2024\n20\n38\nBarcelona\n88\nReal Madrid\n84\nAtlético Madrid\n76\n...\nLas Palmas\nValladolid\n47\n2.15\n2.316\n1.079\n1.237\n88.0\n41.0\n47.0\n\n\n\n\n10 rows × 25 columns"
   },
   {
     "objectID": "projects/european-football-divide/notebooks/03_la_liga.html#interactive-analysis",
     "href": "projects/european-football-divide/notebooks/03_la_liga.html#interactive-analysis",
     "title": "La Liga: The Duopoly and Beyond",
     "section": "Interactive Analysis",
-    "text": "Interactive Analysis\n\n\nUnable to display output for mime type(s): application/vnd.plotly.v1+json"
+    "text": "Interactive Analysis"
   },
   {
     "objectID": "projects/european-football-divide/notebooks/03_la_liga.html#top-4-concentration",
@@ -319,14 +319,14 @@
     "href": "projects/european-football-divide/notebooks/01_premier_league.html#key-findings",
     "title": "Premier League: The Growing Divide",
     "section": "Key Findings",
-    "text": "Key Findings\n\nTitle-winning points trend upward at roughly +0.25 pts/season\nRelegation survival points are flat or declining at -0.15 pts/season\nThe gap has nearly doubled since 1992\nSharpest inflection: 2016/17 (Pep + Klopp arms race)\nThe same six clubs dominate the top 4\n\n\n\n  [PL] scraping 1992-2025...\n    1992/93... OK\n    1993/94... OK\n    1994/95... OK\n    1995/96... OK\n    1996/97... OK\n    1997/98... OK\n    1998/99... OK\n    1999/00... OK\n    2000/01... OK\n    2001/02... OK\n    2002/03... OK\n    2003/04... OK\n    2004/05... OK\n    2005/06... OK\n    2006/07... OK\n    2007/08... OK\n    2008/09... OK\n    2009/10... OK\n    2010/11... OK\n    2011/12... OK\n    2012/13... OK\n    2013/14... OK\n    2014/15... OK\n    2015/16... OK\n    2016/17... OK\n    2017/18... OK\n    2018/19... OK\n    2019/20... OK\n    2020/21... OK\n    2021/22... OK\n    2022/23... OK\n    2023/24... OK\n    2024/25... OK\n  [PL] cached 33 seasons, 0 failures\nLoaded 33 seasons\n\n\n\n\n\n\n\n\n\nSeason\nChampion\nTitle-Winning Points\nSurvived Relegation\nRelegation Survival Points\nRelegated 1\nRelegated 2\nRelegated 3\n\n\n\n\n23\n2015/16\nLeicester City\n81\nSunderland\n39\nNewcastle United\nNorwich City\nAston Villa\n\n\n24\n2016/17\nChelsea\n93\nWatford\n40\nHull City\nMiddlesbrough\nSunderland\n\n\n25\n2017/18\nManchester City\n100\nSouthampton\n36\nSwansea City\nStoke City\nWest Bromwich Albion\n\n\n26\n2018/19\nManchester City\n98\nBrighton & Hove Albion\n36\nCardiff City\nFulham\nHuddersfield Town\n\n\n27\n2019/20\nLiverpool\n99\nAston Villa\n35\nBournemouth\nWatford\nNorwich City\n\n\n28\n2020/21\nManchester City\n86\nBurnley\n39\nFulham\nWest Bromwich Albion\nSheffield United\n\n\n29\n2021/22\nManchester City\n93\nLeeds United\n38\nBurnley\nWatford\nNorwich City\n\n\n30\n2022/23\nManchester City\n89\nEverton\n36\nLeicester City\nLeeds United\nSouthampton\n\n\n31\n2023/24\nManchester City\n91\nNottingham Forest\n32\nLuton Town\nBurnley\nSheffield United\n\n\n32\n2024/25\nLiverpool\n84\nTottenham Hotspur\n38\nLeicester City\nIpswich Town\nSouthampton"
+    "text": "Key Findings\n\nTitle-winning points trend upward at roughly +0.25 pts/season\nRelegation survival points are flat or declining at -0.15 pts/season\nThe gap has nearly doubled since 1992\nSharpest inflection: 2016/17 (Pep + Klopp arms race)\nThe same six clubs dominate the top 4\n\n\n\n  [PL] cache hit (0.0d old)\nLoaded 33 seasons\n\n\n\n\n\n\n\n\n\nSeason\nChampion\nTitle-Winning Points\nSurvived Relegation\nRelegation Survival Points\nRelegated 1\nRelegated 2\nRelegated 3\n\n\n\n\n23\n2015/16\nLeicester City\n81\nSunderland\n39\nNewcastle United\nNorwich City\nAston Villa\n\n\n24\n2016/17\nChelsea\n93\nWatford\n40\nHull City\nMiddlesbrough\nSunderland\n\n\n25\n2017/18\nManchester City\n100\nSouthampton\n36\nSwansea City\nStoke City\nWest Bromwich Albion\n\n\n26\n2018/19\nManchester City\n98\nBrighton & Hove Albion\n36\nCardiff City\nFulham\nHuddersfield Town\n\n\n27\n2019/20\nLiverpool\n99\nAston Villa\n35\nBournemouth\nWatford\nNorwich City\n\n\n28\n2020/21\nManchester City\n86\nBurnley\n39\nFulham\nWest Bromwich Albion\nSheffield United\n\n\n29\n2021/22\nManchester City\n93\nLeeds United\n38\nBurnley\nWatford\nNorwich City\n\n\n30\n2022/23\nManchester City\n89\nEverton\n36\nLeicester City\nLeeds United\nSouthampton\n\n\n31\n2023/24\nManchester City\n91\nNottingham Forest\n32\nLuton Town\nBurnley\nSheffield United\n\n\n32\n2024/25\nLiverpool\n84\nTottenham Hotspur\n38\nLeicester City\nIpswich Town\nSouthampton"
   },
   {
     "objectID": "projects/european-football-divide/notebooks/01_premier_league.html#interactive-analysis",
     "href": "projects/european-football-divide/notebooks/01_premier_league.html#interactive-analysis",
     "title": "Premier League: The Growing Divide",
     "section": "Interactive Analysis",
-    "text": "Interactive Analysis\nUse the dropdown to switch eras.\n\n\nUnable to display output for mime type(s): application/vnd.plotly.v1+json"
+    "text": "Interactive Analysis\nUse the dropdown to switch eras."
   },
   {
     "objectID": "projects/european-football-divide/notebooks/01_premier_league.html#champions-league-concentration",
@@ -361,14 +361,14 @@
     "href": "projects/european-football-divide/notebooks/04_ligue_1.html#key-findings",
     "title": "Ligue 1: The PSG Effect",
     "section": "Key Findings",
-    "text": "Key Findings\n\nPre-PSG: 8 different champions in 20 seasons\nPost-PSG: PSG have won ~10 of 13 titles\nMontpellier (2012), Monaco (2017), Lille (2021) are remarkable upsets\n\n\n\n  [L1] scraping 1992-2025...\n    1992/93... OK\n    1993/94... OK\n    1994/95... OK\n    1995/96... OK\n    1996/97... OK\n    1997/98... OK\n    1998/99... OK\n    1999/00... OK\n    2000/01... OK\n    2001/02... OK\n    2002/03... OK\n    2003/04... OK\n    2004/05... OK\n    2005/06... OK\n    2006/07... OK\n    2007/08... OK\n    2008/09... OK\n    2009/10... OK\n    2010/11... OK\n    2011/12... OK\n    2012/13... OK\n    2013/14... OK\n    2014/15... OK\n    2015/16... OK\n    2016/17... OK\n    2017/18... OK\n    2018/19... OK\n    2019/20... OK\n    2020/21... OK\n    2021/22... OK\n    2022/23... OK\n    2023/24... OK\n    2024/25... OK\n  [L1] cached 33 seasons, 0 failures\nLoaded 33 seasons\n\n\n\n\n\n\n\n\n\nSeason\nStart Year\nNum Teams\nMatches\nChampion\nTitle-Winning Points\n2nd Place\n2nd Place Points\n3rd Place\n3rd Place Points\n...\nRelegated 2\nRelegated 3\nGap\nRatio\nTitle PPG\nSurvival PPG\nGap PPG\nTitle Pts (38-game)\nSurvival Pts (38-game)\nGap (38-game)\n\n\n\n\n23\n2015/16\n2015\n20\n38\nParis Saint-Germain\n96\nMonaco\n65\nLyon\n65\n...\nGazélec Ajaccio\nTroyes\n56\n2.40\n2.526\n1.053\n1.473\n96.0\n40.0\n56.0\n\n\n24\n2016/17\n2016\n20\n38\nMonaco\n95\nParis Saint-Germain\n87\nNice\n78\n...\nNancy\nBastia\n58\n2.57\n2.500\n0.974\n1.526\n95.0\n37.0\n58.0\n\n\n25\n2017/18\n2017\n20\n38\nParis Saint-Germain\n93\nMonaco\n80\nLyon\n78\n...\nTroyes\nMetz\n55\n2.45\n2.447\n1.000\n1.447\n93.0\n38.0\n55.0\n\n\n26\n2018/19\n2018\n20\n38\nParis Saint-Germain\n91\nLille\n75\nLyon\n72\n...\nCaen\nGuingamp\n55\n2.53\n2.395\n0.947\n1.448\n91.0\n36.0\n55.0\n\n\n27\n2019/20\n2019\n20\n38\nParis Saint-Germain\n68\nMarseille\n56\nRennes\n50\n...\nAmiens\nToulouse\n38\n2.27\n1.789\n0.789\n1.000\n68.0\n30.0\n38.0\n\n\n28\n2020/21\n2020\n20\n38\nLille\n83\nParis Saint-Germain\n82\nMonaco\n78\n...\nNîmes\nDijon\n42\n2.02\n2.184\n1.079\n1.105\n83.0\n41.0\n42.0\n\n\n29\n2021/22\n2021\n20\n38\nParis Saint-Germain\n86\nMarseille\n71\nMonaco\n69\n...\nMetz\nBordeaux\n50\n2.39\n2.263\n0.947\n1.316\n86.0\n36.0\n50.0\n\n\n30\n2022/23\n2022\n20\n38\nParis Saint-Germain\n85\nLens\n84\nMarseille\n73\n...\nTroyes\nAngers\n50\n2.43\n2.237\n0.921\n1.316\n85.0\n35.0\n50.0\n\n\n31\n2023/24\n2023\n18\n34\nParis Saint-Germain\n76\nMonaco\n67\nBrest\n61\n...\nLorient\nClermont\n44\n2.38\n2.235\n0.941\n1.294\n84.9\n35.8\n49.2\n\n\n32\n2024/25\n2024\n18\n34\nParis Saint-Germain\n84\nMarseille\n65\nMonaco\n61\n...\nSaint-Étienne\nMontpellier\n50\n2.47\n2.471\n1.000\n1.471\n93.9\n38.0\n55.9\n\n\n\n\n10 rows × 25 columns"
+    "text": "Key Findings\n\nPre-PSG: 8 different champions in 20 seasons\nPost-PSG: PSG have won ~10 of 13 titles\nMontpellier (2012), Monaco (2017), Lille (2021) are remarkable upsets\n\n\n\n  [L1] cache hit (0.7d old)\nLoaded 33 seasons\n\n\n\n\n\n\n\n\n\nSeason\nStart Year\nNum Teams\nMatches\nChampion\nTitle-Winning Points\n2nd Place\n2nd Place Points\n3rd Place\n3rd Place Points\n...\nRelegated 2\nRelegated 3\nGap\nRatio\nTitle PPG\nSurvival PPG\nGap PPG\nTitle Pts (38-game)\nSurvival Pts (38-game)\nGap (38-game)\n\n\n\n\n23\n2015/16\n2015\n20\n38\nParis Saint-Germain\n96\nMonaco\n65\nLyon\n65\n...\nGazélec Ajaccio\nTroyes\n56\n2.40\n2.526\n1.053\n1.473\n96.0\n40.0\n56.0\n\n\n24\n2016/17\n2016\n20\n38\nMonaco\n95\nParis Saint-Germain\n87\nNice\n78\n...\nNancy\nBastia\n58\n2.57\n2.500\n0.974\n1.526\n95.0\n37.0\n58.0\n\n\n25\n2017/18\n2017\n20\n38\nParis Saint-Germain\n93\nMonaco\n80\nLyon\n78\n...\nTroyes\nMetz\n55\n2.45\n2.447\n1.000\n1.447\n93.0\n38.0\n55.0\n\n\n26\n2018/19\n2018\n20\n38\nParis Saint-Germain\n91\nLille\n75\nLyon\n72\n...\nCaen\nGuingamp\n55\n2.53\n2.395\n0.947\n1.448\n91.0\n36.0\n55.0\n\n\n27\n2019/20\n2019\n20\n38\nParis Saint-Germain\n68\nMarseille\n56\nRennes\n50\n...\nAmiens\nToulouse\n38\n2.27\n1.789\n0.789\n1.000\n68.0\n30.0\n38.0\n\n\n28\n2020/21\n2020\n20\n38\nLille\n83\nParis Saint-Germain\n82\nMonaco\n78\n...\nNîmes\nDijon\n42\n2.02\n2.184\n1.079\n1.105\n83.0\n41.0\n42.0\n\n\n29\n2021/22\n2021\n20\n38\nParis Saint-Germain\n86\nMarseille\n71\nMonaco\n69\n...\nMetz\nBordeaux\n50\n2.39\n2.263\n0.947\n1.316\n86.0\n36.0\n50.0\n\n\n30\n2022/23\n2022\n20\n38\nParis Saint-Germain\n85\nLens\n84\nMarseille\n73\n...\nTroyes\nAngers\n50\n2.43\n2.237\n0.921\n1.316\n85.0\n35.0\n50.0\n\n\n31\n2023/24\n2023\n18\n34\nParis Saint-Germain\n76\nMonaco\n67\nBrest\n61\n...\nLorient\nClermont\n44\n2.38\n2.235\n0.941\n1.294\n84.9\n35.8\n49.2\n\n\n32\n2024/25\n2024\n18\n34\nParis Saint-Germain\n84\nMarseille\n65\nMonaco\n61\n...\nSaint-Étienne\nMontpellier\n50\n2.47\n2.471\n1.000\n1.471\n93.9\n38.0\n55.9\n\n\n\n\n10 rows × 25 columns"
   },
   {
     "objectID": "projects/european-football-divide/notebooks/04_ligue_1.html#interactive-analysis",
     "href": "projects/european-football-divide/notebooks/04_ligue_1.html#interactive-analysis",
     "title": "Ligue 1: The PSG Effect",
     "section": "Interactive Analysis",
-    "text": "Interactive Analysis\n\n\nUnable to display output for mime type(s): application/vnd.plotly.v1+json"
+    "text": "Interactive Analysis"
   },
   {
     "objectID": "projects/european-football-divide/notebooks/04_ligue_1.html#top-4-concentration",
@@ -599,14 +599,14 @@
     "href": "projects/european-football-divide/notebooks/05_serie_a.html#key-findings",
     "title": "Serie A: From Seven Sisters to Juve’s Nine",
     "section": "Key Findings",
-    "text": "Key Findings\n\nSeven Sisters (1992-2006): 5 different champions\nCalciopoli (2006) broke the old order\nJuventus 2012-2020: nine consecutive titles\nPost-Juve: Inter (2021, 2024), Milan (2022), Napoli (2023)\n\n\n\n  [SA] scraping 1992-2025...\n    1992/93... OK\n    1993/94... OK\n    1994/95... OK\n    1995/96... OK\n    1996/97... OK\n    1997/98... OK\n    1998/99... OK\n    1999/00... OK\n    2000/01... OK\n    2001/02... OK\n    2002/03... OK\n    2003/04... OK\n    2004/05... OK\n    2005/06... OK\n    2006/07... OK\n    2007/08... OK\n    2008/09... OK\n    2009/10... OK\n    2010/11... OK\n    2011/12... OK\n    2012/13... OK\n    2013/14... OK\n    2014/15... OK\n    2015/16... OK\n    2016/17... OK\n    2017/18... OK\n    2018/19... OK\n    2019/20... OK\n    2020/21... OK\n    2021/22... OK\n    2022/23... OK\n    2023/24... OK\n    2024/25... OK\n  [SA] cached 33 seasons, 0 failures\nLoaded 33 seasons\n\n\n\n\n\n\n\n\n\nSeason\nStart Year\nNum Teams\nMatches\nChampion\nTitle-Winning Points\n2nd Place\n2nd Place Points\n3rd Place\n3rd Place Points\n...\nRelegated 2\nRelegated 3\nGap\nRatio\nTitle PPG\nSurvival PPG\nGap PPG\nTitle Pts (38-game)\nSurvival Pts (38-game)\nGap (38-game)\n\n\n\n\n23\n2015/16\n2015\n20\n38\nJuventus\n91\nNapoli\n82\nRoma\n80\n...\nFrosinone\nHellas Verona\n52\n2.33\n2.395\n1.026\n1.369\n91.0\n39.0\n52.0\n\n\n24\n2016/17\n2016\n20\n38\nJuventus\n91\nRoma\n87\nNapoli\n86\n...\nPalermo\nPescara\n57\n2.68\n2.395\n0.895\n1.500\n91.0\n34.0\n57.0\n\n\n25\n2017/18\n2017\n20\n38\nJuventus\n95\nNapoli\n91\nRoma\n77\n...\nHellas Verona\nBenevento\n57\n2.50\n2.500\n1.000\n1.500\n95.0\n38.0\n57.0\n\n\n26\n2018/19\n2018\n20\n38\nJuventus\n90\nNapoli\n79\nAtalanta\n69\n...\nFrosinone\nChievo\n52\n2.37\n2.368\n1.000\n1.368\n90.0\n38.0\n52.0\n\n\n27\n2019/20\n2019\n20\n38\nJuventus\n83\nInternazionale\n82\nAtalanta\n78\n...\nBrescia\nSPAL\n44\n2.13\n2.184\n1.026\n1.158\n83.0\n39.0\n44.0\n\n\n28\n2020/21\n2020\n20\n38\nInter Milan\n91\nMilan\n79\nAtalanta\n78\n...\nCrotone\nParma\n54\n2.46\n2.395\n0.974\n1.421\n91.0\n37.0\n54.0\n\n\n29\n2021/22\n2021\n20\n38\nMilan\n86\nInter Milan\n84\nNapoli\n79\n...\nGenoa\nVenezia\n55\n2.77\n2.263\n0.816\n1.447\n86.0\n31.0\n55.0\n\n\n30\n2022/23\n2022\n20\n38\nNapoli\n90\nLazio\n74\nInter Milan\n72\n...\nCremonese\nSampdoria\n59\n2.90\n2.368\n0.816\n1.552\n90.0\n31.0\n59.0\n\n\n31\n2023/24\n2023\n20\n38\nInter Milan\n94\nMilan\n75\nJuventus\n71\n...\nSassuolo\nSalernitana\n58\n2.61\n2.474\n0.947\n1.527\n94.0\n36.0\n58.0\n\n\n32\n2024/25\n2024\n20\n38\nNapoli\n82\nInter Milan\n81\nAtalanta\n74\n...\nVenezia\nMonza\n48\n2.41\n2.158\n0.895\n1.263\n82.0\n34.0\n48.0\n\n\n\n\n10 rows × 25 columns"
+    "text": "Key Findings\n\nSeven Sisters (1992-2006): 5 different champions\nCalciopoli (2006) broke the old order\nJuventus 2012-2020: nine consecutive titles\nPost-Juve: Inter (2021, 2024), Milan (2022), Napoli (2023)\n\n\n\n  [SA] cache hit (0.7d old)\nLoaded 33 seasons\n\n\n\n\n\n\n\n\n\nSeason\nStart Year\nNum Teams\nMatches\nChampion\nTitle-Winning Points\n2nd Place\n2nd Place Points\n3rd Place\n3rd Place Points\n...\nRelegated 2\nRelegated 3\nGap\nRatio\nTitle PPG\nSurvival PPG\nGap PPG\nTitle Pts (38-game)\nSurvival Pts (38-game)\nGap (38-game)\n\n\n\n\n23\n2015/16\n2015\n20\n38\nJuventus\n91\nNapoli\n82\nRoma\n80\n...\nFrosinone\nHellas Verona\n52\n2.33\n2.395\n1.026\n1.369\n91.0\n39.0\n52.0\n\n\n24\n2016/17\n2016\n20\n38\nJuventus\n91\nRoma\n87\nNapoli\n86\n...\nPalermo\nPescara\n57\n2.68\n2.395\n0.895\n1.500\n91.0\n34.0\n57.0\n\n\n25\n2017/18\n2017\n20\n38\nJuventus\n95\nNapoli\n91\nRoma\n77\n...\nHellas Verona\nBenevento\n57\n2.50\n2.500\n1.000\n1.500\n95.0\n38.0\n57.0\n\n\n26\n2018/19\n2018\n20\n38\nJuventus\n90\nNapoli\n79\nAtalanta\n69\n...\nFrosinone\nChievo\n52\n2.37\n2.368\n1.000\n1.368\n90.0\n38.0\n52.0\n\n\n27\n2019/20\n2019\n20\n38\nJuventus\n83\nInternazionale\n82\nAtalanta\n78\n...\nBrescia\nSPAL\n44\n2.13\n2.184\n1.026\n1.158\n83.0\n39.0\n44.0\n\n\n28\n2020/21\n2020\n20\n38\nInter Milan\n91\nMilan\n79\nAtalanta\n78\n...\nCrotone\nParma\n54\n2.46\n2.395\n0.974\n1.421\n91.0\n37.0\n54.0\n\n\n29\n2021/22\n2021\n20\n38\nMilan\n86\nInter Milan\n84\nNapoli\n79\n...\nGenoa\nVenezia\n55\n2.77\n2.263\n0.816\n1.447\n86.0\n31.0\n55.0\n\n\n30\n2022/23\n2022\n20\n38\nNapoli\n90\nLazio\n74\nInter Milan\n72\n...\nCremonese\nSampdoria\n59\n2.90\n2.368\n0.816\n1.552\n90.0\n31.0\n59.0\n\n\n31\n2023/24\n2023\n20\n38\nInter Milan\n94\nMilan\n75\nJuventus\n71\n...\nSassuolo\nSalernitana\n58\n2.61\n2.474\n0.947\n1.527\n94.0\n36.0\n58.0\n\n\n32\n2024/25\n2024\n20\n38\nNapoli\n82\nInter Milan\n81\nAtalanta\n74\n...\nVenezia\nMonza\n48\n2.41\n2.158\n0.895\n1.263\n82.0\n34.0\n48.0\n\n\n\n\n10 rows × 25 columns"
   },
   {
     "objectID": "projects/european-football-divide/notebooks/05_serie_a.html#interactive-analysis",
     "href": "projects/european-football-divide/notebooks/05_serie_a.html#interactive-analysis",
     "title": "Serie A: From Seven Sisters to Juve’s Nine",
     "section": "Interactive Analysis",
-    "text": "Interactive Analysis\n\n\nUnable to display output for mime type(s): application/vnd.plotly.v1+json"
+    "text": "Interactive Analysis"
   },
   {
     "objectID": "projects/european-football-divide/notebooks/05_serie_a.html#top-4-concentration",
@@ -634,14 +634,14 @@
     "href": "projects/european-football-divide/notebooks/02_bundesliga.html#key-findings",
     "title": "Bundesliga: Bayern’s Iron Grip",
     "section": "Key Findings",
-    "text": "Key Findings\n\nBayern have won ~21 of 32 titles (66%) since 1992\nGap trend is flatter than England (dominance already entrenched)\nDortmund 2010-12 is the only sustained challenge\n\n\n\n  [BL] scraping 1992-2025...\n    1992/93... OK\n    1993/94... OK\n    1994/95... OK\n    1995/96... OK\n    1996/97... OK\n    1997/98... OK\n    1998/99... OK\n    1999/00... OK\n    2000/01... OK\n    2001/02... OK\n    2002/03... OK\n    2003/04... OK\n    2004/05... OK\n    2005/06... OK\n    2006/07... OK\n    2007/08... OK\n    2008/09... OK\n    2009/10... OK\n    2010/11... OK\n    2011/12... OK\n    2012/13... OK\n    2013/14... OK\n    2014/15... OK\n    2015/16... OK\n    2016/17... OK\n    2017/18... OK\n    2018/19... OK\n    2019/20... OK\n    2020/21... OK\n    2021/22... OK\n    2022/23... OK\n    2023/24... OK\n    2024/25... OK\n  [BL] cached 33 seasons, 0 failures\nLoaded 33 seasons\n\n\n\n\n\n\n\n\n\nSeason\nChampion\nTitle-Winning Points\nSurvived Relegation\nRelegation Survival Points\n\n\n\n\n23\n2015/16\nBayern Munich\n88\n1899 Hoffenheim\n37\n\n\n24\n2016/17\nBayern Munich\n82\nMainz 05\n37\n\n\n25\n2017/18\nBayern Munich\n84\nSC Freiburg\n36\n\n\n26\n2018/19\nBayern Munich\n78\nFC Augsburg\n32\n\n\n27\n2019/20\nBayern Munich\n82\nFC Augsburg\n36\n\n\n28\n2020/21\nBayern Munich\n78\nArminia Bielefeld\n35\n\n\n29\n2021/22\nBayern Munich\n77\nVfB Stuttgart\n33\n\n\n30\n2022/23\nBayern Munich\n71\nFC Augsburg\n34\n\n\n31\n2023/24\nBayer Leverkusen\n90\nUnion Berlin\n33\n\n\n32\n2024/25\nBayern Munich\n82\nTSG Hoffenheim\n32"
+    "text": "Key Findings\n\nBayern have won ~21 of 32 titles (66%) since 1992\nGap trend is flatter than England (dominance already entrenched)\nDortmund 2010-12 is the only sustained challenge\n\n\n\n  [BL] cache hit (0.7d old)\nLoaded 33 seasons\n\n\n\n\n\n\n\n\n\nSeason\nChampion\nTitle-Winning Points\nSurvived Relegation\nRelegation Survival Points\n\n\n\n\n23\n2015/16\nBayern Munich\n88\n1899 Hoffenheim\n37\n\n\n24\n2016/17\nBayern Munich\n82\nMainz 05\n37\n\n\n25\n2017/18\nBayern Munich\n84\nSC Freiburg\n36\n\n\n26\n2018/19\nBayern Munich\n78\nFC Augsburg\n32\n\n\n27\n2019/20\nBayern Munich\n82\nFC Augsburg\n36\n\n\n28\n2020/21\nBayern Munich\n78\nArminia Bielefeld\n35\n\n\n29\n2021/22\nBayern Munich\n77\nVfB Stuttgart\n33\n\n\n30\n2022/23\nBayern Munich\n71\nFC Augsburg\n34\n\n\n31\n2023/24\nBayer Leverkusen\n90\nUnion Berlin\n33\n\n\n32\n2024/25\nBayern Munich\n82\nTSG Hoffenheim\n32"
   },
   {
     "objectID": "projects/european-football-divide/notebooks/02_bundesliga.html#interactive-analysis",
     "href": "projects/european-football-divide/notebooks/02_bundesliga.html#interactive-analysis",
     "title": "Bundesliga: Bayern’s Iron Grip",
     "section": "Interactive Analysis",
-    "text": "Interactive Analysis\n\n\nUnable to display output for mime type(s): application/vnd.plotly.v1+json"
+    "text": "Interactive Analysis"
   },
   {
     "objectID": "projects/european-football-divide/notebooks/02_bundesliga.html#top-4-concentration",
@@ -669,35 +669,35 @@
     "href": "projects/european-football-divide/notebooks/06_comparison.html#key-findings",
     "title": "The European Football Divide",
     "section": "Key Findings",
-    "text": "Key Findings\n\nAll five leagues show a widening gap since 1992\nBundesliga has the highest average gap (Bayern entrenched early)\nLigue 1 shows the most dramatic inflection (PSG takeover, 2011)\nPremier League / La Liga have the steepest rate of increase\nSerie A is the most volatile (Calciopoli, bankruptcies)\nNo league has reversed the trend through regulation alone\n\n\n\n  [PL] cache hit (0.0d old)\n  Premier League: 33 seasons\n  [BL] cache hit (0.0d old)\n  Bundesliga: 33 seasons\n  [LL] cache hit (0.0d old)\n  La Liga: 33 seasons\n  [L1] cache hit (0.0d old)\n  Ligue 1: 33 seasons\n  [SA] cache hit (0.0d old)\n  Serie A: 33 seasons\n\nTotal: 165 season-records across 5 leagues"
+    "text": "Key Findings\n\nAll five leagues show a widening gap since 1992\nBundesliga has the highest average gap (Bayern entrenched early)\nLigue 1 shows the most dramatic inflection (PSG takeover, 2011)\nPremier League / La Liga have the steepest rate of increase\nSerie A is the most volatile (Calciopoli, bankruptcies)\nNo league has reversed the trend through regulation alone\n\n\n\n  [PL] cache hit (0.0d old)\n  Premier League: 33 seasons\n  [BL] cache hit (0.7d old)\n  Bundesliga: 33 seasons\n  [LL] cache hit (0.7d old)\n  La Liga: 33 seasons\n  [L1] cache hit (0.7d old)\n  Ligue 1: 33 seasons\n  [SA] cache hit (0.7d old)\n  Serie A: 33 seasons\n\nTotal: 165 season-records across 5 leagues"
   },
   {
     "objectID": "projects/european-football-divide/notebooks/06_comparison.html#the-gap-over-time-normalized-to-38-games",
     "href": "projects/european-football-divide/notebooks/06_comparison.html#the-gap-over-time-normalized-to-38-games",
     "title": "The European Football Divide",
     "section": "The Gap Over Time (Normalized to 38 games)",
-    "text": "The Gap Over Time (Normalized to 38 games)\n\n\nUnable to display output for mime type(s): application/vnd.plotly.v1+json"
+    "text": "The Gap Over Time (Normalized to 38 games)"
   },
   {
     "objectID": "projects/european-football-divide/notebooks/06_comparison.html#title-winning-points-normalized",
     "href": "projects/european-football-divide/notebooks/06_comparison.html#title-winning-points-normalized",
     "title": "The European Football Divide",
     "section": "Title-Winning Points (Normalized)",
-    "text": "Title-Winning Points (Normalized)\n\n\nUnable to display output for mime type(s): application/vnd.plotly.v1+json"
+    "text": "Title-Winning Points (Normalized)"
   },
   {
     "objectID": "projects/european-football-divide/notebooks/06_comparison.html#relegation-survival-points-normalized",
     "href": "projects/european-football-divide/notebooks/06_comparison.html#relegation-survival-points-normalized",
     "title": "The European Football Divide",
     "section": "Relegation Survival Points (Normalized)",
-    "text": "Relegation Survival Points (Normalized)\n\n\nUnable to display output for mime type(s): application/vnd.plotly.v1+json"
+    "text": "Relegation Survival Points (Normalized)"
   },
   {
     "objectID": "projects/european-football-divide/notebooks/06_comparison.html#points-ratio-unit-free",
     "href": "projects/european-football-divide/notebooks/06_comparison.html#points-ratio-unit-free",
     "title": "The European Football Divide",
     "section": "Points Ratio (Unit-Free)",
-    "text": "Points Ratio (Unit-Free)\n\n\nUnable to display output for mime type(s): application/vnd.plotly.v1+json"
+    "text": "Points Ratio (Unit-Free)"
   },
   {
     "objectID": "projects/european-football-divide/notebooks/06_comparison.html#league-summary-statistics",
@@ -711,14 +711,14 @@
     "href": "projects/european-football-divide/notebooks/06_comparison.html#top-3-club-concentration",
     "title": "The European Football Divide",
     "section": "Top-3 Club Concentration",
-    "text": "Top-3 Club Concentration\n\n\nUnable to display output for mime type(s): application/vnd.plotly.v1+json"
+    "text": "Top-3 Club Concentration"
   },
   {
     "objectID": "projects/european-football-divide/notebooks/06_comparison.html#decade-by-decade-gap",
     "href": "projects/european-football-divide/notebooks/06_comparison.html#decade-by-decade-gap",
     "title": "The European Football Divide",
     "section": "Decade-by-Decade Gap",
-    "text": "Decade-by-Decade Gap\n\n\nUnable to display output for mime type(s): application/vnd.plotly.v1+json"
+    "text": "Decade-by-Decade Gap"
   },
   {
     "objectID": "projects/european-football-divide/notebooks/06_comparison.html#conclusions",
