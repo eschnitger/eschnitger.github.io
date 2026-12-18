@@ -44,13 +44,14 @@ Pick a year to see its plan. Under **Your log**, record what you really planted,
 .gp table { border-collapse: collapse; width: 100%; font-size: .9rem; }
 .gp th, .gp td { padding: .4rem .5rem; text-align: left; vertical-align: top; border-bottom: 1px solid var(--gp-line); }
 .gp th { font-weight: 600; color: var(--gp-muted); font-size: .8rem; text-transform: uppercase; letter-spacing: .03em; }
-.gp-grid td, .gp-grid th { text-align: center; border: 1px solid #fff; padding: .35rem .2rem; min-width: 4.2rem; }
-.gp-grid th.gp-rowhead, .gp-grid td.gp-rowhead { text-align: right; min-width: 9rem; padding-right: .7rem; background: none; }
+.gp-grid td, .gp-grid th { text-align: center; border: 5px solid var(--color-bg, #faf9f5); padding: .35rem .1rem; min-width: 3.6rem; }
+.gp-grid th.gp-rowhead, .gp-grid td.gp-rowhead { text-align: right; min-width: 8rem; padding-right: .7rem; background: none; }
 .gp-grid .kc { font-size: 1.15rem; font-weight: 700; display: block; }
-.gp-grid .sub { font-size: .75rem; color: #444; display: block; line-height: 1.25; }
-.gp-grid .off { color: var(--gp-muted); font-style: italic; font-size: .8rem; background: #f2f2f2; }
-.gp-grid .chg { outline: 2px solid #8a2f2f; outline-offset: -3px; }
-.gp-grid .yours { color: var(--gp-blue); font-size: .7rem; font-style: italic; font-weight: 600; display: block; }
+.gp-grid td.fill { color: #fff; }
+.gp-grid .sub { font-size: .8rem; color: inherit; display: block; line-height: 1.25; }
+.gp-grid .off { color: #4a4842; font-style: italic; font-size: .8rem; background: #e9e7e0; }
+.gp-grid .chg { outline: 3px solid #c4281c; outline-offset: -2px; }
+.gp-grid .yours { color: inherit; font-size: .8rem; font-style: italic; font-weight: 600; display: block; }
 .gp-rot td { text-align: center; font-weight: 600; border: 2px solid #fff; }
 .gp-rot td small { display: block; font-weight: 400; font-size: .75rem; color: #8a2f2f; }
 .gp-rot td.same small { color: var(--gp-muted); }
@@ -137,7 +138,7 @@ Pick a year to see its plan. Under **Your log**, record what you really planted,
 
   <section class="gp-panel" data-panel="rachio" hidden>
     <h3>Settings by month</h3>
-    <p class="gp-note">The big number is the Crop Coefficient to set in the Rachio app. Below it is what Flex Daily should then do in a typical month with no rain: how often it runs and for how long. A red outline means change something on the 1st of that month.</p>
+    <p class="gp-note">The big number is the Crop Coefficient to set in the Rachio app. Below it is what Flex Daily should then do in a typical month with no rain: how often it runs and for how long. It can only water on whole days, so “every 3–4 days” means some gaps are 3 days and some are 4. A red outline means change something on the 1st of that month.</p>
     <div class="gp-scroll"><table class="gp-grid" id="gp-grid"></table></div>
     <h3>Edit checklist</h3>
     <p class="gp-note">Every change to make in the app this year, in date order. Tick each one off; the ticks are saved in this browser. Red lines are schedule and ball-valve changes; blue lines are your own changes from the log.</p>
@@ -315,6 +316,16 @@ Pick a year to see its plan. Under **Your log**, record what you really planted,
   // ---- drawing ------------------------------------------------------------
   const tint = (hex, a) => { const n = parseInt(hex.slice(1), 16);
     return `rgba(${n>>16&255},${n>>8&255},${n&255},${a})`; };
+  // A family colour dark enough for white text (contrast 4.7 or better),
+  // then darker still the thirstier the month.
+  function deep(hex, kc) {
+    const n = parseInt(hex.slice(1), 16); let c = [n>>16&255, n>>8&255, n&255];
+    const lum = v => v.map(x => (x /= 255) <= .04045 ? x / 12.92 : ((x + .055) / 1.055) ** 2.4)
+                      .reduce((s, x, i) => s + x * [.2126, .7152, .0722][i], 0);
+    while (1.05 / (lum(c) + .05) < 4.7) c = c.map(x => x * .97);
+    const k = 1 - .15 * Math.min(1, kc);
+    return `rgb(${c.map(x => Math.round(x * k)).join(",")})`;
+  }
   const famColour = f => (S.family_colour[f] || ({annex:"#d98a5f", other:"#c9a227", cover:"#9aab7a", companion:"#6aa84f"})[f] || "#999");
   const fmtDate = iso => { const d = new Date(iso + "T12:00:00"); return d.toLocaleDateString("en-US", {month: "short", day: "numeric"}); };
 
@@ -347,11 +358,11 @@ Pick a year to see its plan. Under **Your log**, record what you really planted,
           g += `<td class="off${chg ? " chg" : ""}">off<br>schedule</td>`; prev = m; return; }
         const chg = !prev || !prev.on || m.kc !== prev.kc || m.rd !== prev.rd;
         const col = famColour(m.fams[0]);
-        g += `<td class="${chg ? "chg" : ""}" style="background:${tint(col, .12 + .3 * Math.min(1, m.kc))}">` +
+        g += `<td class="fill${chg ? " chg" : ""}" style="background:${deep(col, m.kc)}">` +
              `<span class="kc">${m.kc.toFixed(2)}</span>` +
-             `<span class="sub">${m.days < 9.95 ? "every " + m.days + " d" : "rain only"}</span>` +
+             `<span class="sub">${esc(m.every).replace("every ", "every<br>")}</span>` +
              `<span class="sub">${m.mins} min</span>` +
-             (prev && prev.on && m.rd !== prev.rd ? `<span class="sub" style="color:#8a2f2f;font-weight:600">RD ${m.rd}</span>` : "") +
+             (prev && prev.on && m.rd !== prev.rd ? `<span class="sub" style="font-weight:700">RD ${m.rd}</span>` : "") +
              (m.own.length ? `<span class="yours">yours</span>` : "") + "</td>";
         prev = m;
       });
@@ -359,7 +370,7 @@ Pick a year to see its plan. Under **Your log**, record what you really planted,
     }
     g += "<tr><td class='gp-rowhead'><b>Bed L valves</b><br><small>manual</small></td>";
     S.valves.forEach((v, i) => { const note = S.valve_notes[String(i)];
-      g += `<td style="background:${v === "both" ? "#f6f2ea" : "#f2dcdc"}"><span class="sub">open ${v}</span>${note ? `<span class="sub" style="color:#8a2f2f;font-style:italic">${esc(note)}</span>` : ""}</td>`; });
+      g += `<td class="fill" style="background:${v === "both" ? "#5f5d56" : "#8a2f2f"}"><span class="sub">open ${v}</span>${note ? `<span class="sub" style="font-style:italic">${esc(note)}</span>` : ""}</td>`; });
     $("gp-grid").innerHTML = g + "</tr>";
 
     // edit checklist

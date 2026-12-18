@@ -1210,8 +1210,8 @@ def fig_rachio(outdir, year):
                         weight="bold", color="#222")
                days, mins = mo["run"]
                fig.text(cx, cy - h * 0.08,
-                        f'every {days:.1f} d' if days < 9.95
-                        else "rain only", fontsize=fs(6.0),
+                        G.every_text(days).replace(" days", " d"),
+                        fontsize=fs(6.0),
                         ha="center", va="center", color="#333")
                fig.text(cx, cy - h * 0.28, f"{mins} min",
                         fontsize=fs(6.0), ha="center", va="center",
@@ -1235,8 +1235,8 @@ def fig_rachio(outdir, year):
        "month; the edit log lists exactly what. Unoutlined months keep the "
        "previous value.",
        "Predicted runs assume a typical month of CIMIS zone 9 weather with no "
-       "rain. Real runs will drift with heat and rain, which is the point of "
-       "Flex Daily. 'rain only' means runs 10 or more days apart.",
+       "rain. Runs fall on whole days, so 'every 3\u20134 d' means some gaps "
+       "of 3 and some of 4. Real runs drift with heat and rain. 'rain only' means runs 10 or more days apart.",
        "Station 1 serves both Bed L halves on one solenoid, so it carries "
        "the thirstier half's coefficient and the shallower root depth. A "
        "shut ball valve does not change Rachio at all.",
