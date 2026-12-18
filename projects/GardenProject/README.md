@@ -33,6 +33,9 @@ the file). Every sheet and command then blends it with the plan:
   cover) and leaves the rest of that plot on the plan.
 - In a plot you do log, your crops, dates, counts and varieties replace
   the plan's.
+- For a mixed bed, put each crop in its `row` (a drip line; row 1 is the
+  north edge). The entry replaces the plan in that row only, and the plot's
+  rotation family is whichever holds the most rows.
 - Water demand follows each crop's age, so a late planting peaks late, and
   the Rachio edit list and ball valves move with it.
 - A Rachio setting you log stays yours until you log `auto`.
