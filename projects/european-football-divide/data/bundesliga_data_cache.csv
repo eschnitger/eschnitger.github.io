@@ -2,7 +2,7 @@ Season,Start Year,Num Teams,Matches,Champion,Title-Winning Points,2nd Place,2nd 
 1992/93,1992,18,34,Werder Bremen,48,Bayern Munich,47,Eintracht Frankfurt,42,Borussia Dortmund,41,Dynamo Dresden,27,VfL Bochum,Bayer 05 Uerdingen,1. FC Saarbrücken
 1993/94,1993,18,34,Bayern Munich,44,1. FC Kaiserslautern,43,Bayer Leverkusen,39,Borussia Dortmund,39,SC Freiburg,28,1. FC Nürnberg,SG Wattenscheid 09,VfB Leipzig
 1994/95,1994,18,34,Borussia Dortmund,49,Werder Bremen,48,SC Freiburg,46,1. FC Kaiserslautern,46,Bayer 05 Uerdingen,25,VfL Bochum,MSV Duisburg,Dynamo Dresden
-1995/96,1995,18,34,Borussia Dortmund,68,Bayern Munich,62,Schalke 04,56,Borussia Mönchengladbach,53,FC St. Pauli,38,1. FC Kaiserslautern,Eintracht Frankfurt,KFC Uerdingen
+1995/96,1995,18,34,Borussia Dortmund,68,Bayern Munich,62,Schalke 04,56,Borussia Mönchengladbach,53,FC St. Pauli,38,1. FC Kaiserslautern,Eintracht Frankfurt,Bayer 05 Uerdingen
 1996/97,1996,18,34,Bayern Munich,71,Bayer Leverkusen,69,Borussia Dortmund,63,VfB Stuttgart,61,Hansa Rostock,40,Fortuna Düsseldorf,SC Freiburg,FC St. Pauli
 1997/98,1997,18,34,1. FC Kaiserslautern,68,Bayern Munich,66,Bayer Leverkusen,55,VfB Stuttgart,52,Borussia Mönchengladbach,38,Karlsruher SC,1. FC Köln,Arminia Bielefeld
 1998/99,1998,18,34,Bayern Munich,78,Bayer Leverkusen,63,Hertha BSC,62,Borussia Dortmund,57,Eintracht Frankfurt,37,1. FC Nürnberg,VfL Bochum,Borussia Mönchengladbach
@@ -19,12 +19,12 @@ Season,Start Year,Num Teams,Matches,Champion,Title-Winning Points,2nd Place,2nd 
 2009/10,2009,18,34,Bayern Munich,70,Schalke 04,65,Werder Bremen,61,Bayer Leverkusen,59,Hannover 96,33,1. FC Nürnberg,VfL Bochum,Hertha BSC
 2010/11,2010,18,34,Borussia Dortmund,75,Bayer Leverkusen,68,Bayern Munich,65,Hannover 96,60,VfL Wolfsburg,38,Borussia Mönchengladbach,Eintracht Frankfurt,FC St. Pauli
 2011/12,2011,18,34,Borussia Dortmund,81,Bayern Munich,73,Schalke 04,64,Borussia Mönchengladbach,60,Hamburger SV,36,Hertha BSC,1. FC Köln,1. FC Kaiserslautern
-2012/13,2012,18,34,Bayern Munich,91,Borussia Dortmund,66,Bayer Leverkusen,65,Schalke 04,55,FC Augsburg,33,1899 Hoffenheim,Fortuna Düsseldorf,Greuther Fürth
+2012/13,2012,18,34,Bayern Munich,91,Borussia Dortmund,66,Bayer Leverkusen,65,Schalke 04,55,FC Augsburg,33,TSG Hoffenheim,Fortuna Düsseldorf,Greuther Fürth
 2013/14,2013,18,34,Bayern Munich,90,Borussia Dortmund,71,Schalke 04,64,Bayer Leverkusen,61,VfB Stuttgart,32,Hamburger SV,1. FC Nürnberg,Eintracht Braunschweig
 2014/15,2014,18,34,Bayern Munich,79,VfL Wolfsburg,69,Borussia Mönchengladbach,66,Bayer Leverkusen,61,Hertha BSC,35,Hamburger SV,SC Freiburg,SC Paderborn
-2015/16,2015,18,34,Bayern Munich,88,Borussia Dortmund,78,Bayer Leverkusen,60,Borussia Mönchengladbach,55,1899 Hoffenheim,37,Eintracht Frankfurt,VfB Stuttgart,Hannover 96
-2016/17,2016,18,34,Bayern Munich,82,RB Leipzig,67,Borussia Dortmund,64,1899 Hoffenheim,62,Mainz 05,37,VfL Wolfsburg,FC Ingolstadt,Darmstadt 98
-2017/18,2017,18,34,Bayern Munich,84,Schalke 04,63,1899 Hoffenheim,55,Borussia Dortmund,55,SC Freiburg,36,VfL Wolfsburg,Hamburger SV,1. FC Köln
+2015/16,2015,18,34,Bayern Munich,88,Borussia Dortmund,78,Bayer Leverkusen,60,Borussia Mönchengladbach,55,TSG Hoffenheim,37,Eintracht Frankfurt,VfB Stuttgart,Hannover 96
+2016/17,2016,18,34,Bayern Munich,82,RB Leipzig,67,Borussia Dortmund,64,TSG Hoffenheim,62,Mainz 05,37,VfL Wolfsburg,FC Ingolstadt,Darmstadt 98
+2017/18,2017,18,34,Bayern Munich,84,Schalke 04,63,TSG Hoffenheim,55,Borussia Dortmund,55,SC Freiburg,36,VfL Wolfsburg,Hamburger SV,1. FC Köln
 2018/19,2018,18,34,Bayern Munich,78,Borussia Dortmund,76,RB Leipzig,66,Bayer Leverkusen,58,FC Augsburg,32,VfB Stuttgart,Hannover 96,1. FC Nürnberg
 2019/20,2019,18,34,Bayern Munich,82,Borussia Dortmund,69,RB Leipzig,66,Borussia Mönchengladbach,65,FC Augsburg,36,Werder Bremen,Fortuna Düsseldorf,SC Paderborn
 2020/21,2020,18,34,Bayern Munich,78,RB Leipzig,65,Borussia Dortmund,64,VfL Wolfsburg,61,Arminia Bielefeld,35,1. FC Köln,Werder Bremen,Schalke 04

@@ -210,7 +210,35 @@ def garden_project():
     _save(fig, "GardenProject")
 
 
+def european_football_divide():
+    # Champion-to-survivor gap, first against last ten seasons with three points
+    # for a win everywhere (1995/96 on), scaled to 38 games. Same as its index.qmd.
+    folder = PROJECTS / "european-football-divide" / "data"
+    files = {"England": "pl", "Italy": "serie_a", "Germany": "bundesliga",
+             "France": "ligue1", "Spain": "la_liga"}
+    rows = {}
+    for name, key in files.items():
+        df = pd.read_csv(folder / f"{key}_data_cache.csv", index_col="Start Year")
+        gap = (df["Title-Winning Points"] - df["Relegation Survival Points"]) * 38 / df["Matches"]
+        rows[name] = (gap.loc[1995:2004].mean(), gap.iloc[-10:].mean())
+    avg = pd.DataFrame(rows, index=["early", "late"]).T.sort_values("late")
+    fig, ax = _figure()
+    fig.subplots_adjust(left=0.27)
+    ax.hlines(avg.index, avg["early"], avg["late"], color=ss.RULE, linewidth=4)
+    ax.plot(avg["early"], avg.index, "o", color=ss.INDIGO, markersize=11)
+    ax.plot(avg["late"], avg.index, "o", color=ss.BRICK, markersize=11)
+    ax.grid(False)
+    ax.spines["bottom"].set_visible(False)
+    ax.set_xticks([])
+    ax.margins(x=0.06, y=0.12)
+    ax.tick_params(axis="y", labelcolor=ss.INK, labelsize=11.5)
+    ss.axis_heading(ax, "Points gap, then", color=ss.INDIGO)
+    ss.axis_heading(ax, "and now", color=ss.BRICK, side="right")
+    _save(fig, "european-football-divide")
+
+
 THUMBNAILS = {
+    "european-football-divide": european_football_divide,
     "GardenProject": garden_project,
     "ingenuity-flight-log": ingenuity_flight_log,
     "temperature-animation": temperature_animation,

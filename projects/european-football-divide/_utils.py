@@ -158,6 +158,28 @@ def clean_team_name(name: str) -> str:
    return name
 
 
+# Wikipedia's season pages name some clubs differently from year to year.
+# Map each variant to one name so a club's finishes are counted together.
+CLUB_ALIASES = {
+   "Internazionale": "Inter Milan",
+   "Celta": "Celta Vigo",
+   "Español": "Espanyol",
+   "Recreativo": "Recreativo Huelva",
+   "1899 Hoffenheim": "TSG Hoffenheim",
+   "KFC Uerdingen": "Bayer 05 Uerdingen",
+}
+
+# First season with three points for a win in all five leagues. England had
+# already changed; France, Italy, Germany and Spain changed in the mid-1990s.
+THREE_POINT_START = 1995
+
+
+def canonical_team_name(name: str) -> str:
+   """Clean a scraped club name and merge known spelling variants."""
+   name = clean_team_name(name)
+   return CLUB_ALIASES.get(name, name)
+
+
 def _normalize_numeric_string(s: str) -> str:
    """Normalize unicode minus signs and strip non-numeric suffixes."""
    if not isinstance(s, str):
@@ -325,7 +347,7 @@ def scrape_season(league_key: str, start_year: int,
        return None
 
    team_col, pts_col = identify_columns(table)
-   table[team_col] = table[team_col].apply(clean_team_name)
+   table[team_col] = table[team_col].apply(canonical_team_name)
    table[pts_col] = pd.to_numeric(
        table[pts_col].astype(str).map(_normalize_numeric_string),
        errors="coerce",
@@ -396,7 +418,7 @@ def scrape_league(league_key: str,
        age_days = (time.time() - cache_path.stat().st_mtime) / 86400
        if age_days < max_age_days:
            print(f"  [{config.short_name}] cache hit ({age_days:.1f}d old)")
-           return pd.read_csv(cache_path)
+           return pd.read_csv(cache_path).replace(CLUB_ALIASES)
 
    print(f"  [{config.short_name}] scraping {config.start_year}-{config.end_year + 1}...")
    seasons = []
@@ -523,9 +545,9 @@ def build_league_chart(df: pd.DataFrame,
                            if pd.notna(r.get(c)) and str(r.get(c)) != "N/A")
            releg_hover.append(
                f"<b>{r['Season']}</b><br>"
-               f"\U0001fa82 Survived: {r['Survived Relegation']} "
+               f"Fourth from bottom: {r['Survived Relegation']} "
                f"({int(r['Relegation Survival Points'])} pts)<br>"
-               f"\u274c {rel}"
+               f"Bottom three: {rel}"
            )
 
        # Trace 0: title points
@@ -701,7 +723,13 @@ def build_league_chart(df: pd.DataFrame,
 
 def build_comparison_chart(league_data: dict[str, pd.DataFrame],
                           metric: str = "Gap (38-game)",
-                          title: str = "Cross-League Comparison") -> go.Figure:
+                          title: str = "Cross-League Comparison",
+                          trend_from: int = THREE_POINT_START) -> go.Figure:
+   """Plot one metric for every league, with trend lines from `trend_from` on.
+
+   Earlier seasons are drawn but left out of the trends, because two points for
+   a win makes their gaps look smaller.
+   """
    fig = go.Figure()
    for key, df in league_data.items():
        config = LEAGUES[key]
@@ -714,11 +742,12 @@ def build_comparison_chart(league_data: dict[str, pd.DataFrame],
            marker=dict(size=5),
            hovertemplate=f"<b>{config.name}</b><br>%{{x}}<br>{metric}: %{{y:.1f}}<extra></extra>",
        ))
-       x_num = np.arange(len(df))
-       coeffs = _safe_polyfit(x_num.astype(float), df[metric].values.astype(float))
+       fit = df[df["Start Year"] >= trend_from] if "Start Year" in df.columns else df
+       x_num = np.arange(len(fit))
+       coeffs = _safe_polyfit(x_num.astype(float), fit[metric].values.astype(float))
        if coeffs is not None:
            fig.add_trace(go.Scatter(
-               x=df["Season"], y=np.polyval(coeffs, x_num),
+               x=fit["Season"], y=np.polyval(coeffs, x_num),
                name=f"{config.short_name} Trend ({coeffs[0]:+.2f}/yr)",
                mode="lines",
                line=dict(color=config.color, width=1.5, dash="dash"),
