@@ -220,17 +220,19 @@ ul.task-list li input[type="checkbox"] {
 .gp-grid th.gp-rowhead, .gp-grid td.gp-rowhead { text-align: right; min-width: 8rem; padding-right: .7rem; background: none; }
 .gp-grid .kc { font-size: 1.15rem; font-weight: 700; display: block; }
 .gp-grid td.fill { color: #fff; }
-/* These cells set their own background and text, so ask Safari's Adaptive
-   Dark Mode (27.3 on) not to recolour them. The rest of the page may adapt. */
-.gp-grid td.fill, .gp-grid td.off { color-scheme: only light; }
 .gp-grid .sub { font-size: .8rem; color: inherit; display: block; line-height: 1.25; }
 .gp-grid .off { color: #4a4842; font-style: italic; font-size: .8rem; background-color: #e9e7e0; }
 .gp-grid .chg { outline: 3px solid #c4281c; outline-offset: -2px; }
 .gp-grid .yours { color: inherit; font-size: .8rem; font-style: italic; font-weight: 600; display: block; }
-.gp-rot td { text-align: center; font-weight: 600; border: 2px solid #fff; }
-.gp-rot td small { display: block; font-weight: 400; font-size: .75rem; color: #8a2f2f; }
-.gp-rot td.same small { color: var(--gp-muted); }
-.gp-rot td.moved { outline: 2px solid #8a2f2f; outline-offset: -3px; }
+/* Coloured cells and bars set their own solid background and text, so ask
+   Safari's Adaptive Dark Mode (27.3 on) not to recolour them. The rest of the
+   page may adapt. */
+.gp-grid td.fill, .gp-grid td.off, .gp-rot td.same, .gp-rot td.moved,
+.gp-gantt .bar, .gp-legend span::before { color-scheme: only light; }
+.gp .gp-rot td { text-align: center; font-weight: 600; border: 5px solid transparent; background-clip: padding-box; }
+.gp-rot td.same, .gp-rot td.moved { color: #fff; }
+.gp-rot td small { display: block; font-weight: 400; font-size: .8rem; color: inherit; }
+.gp-rot td.moved { outline: 3px solid #c4281c; outline-offset: -2px; }
 .gp-kind { font-weight: 600; white-space: nowrap; }
 .gp-kind.problem, .gp-kind.rotation, .gp-kind.re-planned { color: #8a2f2f; }
 .gp-kind.your.settings, .gp-kind.your-settings { color: var(--gp-blue); }
@@ -239,21 +241,24 @@ ul.task-list li input[type="checkbox"] {
 .gp-edits tr.mine td.what { color: var(--gp-blue); font-style: italic; }
 .gp-edits tr.done td { opacity: .45; text-decoration: line-through; }
 .gp-edits input { transform: scale(1.15); }
-.gp-gantt { position: relative; }
-.gp-gantt .row { display: grid; grid-template-columns: 12rem 1fr; align-items: center; min-height: 1.6rem; }
-.gp-gantt .lab { text-align: right; padding-right: .7rem; font-size: .85rem; }
-.gp-gantt .lab b { display: block; }
-.gp-gantt .track { position: relative; height: 1.25rem; background: repeating-linear-gradient(90deg, transparent 0, transparent calc(100%/12 - 1px), var(--gp-line) calc(100%/12 - 1px), var(--gp-line) calc(100%/12)); }
-.gp-gantt .bar { position: absolute; top: .15rem; height: .95rem; border-radius: 3px; font-size: .7rem; line-height: .95rem;
-                 padding: 0 .3rem; white-space: nowrap; overflow: hidden; color: #222; }
-.gp-gantt .bar.plan { border: 1px dashed rgba(0,0,0,.35); }
-.gp-gantt .bar.log { border: 1px solid rgba(0,0,0,.45); }
-.gp-gantt .months { display: grid; grid-template-columns: 12rem repeat(12, 1fr); font-size: .75rem; color: var(--gp-muted); text-align: center; margin-bottom: .2rem; }
-.gp-gantt .plot { margin-top: .7rem; }
-.gp-legend { display: flex; gap: 1.2rem; flex-wrap: wrap; font-size: .82rem; color: var(--gp-muted); margin: .4rem 0 .8rem; }
+.gp-gantt { position: relative; overflow-x: auto; }
+.gp-gantt .row, .gp-gantt .months { min-width: 52rem; }
+.gp-gantt .row { display: grid; grid-template-columns: 14rem 1fr; align-items: center; min-height: 2.3rem; }
+.gp-gantt .lab { text-align: right; padding-right: .8rem; font-size: 1rem; line-height: 1.3; }
+.gp-gantt .lab b { display: block; font-size: 1.15rem; }
+.gp-gantt .lab small { font-size: .9rem; color: inherit; opacity: .8; }
+.gp-gantt .track { position: relative; height: 2rem; background: repeating-linear-gradient(90deg, transparent 0, transparent calc(100%/12 - 1px), var(--gp-line) calc(100%/12 - 1px), var(--gp-line) calc(100%/12)); }
+.gp-gantt .bar { position: absolute; top: .15rem; height: 1.7rem; border-radius: 4px; font-size: .95rem; line-height: 1.6rem;
+                 padding: 0 .45rem; white-space: nowrap; overflow: hidden; color: #222; }
+.gp-gantt .out { position: absolute; top: .15rem; font-size: .95rem; line-height: 1.7rem; white-space: nowrap; padding: 0 .4rem; }
+.gp-gantt .bar.plan { border: 1px dashed #77736a; }
+.gp-gantt .bar.log { border: 1px solid #222; color: #fff; font-weight: 600; }
+.gp-gantt .months { display: grid; grid-template-columns: 14rem repeat(12, 1fr); font-size: .95rem; font-weight: 600; color: var(--gp-muted); text-align: center; margin-bottom: .2rem; }
+.gp-gantt .plot { margin-top: 1.2rem; }
+.gp-legend { display: flex; gap: 1.2rem; flex-wrap: wrap; font-size: .95rem; color: inherit; margin: .4rem 0 .8rem; }
 .gp-legend span::before { content: ""; display: inline-block; width: 1.6rem; height: .7rem; margin-right: .35rem; vertical-align: middle; border-radius: 2px; }
-.gp-legend .lp::before { background: #ccc; opacity: .6; border: 1px dashed rgba(0,0,0,.4); }
-.gp-legend .ll::before { background: #ccc; border: 1px solid rgba(0,0,0,.5); }
+.gp-legend .lp::before { background-color: #dedad0; border: 1px dashed #77736a; }
+.gp-legend .ll::before { background-color: #5f5d56; border: 1px solid #222; }
 .gp-form { display: grid; grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr)); gap: .6rem .9rem; align-items: end;
            background: var(--gp-soft); padding: 1rem; border-radius: 8px; }
 .gp-form label { display: flex; flex-direction: column; font-size: .8rem; color: var(--gp-muted); gap: .2rem; }
@@ -489,8 +494,9 @@ ul.task-list li input[type="checkbox"] {
   $("gp-tabs").addEventListener("click", e => { const b = e.target.closest("button"); if (b) show(b.dataset.tab); });
 
   // ---- drawing ------------------------------------------------------------
-  const tint = (hex, a) => { const n = parseInt(hex.slice(1), 16);
-    return `rgba(${n>>16&255},${n>>8&255},${n&255},${a})`; };
+  // A solid light tint, for dark text.
+  const pale = hex => { const n = parseInt(hex.slice(1), 16);
+    return `rgb(${[n>>16&255, n>>8&255, n&255].map(x => Math.round(255 - (255 - x) * .4)).join(",")})`; };
   // A family colour dark enough for white text (contrast 4.7 or better),
   // then darker still the thirstier the month.
   function deep(hex, kc) {
@@ -509,10 +515,10 @@ ul.task-list li input[type="checkbox"] {
     // rotation
     let h = "<tr><th></th>" + S.plots.map(p => `<th>${esc(p)}<br><small>${esc(S.plot_names[p])}</small></th>`).join("") + "</tr>";
     for (const y of [1,2,3,4]) {
-      h += `<tr><td class="gp-rowhead"><b>Year ${y}</b><br><small>${esc(S.years[y])}</small></td>`;
+      h += `<tr><td class="gp-rowhead"><b>Year ${y}</b><br><small>${esc(S.years[y])}${y === year ? "<br>(selected)" : ""}</small></td>`;
       for (const p of S.plots) {
         const now = S.rotation[y][p], plan = S.rotation_plan[y][p], same = now === plan;
-        h += `<td class="${same ? "same" : "moved"}" style="background:${tint(famColour(now), y===year ? .45 : .22)}">${esc(S.family_label[now])}<small>${same ? "as planned" : "plan: " + esc(S.family_label[plan])}</small></td>`;
+        h += `<td class="${same ? "same" : "moved"}" style="background-color:${deep(famColour(now), y===year ? 1 : 0)}">${esc(S.family_label[now])}<small>${same ? "as planned" : "plan: " + esc(S.family_label[plan])}</small></td>`;
       }
       h += "</tr>";
     }
@@ -567,7 +573,12 @@ ul.task-list li input[type="checkbox"] {
       if (!items.length) gt += `<div class="row"><div class="lab gp-note">empty</div><div class="track"></div></div>`;
       for (const it of items) {
         const a = pos(it.start), b = pos(it.end), label = it.crop + (it.rows ? ", " + it.rows : "") + (it.variety ? " · " + it.variety : "") + (it.count ? " × " + it.count : "");
-        gt += `<div class="row"><div class="lab">${esc(it.crop)}${it.rows ? `<small class="gp-note"> · ${esc(it.rows)}</small>` : ""}</div><div class="track"><div class="bar ${it.source}" style="left:${a*100}%;width:${Math.max(.6,(b-a)*100)}%;background:${tint(famColour(it.family), it.source === "log" ? .8 : .4)}" title="${esc(label)}: ${fmtDate(it.start)} to ${fmtDate(it.end)}">${it.start < S.year_start ? "from last year → " + esc(fmtDate(it.end)) : it.end > S.year_end ? esc(fmtDate(it.start)) + " → into next year" : esc(fmtDate(it.start)) + " – " + esc(fmtDate(it.end))}</div></div></div>`;
+        const dates = it.start < S.year_start ? "from last year → " + fmtDate(it.end)
+          : it.end > S.year_end ? fmtDate(it.start) + " → into next year" : fmtDate(it.start) + " – " + fmtDate(it.end);
+        // dates that would not fit inside a short bar go beside it
+        const fits = (b - a) * 100 > dates.length * 1.15 + 2;
+        const beside = fits ? "" : `<span class="out" style="${b > .7 ? `right:${(1 - a) * 100}%` : `left:${b * 100}%`}">${esc(dates)}</span>`;
+        gt += `<div class="row"><div class="lab">${esc(it.crop)}${it.rows ? `<small> · ${esc(it.rows)}</small>` : ""}</div><div class="track"><div class="bar ${it.source}" style="left:${a*100}%;width:${Math.max(.6,(b-a)*100)}%;background-color:${it.source === "log" ? deep(famColour(it.family), 0) : pale(famColour(it.family))}" title="${esc(label)}: ${fmtDate(it.start)} to ${fmtDate(it.end)}">${fits ? esc(dates) : ""}</div>${beside}</div></div>`;
       }
       gt += "</div>";
     }
