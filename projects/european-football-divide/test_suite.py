@@ -17,7 +17,7 @@ import numpy as np
 
 from _utils import (
    LEAGUES, LeagueConfig,
-   clean_team_name, find_league_table, identify_columns,
+   CLUB_ALIASES, canonical_team_name, clean_team_name, find_league_table, identify_columns,
    enrich_dataframe, build_frequency_tables, build_league_chart,
    build_comparison_chart, _safe_polyfit, get_season_label,
    get_num_teams_for_season, get_matches_per_season,
@@ -247,6 +247,29 @@ def test_clean_team_name_multiple_markers():
    assert clean_team_name("Bayern Munich (C)[1]\u2020") == "Bayern Munich"
    assert clean_team_name("Real Madrid [a][b] (champions)") == "Real Madrid"
    print("PASS test_clean_team_name_multiple_markers")
+
+
+def test_canonical_team_name_merges_variants():
+   assert canonical_team_name("Internazionale (C)") == "Inter Milan"
+   assert canonical_team_name("Inter Milan") == "Inter Milan"
+   assert canonical_team_name("Celta[1]") == "Celta Vigo"
+   assert canonical_team_name("Milan") == "Milan"
+   for key, config in LEAGUES.items():
+       path = Path(__file__).parent / "data" / config.cache_file
+       if path.exists():
+           names = pd.read_csv(path).replace(CLUB_ALIASES).astype(str).values.ravel()
+           assert not set(names) & set(CLUB_ALIASES), key
+   print("PASS test_canonical_team_name_merges_variants")
+
+
+def test_comparison_trend_skips_two_point_seasons():
+   df = pd.DataFrame({"Season": [get_season_label(y) for y in range(1992, 2000)],
+                      "Start Year": range(1992, 2000),
+                      "Gap (38-game)": [0, 0, 0, 40, 40, 40, 40, 40]})
+   fig = build_comparison_chart({"la_liga": df})
+   assert len(fig.data[0].x) == 8 and fig.data[1].x[0] == "1995/96"
+   assert "+0.00/yr" in fig.data[1].name or "-0.00/yr" in fig.data[1].name
+   print("PASS test_comparison_trend_skips_two_point_seasons")
 
 
 def test_clean_team_name_edge_cases():
@@ -1237,6 +1260,8 @@ if __name__ == "__main__":
        test_clean_team_name_basic,
        test_clean_team_name_multiple_markers,
        test_clean_team_name_edge_cases,
+       test_canonical_team_name_merges_variants,
+       test_comparison_trend_skips_two_point_seasons,
        test_normalize_numeric_string,
        test_find_league_table_picks_right_one,
        test_find_league_table_returns_none_when_no_match,

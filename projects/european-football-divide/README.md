@@ -25,9 +25,9 @@ jupyter lab notebooks/
 ## Structure
 
 - `_utils.py` - shared scraping, cleaning, charting code
-- `build_notebooks.py` - regenerates all six notebooks
+- `build_notebooks.py` - regenerates all seven notebooks
 - `test_suite.py` - full offline test suite (no network needed)
-- `notebooks/` - the six generated notebooks
+- `notebooks/` - the seven generated notebooks
 - `data/` - cache directory (auto-created)
 
 ## Regenerating

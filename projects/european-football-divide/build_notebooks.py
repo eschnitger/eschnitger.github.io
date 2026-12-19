@@ -49,6 +49,7 @@ sys.path.insert(0, str(Path.cwd().parent))
 from _utils import (
    LEAGUES, scrape_league, enrich_dataframe,
    build_league_chart, build_comparison_chart, build_frequency_tables,
+   THREE_POINT_START,
 )
 import pandas as pd
 import numpy as np
@@ -83,11 +84,18 @@ def build_premier_league():
 
 ## Key Findings
 
-- Title-winning points trend upward at roughly **+0.25 pts/season**
-- Relegation survival points are flat or declining at **-0.15 pts/season**
-- The gap has nearly **doubled** since 1992
-- Sharpest inflection: **2016/17** (Pep + Klopp arms race)
-- The **same six clubs** dominate the top 4
+- The gap averaged **44 points** in the first ten 38-game seasons (1995/96 to 2004/05)
+  and **54** in the last ten
+- Since 1995/96, title-winning points have risen about **0.36 a season** and
+  fourth-from-bottom points have slipped about **0.13**
+- The gap was widest from **2015/16 to 2019/20**, averaging 57. It has averaged 52 since
+- **Five clubs** (Manchester United, Arsenal, Liverpool, Chelsea and Manchester City)
+  fill **80%** of top-four places
+
+*The gap is the champion's points minus those of the club fourth from bottom, the
+lowest safe place in most seasons. The first three seasons had 22 clubs and 42 games, so their
+points totals run higher.*
+
        """),
        code(IMPORTS),
        code("""
@@ -106,6 +114,9 @@ eras = [
    {"label": "Full History (1992-2025)",
     "start": df["Season"].iloc[0], "end": df["Season"].iloc[-1],
     "title": "Premier League: The Growing Divide (1992-2025)"},
+   {"label": "38-Game Seasons (1995-2025)",
+    "start": "1995/96", "end": df["Season"].iloc[-1],
+    "title": "Premier League: 38-Game Seasons (1995-2025)"},
    {"label": "Pre-Abramovich (1992-2003)",
     "start": "1992/93", "end": "2002/03",
     "title": "Premier League: Pre-Abramovich Era"},
@@ -125,13 +136,15 @@ outliers = [
 ]
 """ + _resolve_outlier_code()),
        code("fig = build_league_chart(df, config, eras=eras, outliers=outliers)\nfig"),
-       md("## Champions League Concentration"),
+       md("## Top 4 Concentration"),
        code("""
 top4, relegated = build_frequency_tables(df, config)
 top4.head(10).style.format({"Percentage": "{:.1f}%"}).hide(axis="index")
 """),
-       md("## Relegated Clubs"),
-       code("relegated.head(10).style.hide(axis=\"index\")"),
+       md("## Bottom-Three Finishes"),
+       code("""
+relegated.head(10).rename(columns={"Times Relegated": "Bottom-Three Finishes"}).style.hide(axis="index")
+"""),
        md("## Era Comparison"),
        code("""
 rows = []
@@ -145,7 +158,7 @@ for era in eras:
        "Era": era["label"].split("(")[0].strip(),
        "Seasons": len(sub),
        "Avg Title": round(sub["Title-Winning Points"].mean(), 1),
-       "Avg Survival": round(sub["Relegation Survival Points"].mean(), 1),
+       "Avg 4th from Bottom": round(sub["Relegation Survival Points"].mean(), 1),
        "Avg Gap": round(sub["Gap"].mean(), 1),
        "Avg Ratio": round(sub["Ratio"].mean(), 2),
    })
@@ -159,7 +172,7 @@ def build_bundesliga():
    cells = [
        md("""
 # Bundesliga: Bayern's Iron Grip
-**32 seasons of German football's competitive imbalance**
+**33 seasons of German football's competitive imbalance**
 
 *Eric Schnitger, 2026*
 
@@ -167,9 +180,17 @@ def build_bundesliga():
 
 ## Key Findings
 
-- Bayern have won ~21 of 32 titles (**66%**) since 1992
-- Gap trend is flatter than England (dominance already entrenched)
-- **Dortmund 2010-12** is the only sustained challenge
+- Bayern have finished top in **22 of 33** seasons (67%), including 12 of the last 14
+- The average gap grew from **38 points** (1995/96 to 2004/05) to **52** over the last ten
+  seasons, a faster rise than in England
+- **Dortmund** are the only other club to win back-to-back titles (1995 and 1996, 2011 and 2012)
+- **Leverkusen** ended a run of 11 straight Bayern titles in 2023/24
+
+*The gap is the champion's points minus those of the club fourth from bottom, the
+lowest safe place in most seasons. Seasons before 1995/96 are left out of the averages
+because Germany gave two points for a win until the mid-1990s, which makes the early gaps look
+smaller. Averages are scaled to 38 games.*
+
        """),
        code(IMPORTS),
        code("""
@@ -186,6 +207,9 @@ eras = [
    {"label": "Full History (1992-2025)",
     "start": df["Season"].iloc[0], "end": df["Season"].iloc[-1],
     "title": "Bundesliga: Title vs. Relegation (1992-2025)"},
+   {"label": "Three-Point Era (1995-2025)",
+    "start": "1995/96", "end": df["Season"].iloc[-1],
+    "title": "Bundesliga: Three-Point Era (1995-2025)"},
    {"label": "Pre-Guardiola (1992-2013)",
     "start": "1992/93", "end": "2012/13",
     "title": "Bundesliga: Traditional Era"},
@@ -204,8 +228,10 @@ outliers = [
 top4, relegated = build_frequency_tables(df, config)
 top4.head(10).style.format({"Percentage": "{:.1f}%"}).hide(axis="index")
 """),
-       md("## Relegated Clubs"),
-       code("relegated.head(10).style.hide(axis=\"index\")"),
+       md("## Bottom-Three Finishes"),
+       code("""
+relegated.head(10).rename(columns={"Times Relegated": "Bottom-Three Finishes"}).style.hide(axis="index")
+"""),
    ]
    write_notebook(NOTEBOOKS_DIR / "02_bundesliga.ipynb", cells)
 
@@ -222,9 +248,18 @@ def build_la_liga():
 
 ## Key Findings
 
-- Real + Barca account for ~27 of 33 titles
-- **Atletico's 2014 title** is the only genuine interruption
+- Barcelona and Real Madrid have won **27 of 33** titles
+- Three other clubs share the remaining six: **Atletico Madrid** (1996, 2014, 2021),
+  **Valencia** (2002, 2004) and **Deportivo La Coruña** (2000)
 - Title points peaked at **100** (2011/12 and 2012/13)
+- The average gap grew from **36 points** (1995/96 to 2004/05) to **50** over the last ten
+  seasons. It peaked at 56 from 2010/11 to 2014/15 and has been near 50 since
+
+*The gap is the champion's points minus those of the club fourth from bottom, the
+lowest safe place in most seasons. Seasons before 1995/96 are left out of the averages
+because Spain gave two points for a win until the mid-1990s, which makes the early gaps look
+smaller. Averages are scaled to 38 games.*
+
        """),
        code(IMPORTS),
        code("""
@@ -240,6 +275,9 @@ eras = [
    {"label": "Full History (1992-2025)",
     "start": df["Season"].iloc[0], "end": df["Season"].iloc[-1],
     "title": "La Liga: The Duopoly (1992-2025)"},
+   {"label": "Three-Point Era (1995-2025)",
+    "start": "1995/96", "end": df["Season"].iloc[-1],
+    "title": "La Liga: Three-Point Era (1995-2025)"},
    {"label": "Classic Era (1992-2004)",
     "start": "1992/93", "end": "2003/04",
     "title": "La Liga: Classic Duopoly"},
@@ -262,8 +300,10 @@ outliers = [
 top4, relegated = build_frequency_tables(df, config)
 top4.head(10).style.format({"Percentage": "{:.1f}%"}).hide(axis="index")
 """),
-       md("## Relegated Clubs"),
-       code("relegated.head(10).style.hide(axis=\"index\")"),
+       md("## Bottom-Three Finishes"),
+       code("""
+relegated.head(10).rename(columns={"Times Relegated": "Bottom-Three Finishes"}).style.hide(axis="index")
+"""),
    ]
    write_notebook(NOTEBOOKS_DIR / "03_la_liga.ipynb", cells)
 
@@ -280,9 +320,19 @@ def build_ligue_1():
 
 ## Key Findings
 
-- Pre-PSG: **8 different champions** in 20 seasons
-- Post-PSG: PSG have won ~10 of 13 titles
-- **Montpellier (2012)**, **Monaco (2017)**, **Lille (2021)** are remarkable upsets
+- Before the 2011 takeover, **nine clubs** finished top in 19 seasons
+- Since then, PSG have finished top in **11 of 14**
+- **Montpellier (2012)**, **Monaco (2017)** and **Lille (2021)** are the exceptions
+- The average gap grew from **34 points** (1995/96 to 2004/05) to **51** over the last ten
+  seasons
+
+*The gap is the champion's points minus those of the club fourth from bottom, the
+lowest safe place in most seasons. Seasons before 1995/96 are left out of the averages
+because France gave two points for a win until the mid-1990s, which makes the early gaps look
+smaller. Averages are scaled to 38 games. The 2019/20 season was
+abandoned after 28 rounds, so its totals are low. Marseille finished top in 1992/93 but
+were later stripped of the title.*
+
        """),
        code(IMPORTS),
        code("""
@@ -298,11 +348,14 @@ eras = [
    {"label": "Full History (1992-2025)",
     "start": df["Season"].iloc[0], "end": df["Season"].iloc[-1],
     "title": "Ligue 1: The PSG Effect (1992-2025)"},
-   {"label": "Open Era (1992-2002)",
-    "start": "1992/93", "end": "2001/02",
+   {"label": "Three-Point Era (1995-2025)",
+    "start": "1995/96", "end": df["Season"].iloc[-1],
+    "title": "Ligue 1: Three-Point Era (1995-2025)"},
+   {"label": "Open Era (1992-2001)",
+    "start": "1992/93", "end": "2000/01",
     "title": "Ligue 1: The Open Era"},
-   {"label": "Lyon Dynasty (2002-2008)",
-    "start": "2002/03", "end": "2007/08",
+   {"label": "Lyon Dynasty (2001-2008)",
+    "start": "2001/02", "end": "2007/08",
     "title": "Ligue 1: Lyon's Seven Titles"},
    {"label": "PSG Era (2011-2025)",
     "start": "2011/12", "end": df["Season"].iloc[-1],
@@ -330,8 +383,10 @@ for season, text, color, ax, ay in notable:
 top4, relegated = build_frequency_tables(df, config)
 top4.head(10).style.format({"Percentage": "{:.1f}%"}).hide(axis="index")
 """),
-       md("## Relegated Clubs"),
-       code("relegated.head(10).style.hide(axis=\"index\")"),
+       md("## Bottom-Three Finishes"),
+       code("""
+relegated.head(10).rename(columns={"Times Relegated": "Bottom-Three Finishes"}).style.hide(axis="index")
+"""),
    ]
    write_notebook(NOTEBOOKS_DIR / "04_ligue_1.ipynb", cells)
 
@@ -340,7 +395,7 @@ def build_serie_a():
    cells = [
        md("""
 # Serie A: From Seven Sisters to Juve's Nine
-**Italian football's collapse and partial recovery**
+**Four champions in 14 seasons, then one club for nine years, then three in five**
 
 *Eric Schnitger, 2026*
 
@@ -348,10 +403,23 @@ def build_serie_a():
 
 ## Key Findings
 
-- **Seven Sisters (1992-2006)**: 5 different champions
-- **Calciopoli (2006)** broke the old order
+- **Seven Sisters era (1992-2006)**: for all the contenders, only four clubs finished top
+  (Milan, Juventus, Lazio and Roma)
+- **Calciopoli (2006)** cost Juventus the 2005 and 2006 titles. Inter finished top in each
+  of the next four seasons
 - **Juventus 2012-2020**: nine consecutive titles
-- Post-Juve: Inter (2021, 2024), Milan (2022), Napoli (2023)
+- **Since then**: Inter (2021, 2024), Napoli (2023, 2025) and Milan (2022)
+- The average gap grew from **41 points** (1995/96 to 2004/05) to **54** over the last ten
+  seasons
+
+*The gap is the champion's points minus those of the club fourth from bottom, the
+lowest safe place in most seasons. Seasons before 1995/96 are left out of the averages
+because Italy gave two points for a win until the mid-1990s, which makes the early gaps look
+smaller. Averages are scaled to 38 games. Titles are counted from the
+final table, so Juventus still appear as champions for 2004/05 and 2005/06. Serie A
+relegated four clubs a season for much of the 1990s and early 2000s, so the
+fourth-from-bottom club in those years often went down.*
+
        """),
        code(IMPORTS),
        code("""
@@ -367,6 +435,9 @@ eras = [
    {"label": "Full History (1992-2025)",
     "start": df["Season"].iloc[0], "end": df["Season"].iloc[-1],
     "title": "Serie A: Seven Sisters to Monopoly (1992-2025)"},
+   {"label": "Three-Point Era (1995-2025)",
+    "start": "1995/96", "end": df["Season"].iloc[-1],
+    "title": "Serie A: Three-Point Era (1995-2025)"},
    {"label": "Seven Sisters (1992-2006)",
     "start": "1992/93", "end": "2005/06",
     "title": "Serie A: The Seven Sisters"},
@@ -398,8 +469,10 @@ for season, text, color, ax, ay in notable:
 top4, relegated = build_frequency_tables(df, config)
 top4.head(10).style.format({"Percentage": "{:.1f}%"}).hide(axis="index")
 """),
-       md("## Relegated Clubs"),
-       code("relegated.head(10).style.hide(axis=\"index\")"),
+       md("## Bottom-Three Finishes"),
+       code("""
+relegated.head(10).rename(columns={"Times Relegated": "Bottom-Three Finishes"}).style.hide(axis="index")
+"""),
    ]
    write_notebook(NOTEBOOKS_DIR / "05_serie_a.ipynb", cells)
 
@@ -416,12 +489,20 @@ def build_comparison():
 
 ## Key Findings
 
-- **All five leagues show a widening gap** since 1992
-- **Bundesliga** has the highest average gap (Bayern entrenched early)
-- **Ligue 1** shows the most dramatic inflection (PSG takeover, 2011)
-- **Premier League / La Liga** have the steepest rate of increase
-- **Serie A** is the most volatile (Calciopoli, bankruptcies)
-- **No league has reversed the trend** through regulation alone
+Averages and trends start in **1995/96**, the first season with three points for a win in
+all five leagues. They are scaled to a 38-game season.
+
+- **The gap is wider in all five leagues** than it was in the late 1990s
+- **The Premier League** has the highest average gap (50 points) but the slowest growth
+- **The Bundesliga, Ligue 1 and La Liga** have grown fastest, at about 0.7 points a season
+- **Growth has slowed.** Only Serie A had its widest five-year average in the last five
+  seasons. Spain and Germany peaked from 2010/11 to 2014/15, England and France from
+  2015/16 to 2019/20
+- **La Liga** is the most concentrated: three clubs fill 60% of its top-four places
+
+*The gap is the champion's points minus those of the club fourth from bottom, the
+lowest safe place in most seasons.*
+
        """),
        code(IMPORTS),
        code("""
@@ -434,8 +515,12 @@ for key in ["premier_league", "bundesliga", "la_liga", "ligue_1", "serie_a"]:
 
 total = sum(len(v) for v in league_data.values())
 print(f"\\nTotal: {total} season-records across 5 leagues")
+
+# Three points for a win in every league: used for averages and trends
+modern = {k: v[v["Start Year"] >= THREE_POINT_START].reset_index(drop=True)
+         for k, v in league_data.items()}
 """),
-       md("## The Gap Over Time (Normalized to 38 games)"),
+       md("## The Gap Over Time (Normalized to 38 games)\n\nTrend lines start in 1995/96. Before then, every league here except England gave two points for a win for at least one season, so the earliest gaps are not comparable."),
        code("""
 fig = build_comparison_chart(
    league_data,
@@ -471,16 +556,16 @@ fig = build_comparison_chart(
 fig.update_layout(yaxis=dict(title="Ratio (champion pts / survival pts)"))
 fig
 """),
-       md("## League Summary Statistics"),
+       md("## League Summary Statistics (Since 1995/96)"),
        code("""
 rows = []
-for key, df in league_data.items():
+for key, df in modern.items():
    config = LEAGUES[key]
    row = {
        "League": config.name, "Country": config.country,
        "Seasons": len(df), "Teams": config.num_teams,
        "Avg Title (38g)":    round(df["Title Pts (38-game)"].mean(), 1),
-       "Avg Survival (38g)": round(df["Survival Pts (38-game)"].mean(), 1),
+       "Avg 4th from Bottom (38g)": round(df["Survival Pts (38-game)"].mean(), 1),
        "Avg Gap (38g)":      round(df["Gap (38-game)"].mean(), 1),
        "Avg Ratio": round(df["Ratio"].mean(), 2),
        "Max Ratio": round(df["Ratio"].max(), 2),
@@ -524,14 +609,15 @@ fig.update_layout(
 )
 fig
 """),
-       md("## Decade-by-Decade Gap"),
+       md("## Gap by Decade (Since 1995/96)"),
        code("""
 rows = []
-for key, df in league_data.items():
+for key, df in modern.items():
    config = LEAGUES[key]
    tmp = df.copy()
    tmp["Decade"] = (tmp["Start Year"] // 10) * 10
    tmp["Decade Label"] = tmp["Decade"].astype(str) + "s"
+   tmp["Decade Label"] = tmp["Decade Label"].replace({"1990s": "1995-99"})
    for decade, group in tmp.groupby("Decade Label"):
        rows.append({
            "League": config.name, "Decade": decade,
@@ -562,11 +648,17 @@ fig
        md("""
 ## Conclusions
 
-1. **The divergence is universal.** Every top-5 European league is more stratified in 2025 than in 1992.
-2. **The causes are structural.** TV revenue concentration and Champions League prize money create a feedback loop.
-3. **The rate differs by league.** England and Spain accelerated fastest; Germany was already uneven; France had a single shock; Italy has been chaotic.
-4. **Survival thresholds are universal.** ~33-37 points (38-game equivalent) across all leagues.
-5. **No regulation has worked.** Not 50+1, not collective TV deals, not FFP.
+1. **The gap widened everywhere.** All five leagues averaged a bigger gap over the last ten
+   seasons than from 1995/96 to 2004/05, by between 10 and 17 points.
+2. **Both ends moved, but the top moved more.** Champions collect about 10 points more than
+   they did, and the fourth-from-bottom club about 4 fewer.
+3. **The timing differs by league.** Spain and Germany peaked in the early 2010s, England
+   and France in the late 2010s. Italy's gap is still at its widest.
+4. **The low end looks alike.** The fourth-from-bottom club averages 38 to 40 points
+   (38-game equivalent) in every league.
+5. **The cause is not tested here.** Television and Champions League money is a common
+   explanation, but these notebooks hold no revenue data and do not measure the effect of
+   rules such as 50+1 or Financial Fair Play.
 
 ## Individual Notebooks
 

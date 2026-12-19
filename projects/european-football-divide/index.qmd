@@ -1,0 +1,145 @@
+---
+title: "The European Football Divide"
+description: "How far champions have pulled away from the relegation zone in Europe's five biggest leagues, and which clubs fill the Champions League's last four."
+author: "Eric Schnitger"
+date: 2026-12-18
+categories: [data-viz, sports, python, plotly, soccer]
+image: thumbnail.png
+format:
+  html:
+    toc: true
+    toc-location: left
+    page-layout: full
+jupyter: python3
+---
+
+```{python}
+#| include: false
+# Figures in the text come from the data the notebooks cached.
+import sys, pathlib
+import pandas as pd
+
+sys.path.insert(0, str(next(p for p in pathlib.Path.cwd().resolve().parents
+                            if (p / "_quarto.yml").exists())))
+import matplotlib.pyplot as plt
+import site_style as ss
+ss.apply()
+
+FILES = {"Premier League": "pl", "Serie A": "serie_a", "Bundesliga": "bundesliga",
+         "Ligue 1": "ligue1", "La Liga": "la_liga"}
+leagues = {}
+for name, key in FILES.items():
+    d = pd.read_csv(f"data/{key}_data_cache.csv", index_col="Start Year")
+    per38 = 38 / d["Matches"]
+    d["top"] = d["Title-Winning Points"] * per38
+    d["safe"] = d["Relegation Survival Points"] * per38
+    d["gap"] = d["top"] - d["safe"]
+    leagues[name] = d
+
+first = min(d.index[0] for d in leagues.values())
+last = max(d.index[-1] for d in leagues.values())
+n_seasons = last - first + 1
+
+# 1995/96 is the first season with three points for a win in all five leagues.
+THREE_PTS = 1995
+early_yrs = slice(THREE_PTS, THREE_PTS + 9)
+late_yrs = slice(last - 9, last)
+
+
+def label(y):
+    return f"{y}/{(y + 1) % 100:02d}"
+
+
+def the(league):
+    return league if league in ("Ligue 1", "La Liga", "Serie A") else f"the {league}"
+
+
+avg = pd.DataFrame({
+    name: {f"{col}_{when}": d.loc[yrs, col].mean()
+           for col in ("gap", "top", "safe")
+           for when, yrs in (("early", early_yrs), ("late", late_yrs))}
+    for name, d in leagues.items()}).T
+avg["change"] = avg["gap_late"] - avg["gap_early"]
+assert (avg["change"] > 0).all(), "the gap no longer widens everywhere: rewrite the text"
+most, least = avg["change"].idxmax(), avg["change"].idxmin()
+top_up = avg["top_late"] - avg["top_early"]
+safe_up = avg["safe_late"] - avg["safe_early"]
+mid_spain = leagues["La Liga"].loc[last - 19:last - 10, "gap"].mean()
+
+wins = {name: d["Champion"].value_counts() for name, d in leagues.items()}
+bayern = wins["Bundesliga"]["Bayern Munich"]
+duo = wins["La Liga"][["Barcelona", "Real Madrid"]].sum()
+psg = leagues["Ligue 1"].loc[2012:, "Champion"].eq("Paris Saint-Germain")
+
+cl = pd.read_csv("data/cl_data_cache.csv")
+cl_places = cl[["Winner", "Runner-Up", "Semi-Finalist 1", "Semi-Finalist 2"]].stack().value_counts()
+cl_share = cl_places.head(12).sum() / cl_places.sum()
+cl_top, cl_top_n = cl["Winner"].value_counts().index[0], cl["Winner"].value_counts().iloc[0]
+```
+
+## Overview
+
+How far apart are the best and the weakest teams in a league? This project measures it as the gap in points between the champion and the club fourth from bottom, usually the lowest safe place. It covers `{python} n_seasons` seasons, `{python} label(first)` to `{python} label(last)`, in England, Spain, Italy, Germany and France, then turns to the Champions League to see who gets the furthest there.
+
+## Key Findings
+
+- **The gap widened in all five leagues.** It grew most in `{python} the(most)`, by about `{python} f"{avg.loc[most, 'change']:.0f}"` points between the first and last ten seasons compared below, and least in `{python} the(least)`, by `{python} f"{avg.loc[least, 'change']:.0f}"`.
+- **The top moved more than the bottom.** Averaged over the five leagues, the champion's total rose by `{python} f"{top_up.mean():.0f}"` points, while the total of the club fourth from bottom fell by `{python} f"{-safe_up.mean():.0f}"`.
+- **Spain's gap has stopped growing.** La Liga averaged `{python} f"{avg.loc['La Liga', 'gap_late']:.0f}"` points over the last ten seasons and `{python} f"{mid_spain:.0f}"` over the ten before.
+- **A few clubs do most of the winning.** Bayern Munich finished top in `{python} int(bayern)` of `{python} n_seasons` seasons. Barcelona and Real Madrid account for `{python} int(duo)` of `{python} n_seasons` in Spain. Paris Saint-Germain have finished top in `{python} int(psg.sum())` of `{python} len(psg)` since `{python} label(2012)`.
+- **The same is true in Europe.** `{python} cl_top` have won `{python} int(cl_top_n)` of `{python} len(cl)` Champions Leagues. Of the `{python} len(cl_places)` clubs to reach the last four, twelve fill `{python} f"{cl_share:.0%}"` of the places.
+
+::: {#fig-gap}
+```{python}
+#| fig-alt: "Dot plot of five leagues. In every league the average gap is larger in the most recent ten seasons than in the first ten."
+order = avg.sort_values("gap_late")
+fig, ax = plt.subplots(figsize=(8, 3.9))
+ax.hlines(order.index, order["gap_early"], order["gap_late"], color=ss.RULE, linewidth=3)
+ax.plot(order["gap_early"], order.index, "o", color=ss.INDIGO, markersize=10)
+ax.plot(order["gap_late"], order.index, "o", color=ss.BRICK, markersize=10)
+for name, r in order.iterrows():
+    ax.annotate(f"{r['gap_early']:.0f}", (r["gap_early"], name), xytext=(-11, 0),
+                textcoords="offset points", ha="right", va="center", color=ss.INDIGO)
+    ax.annotate(f"{r['gap_late']:.0f}", (r["gap_late"], name), xytext=(11, 0),
+                textcoords="offset points", ha="left", va="center", color=ss.BRICK)
+top = order.iloc[-1]
+for x, yrs, color in ((top["gap_early"], early_yrs, ss.INDIGO), (top["gap_late"], late_yrs, ss.BRICK)):
+    ax.annotate(f"{label(yrs.start)} to {label(yrs.stop)}", (x, order.index[-1]), xytext=(0, 15),
+                textcoords="offset points", ha="center", fontweight="medium", color=color)
+ax.grid(False)
+ax.spines["bottom"].set_visible(False)
+ax.set_xticks([])
+ax.set_xlim(order["gap_early"].min() - 3, order["gap_late"].max() + 3)
+ax.set_ylim(-0.5, len(order) - 0.3)
+ax.tick_params(axis="y", labelcolor=ss.INK, labelsize=11.5)
+plt.show()
+```
+
+Average points between the champion and the club fourth from bottom, `{python} label(early_yrs.start)` to `{python} label(early_yrs.stop)` against `{python} label(late_yrs.start)` to `{python} label(late_yrs.stop)`. Adjusted to a 38-game season.
+:::
+
+## The Notebooks
+
+Each league notebook has an interactive chart of every season, with a menu to switch between eras, plus tables of top-four and bottom-three finishes.
+
+- [Premier League](notebooks/01_premier_league.ipynb)
+- [Bundesliga](notebooks/02_bundesliga.ipynb)
+- [La Liga](notebooks/03_la_liga.ipynb)
+- [Ligue 1](notebooks/04_ligue_1.ipynb)
+- [Serie A](notebooks/05_serie_a.ipynb)
+- [All five leagues compared](notebooks/06_comparison.ipynb)
+- [Champions League](notebooks/07_champions_league.ipynb)
+
+## Reading the Numbers
+
+- **Three points for a win.** England already gave three points for a win in `{python} label(first)`. The other four leagues gave two until the mid-1990s, which makes their early gaps look smaller. The comparison on this page therefore starts in `{python} label(THREE_PTS)`. The notebooks chart the earlier seasons too, but leave them out of their averages.
+- **Fourth from bottom, not always safe.** Most seasons relegated three clubs, but some relegated four, including the Premier League in 1994/95 and Serie A for much of the 1990s and early 2000s. Using the same place every year keeps the leagues comparable.
+- **Different season lengths.** Leagues have had between 18 and 22 teams. Points are scaled to a 38-game season so they can be compared.
+- **Final tables, not honours lists.** "Finished top" means first in the league table. A few of those titles were later taken away, including Marseille's in 1992/93 and Juventus's in 2004/05 and 2005/06.
+- **No cause is tested.** The results fit the idea that Champions League and television money keeps the same clubs on top, but there is no revenue data here to test it.
+
+## Data and Code
+
+The league tables come from Wikipedia's season pages. The Champions League results are a list kept in the project's code. Both are cached as CSV files with the project.
+
+The code is on [GitHub](https://github.com/eschnitger/eschnitger.github.io/tree/main/projects/european-football-divide).
