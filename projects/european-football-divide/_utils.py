@@ -506,6 +506,11 @@ def build_league_chart(df: pd.DataFrame,
        ),
    )
 
+   # Panel titles are annotations too. Keep them with every era's labels, or
+   # choosing an era from the menu would wipe them out.
+   fig.update_annotations(font_size=13)
+   panel_titles = [a.to_plotly_json() for a in fig.layout.annotations]
+
    TRACES_PER_ERA = 9
    era_annotations: dict[int, list] = {}
 
@@ -672,7 +677,7 @@ def build_league_chart(df: pd.DataFrame,
                  xref="x3 domain", yref="y3",
                  line=dict(dash="dot", color="rgba(255,255,255,0.3)"))
    for i in era_annotations:
-       era_annotations[i].append(hline_ann)
+       era_annotations[i] = panel_titles + era_annotations[i] + [hline_ann]
 
    total = TRACES_PER_ERA * len(eras)
    buttons = []
@@ -694,9 +699,10 @@ def build_league_chart(df: pd.DataFrame,
        menus = [dict(
            type="dropdown", direction="down", active=0,
            x=0.0, xanchor="left", y=1.1, yanchor="top",
-           bgcolor="rgba(50,50,50,0.9)",
-           bordercolor="rgba(255,255,255,0.3)",
-           font=dict(color="white", size=12), buttons=buttons,
+           # Plotly always highlights the chosen option in near-white, so the
+           # menu needs a light background and dark text to stay readable.
+           bgcolor="#d9d7d0", bordercolor="#d9d7d0",
+           font=dict(color="#111111", size=12), buttons=buttons,
        )]
 
    fig.update_layout(
@@ -706,10 +712,12 @@ def build_league_chart(df: pd.DataFrame,
        height=1000, hovermode="closest",
        legend=dict(orientation="h", yanchor="top", y=-0.1,
                    xanchor="center", x=0.5, font=dict(size=10)),
-       margin=dict(t=140),
-       annotations=era_annotations.get(0, []),
+       margin=dict(t=140, l=60, r=45),
        updatemenus=menus,
    )
+   # Assign, don't update_layout: that merges into the panel titles one by one
+   # and drops the first few labels.
+   fig.layout.annotations = era_annotations.get(0, [])
    fig.update_yaxes(title_text="Points", row=1, col=1)
    fig.update_yaxes(title_text="Gap (pts)", row=2, col=1)
    fig.update_yaxes(title_text="Ratio", row=3, col=1)

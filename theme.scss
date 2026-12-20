@@ -462,8 +462,10 @@ figure figcaption,
   text-align: left;
 }
 
+/* Not Plotly's SVGs: it sets their size itself, and in Safari "height: auto"
+   shrinks them to 150px, which hides most of the chart. */
 .cell-output-display img,
-.cell-output-display svg {
+.cell-output-display svg:not(.js-plotly-plot svg) {
   max-width: 100%;
   height: auto;
 }

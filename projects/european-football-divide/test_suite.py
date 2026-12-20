@@ -262,6 +262,26 @@ def test_canonical_team_name_merges_variants():
    print("PASS test_canonical_team_name_merges_variants")
 
 
+def test_league_chart_keeps_titles_and_labels_in_every_era():
+   df = pd.DataFrame([{
+       "Season": get_season_label(y), "Start Year": y, "Matches": 38,
+       "Champion": "A", "Title-Winning Points": 90, "2nd Place": "B",
+       "2nd Place Points": 80, "3rd Place": "C", "3rd Place Points": 70,
+       "4th Place": "D", "4th Place Points": 60, "Survived Relegation": "E",
+       "Relegation Survival Points": 40, "Relegated 1": "F",
+   } for y in range(2000, 2010)])
+   eras = [{"label": "All", "start": "2000/01", "end": "2009/10", "title": "All"},
+           {"label": "Late", "start": "2005/06", "end": "2009/10", "title": "Late"}]
+   outliers = [{"season": get_season_label(y), "y": 90, "text": f"L{y}"}
+               for y in (2001, 2002, 2003, 2006)]
+   fig = build_league_chart(enrich_dataframe(df), LEAGUES["la_liga"], eras, outliers)
+   shown = [a.text for a in fig.layout.annotations]
+   assert shown[3:] == ["L2001", "L2002", "L2003", "L2006", "2.5x"], shown
+   late = [a["text"] for a in fig.layout.updatemenus[0].buttons[1].args[1]["annotations"]]
+   assert late == shown[:3] + ["L2006", "2.5x"], late
+   print("PASS test_league_chart_keeps_titles_and_labels_in_every_era")
+
+
 def test_comparison_trend_skips_two_point_seasons():
    df = pd.DataFrame({"Season": [get_season_label(y) for y in range(1992, 2000)],
                       "Start Year": range(1992, 2000),
@@ -1261,6 +1281,7 @@ if __name__ == "__main__":
        test_clean_team_name_multiple_markers,
        test_clean_team_name_edge_cases,
        test_canonical_team_name_merges_variants,
+       test_league_chart_keeps_titles_and_labels_in_every_era,
        test_comparison_trend_skips_two_point_seasons,
        test_normalize_numeric_string,
        test_find_league_table_picks_right_one,
