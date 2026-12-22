@@ -1,5 +1,5 @@
 <div class="tile-wall">
-<div class="tile tile-title"><div><h2>Projects</h2><p>examples <%= items.length %></p></div></div>
+<div class="tile tile-title"><div><h2>Projects</h2></div></div>
 <% for (const item of items) { %>
 <div class="tile" <%= metadataAttrs(item) %>><a href="<%- item.path %>"><img src="<%- item.path.replace(/index\.(qmd|html)$/, 'tile.png') %>" alt="" loading="lazy"><span class="tile-label"><%= item.title %></span></a></div>
 <% } %>
