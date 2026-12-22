@@ -237,7 +237,19 @@ def european_football_divide():
     _save(fig, "european-football-divide")
 
 
+def us_population_change():
+    df = pd.read_csv(PROJECTS / "us-population-change" / "data" / "growth.csv")
+    fig, ax = _figure()
+    last = df["year"] == df["year"].max()
+    ax.bar(df["year"], df["pct"], width=0.8, color=[ss.BRICK if x else ss.RULE for x in last])
+    ax.set_xticks([1920, 1960, 2000])
+    ax.set_yticks([0, 1, 2], ["0", "1%", "2%"])
+    ss.axis_heading(ax, "Population growth per year")
+    _save(fig, "us-population-change")
+
+
 THUMBNAILS = {
+    "us-population-change": us_population_change,
     "european-football-divide": european_football_divide,
     "GardenProject": garden_project,
     "ingenuity-flight-log": ingenuity_flight_log,

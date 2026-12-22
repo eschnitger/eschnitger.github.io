@@ -311,7 +311,22 @@ def ingenuity_flight_log():
     _save(fig, "ingenuity-flight-log")
 
 
+def us_population_change():
+    # One circle per year, 1901 to 2026, sized by population growth.
+    # Fast years in teal, near-standstill years in ember.
+    df = pd.read_csv(PROJECTS / "us-population-change" / "data" / "growth.csv")
+    g = df["pct"].to_numpy(dtype=float)
+    fig, ax = _canvas()
+    centres, step = _grid(len(g), 11, pad=0.06)
+    for (x, y), v in zip(centres, g):
+        r = step * (0.09 + 0.38 * np.sqrt(max(v, 0) / g.max()))
+        colour = EMBER if v < 0.55 else TEAL if v > 1.7 else WHITE if v > 1 else GREY1
+        ax.add_patch(Circle((x, y), r, color=colour, lw=0))
+    _save(fig, "us-population-change")
+
+
 TILES = {
+    "us-population-change": us_population_change,
     "european-football-divide": european_football_divide,
     "GardenProject": garden_project,
     "ingenuity-flight-log": ingenuity_flight_log,

@@ -1,0 +1,15 @@
+---
+title: "America Has All but Stopped Growing"
+description: "U.S. population growth since 1900, the country's growing diversity, and how immigration policy changed who arrives."
+author: "Eric Schnitger"
+date: 2026-12-22
+categories: [data-viz, python, JavaScript, demographics, immigration]
+image: thumbnail.png
+page-layout: full
+toc: false
+html-table-processing: none
+---
+
+```{=html}
+{{< include _embed.html >}}
+```
