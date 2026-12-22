@@ -1,0 +1,581 @@
+---
+title: "Garden Planner"
+description: "A four-year vegetable rotation and drip schedule for a zone 10b garden, with Rachio Flex Daily settings that follow what is actually planted."
+author: "Eric Schnitger"
+date: 2026-12-14
+categories: [Python, Pyodide, Gardening]
+image: thumbnail.png
+page-layout: full
+toc: false
+html-table-processing: none
+resources:
+  - garden_data.py
+  - garden_log.py
+  - webapp.py
+  - garden_reminders.py
+---
+
+Three raised beds and a vine annex in Altadena, zone 10b. The beds are on a four-year rotation, grouped by how much water each crop family needs. A Rachio controller waters them on drip. The model behind this page works out what goes where each year, when to sow, and what to set in the Rachio app each month. It takes into account what was actually planted, not just what was planned.
+
+Pick a year to see its plan. Under **Your log**, record what you really planted, pulled or changed in the Rachio app. Every tab then updates: crop dates shift the watering, a plot planted with a different family re-plans later years, and a Rachio setting you change yourself stays yours. The model is the same Python that prints the paper sheets, running in your browser. Your log stays in this browser unless you download it.
+
+```{=html}
+<style>
+.gp { --gp-line: var(--color-divider, #e4e1d8); --gp-soft: var(--color-surface-offset, #f1efe8);
+      --gp-muted: var(--color-text-muted, #6d6a60); --gp-accent: var(--color-accent, #a63d2f);
+      --gp-blue: #2f5d8a; margin: 1.2rem 0 3rem; font-variant-numeric: tabular-nums; }
+.gp-bar { display: flex; flex-wrap: wrap; gap: .6rem 1.2rem; align-items: center; margin-bottom: .8rem; }
+.gp-years { display: inline-flex; border: 1px solid var(--gp-line); border-radius: 8px; overflow: hidden; }
+.gp-years button { border: 0; background: transparent; padding: .45rem .9rem; font: inherit; cursor: pointer; color: inherit; }
+.gp-years button + button { border-left: 1px solid var(--gp-line); }
+.gp-years button[aria-pressed="true"] { background: var(--gp-accent); color: #fff; }
+.gp-span { color: var(--gp-muted); }
+.gp-tabs { display: flex; flex-wrap: wrap; gap: .2rem; border-bottom: 1px solid var(--gp-line); margin-bottom: 1rem; }
+.gp-tabs button { border: 0; background: none; padding: .55rem .9rem; font: inherit; cursor: pointer; color: var(--gp-muted);
+                  border-bottom: 2px solid transparent; margin-bottom: -1px; }
+.gp-tabs button[aria-selected="true"] { color: var(--color-text, #23211b); border-bottom-color: var(--gp-accent); font-weight: 600; }
+.gp-panel[hidden] { display: none; }
+.gp-status { padding: 1rem; background: var(--gp-soft); border-radius: 8px; color: var(--gp-muted); }
+.gp-status.err { color: #8a2f2f; }
+.gp h3 { margin-top: 1.6rem; font-size: 1.15rem; }
+.gp h3:first-child { margin-top: .2rem; }
+.gp-note { color: var(--gp-muted); font-size: .9em; max-width: 60rem; }
+.gp-scroll { overflow-x: auto; }
+.gp table { border-collapse: collapse; width: 100%; font-size: .9rem; }
+.gp th, .gp td { padding: .4rem .5rem; text-align: left; vertical-align: top; border-bottom: 1px solid var(--gp-line); }
+.gp th { font-weight: 600; color: var(--gp-muted); font-size: .8rem; text-transform: uppercase; letter-spacing: .03em; }
+.gp-grid td, .gp-grid th { text-align: center; border: 5px solid transparent; background-clip: padding-box; padding: .35rem .1rem; min-width: 3.6rem; }
+.gp-grid th.gp-rowhead, .gp-grid td.gp-rowhead { text-align: right; min-width: 8rem; padding-right: .7rem; background: none; }
+.gp-grid .kc { font-size: 1.15rem; font-weight: 700; display: block; }
+.gp-grid td.fill { color: #fff; }
+.gp-grid .sub { font-size: .8rem; color: inherit; display: block; line-height: 1.25; }
+.gp-grid .off { color: #4a4842; font-style: italic; font-size: .8rem; background-color: #e9e7e0; }
+.gp-grid .chg { outline: 3px solid #c4281c; outline-offset: -2px; }
+.gp-grid .yours { color: inherit; font-size: .8rem; font-style: italic; font-weight: 600; display: block; }
+/* Coloured cells and bars set their own solid background and text, so ask
+   Safari's Adaptive Dark Mode (27.3 on) not to recolour them. The rest of the
+   page may adapt. */
+.gp-grid td.fill, .gp-grid td.off, .gp-rot td.same, .gp-rot td.moved,
+.gp-gantt .bar, .gp-legend span::before { color-scheme: only light; }
+.gp .gp-rot td { text-align: center; font-weight: 600; border: 5px solid transparent; background-clip: padding-box; }
+.gp-rot td.same, .gp-rot td.moved { color: #fff; }
+.gp-rot td small { display: block; font-weight: 400; font-size: .8rem; color: inherit; }
+.gp-rot td.moved { outline: 3px solid #c4281c; outline-offset: -2px; }
+.gp-kind { font-weight: 600; white-space: nowrap; }
+.gp-kind.problem, .gp-kind.rotation, .gp-kind.re-planned { color: #8a2f2f; }
+.gp-kind.your.settings, .gp-kind.your-settings { color: var(--gp-blue); }
+.gp-edits td:first-child { white-space: nowrap; }
+.gp-edits tr.key td.what { color: #8a2f2f; font-weight: 600; }
+.gp-edits tr.mine td.what { color: var(--gp-blue); font-style: italic; }
+.gp-edits tr.done td { opacity: .45; text-decoration: line-through; }
+.gp-edits input { transform: scale(1.15); }
+.gp-gantt { position: relative; overflow-x: auto; }
+.gp-gantt .row, .gp-gantt .months { min-width: 52rem; }
+.gp-gantt .row { display: grid; grid-template-columns: 14rem 1fr; align-items: center; min-height: 2.3rem; }
+.gp-gantt .lab { text-align: right; padding-right: .8rem; font-size: 1rem; line-height: 1.3; }
+.gp-gantt .lab b { display: block; font-size: 1.15rem; }
+.gp-gantt .lab small { font-size: .9rem; color: inherit; opacity: .8; }
+.gp-gantt .track { position: relative; height: 2rem; background: repeating-linear-gradient(90deg, transparent 0, transparent calc(100%/12 - 1px), var(--gp-line) calc(100%/12 - 1px), var(--gp-line) calc(100%/12)); }
+.gp-gantt .bar { position: absolute; top: .15rem; height: 1.7rem; border-radius: 4px; font-size: .95rem; line-height: 1.6rem;
+                 padding: 0 .45rem; white-space: nowrap; overflow: hidden; color: #222; }
+.gp-gantt .out { position: absolute; top: .15rem; font-size: .95rem; line-height: 1.7rem; white-space: nowrap; padding: 0 .4rem; }
+.gp-gantt .bar.plan { border: 1px dashed #77736a; }
+.gp-gantt .bar.log { border: 1px solid #222; color: #fff; font-weight: 600; }
+.gp-gantt .months { display: grid; grid-template-columns: 14rem repeat(12, 1fr); font-size: .95rem; font-weight: 600; color: var(--gp-muted); text-align: center; margin-bottom: .2rem; }
+.gp-gantt .plot { margin-top: 1.2rem; }
+.gp-legend { display: flex; gap: 1.2rem; flex-wrap: wrap; font-size: .95rem; color: inherit; margin: .4rem 0 .8rem; }
+.gp-legend span::before { content: ""; display: inline-block; width: 1.6rem; height: .7rem; margin-right: .35rem; vertical-align: middle; border-radius: 2px; }
+.gp-legend .lp::before { background-color: #dedad0; border: 1px dashed #77736a; }
+.gp-legend .ll::before { background-color: #5f5d56; border: 1px solid #222; }
+.gp-form { display: grid; grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr)); gap: .6rem .9rem; align-items: end;
+           background: var(--gp-soft); padding: 1rem; border-radius: 8px; }
+.gp-form label { display: flex; flex-direction: column; font-size: .8rem; color: var(--gp-muted); gap: .2rem; }
+.gp-form input, .gp-form select { font: inherit; font-size: .95rem; padding: .35rem .45rem; border: 1px solid rgba(0,0,0,.2);
+                                  border-radius: 6px; background: #fff; color: #222; }
+.gp-form .wide { grid-column: span 2; }
+.gp-rows { border: 0; margin: 0; padding: 0; min-width: 0; }
+.gp-rows legend { float: none; width: auto; margin: 0 0 .2rem; padding: 0; font-size: .8rem; color: var(--gp-muted); }
+.gp-rows div { display: flex; flex-wrap: wrap; gap: .3rem; }
+.gp-form .gp-rows label { display: inline-flex; flex-direction: row; align-items: center; gap: .3rem; font-size: .95rem; color: #222;
+                          background: #fff; border: 1px solid rgba(0,0,0,.2); border-radius: 6px; padding: .35rem .6rem; cursor: pointer; }
+.gp-btn { font: inherit; padding: .45rem .95rem; border-radius: 6px; border: 1px solid rgba(0,0,0,.25); background: #fff; cursor: pointer; color: #222; }
+.gp-btn.primary { background: var(--gp-accent); border-color: var(--gp-accent); color: #fff; }
+.gp-btn:hover { filter: brightness(.95); }
+.gp-btns { display: flex; flex-wrap: wrap; gap: .5rem; margin: .9rem 0; }
+.gp-log td.x { width: 6rem; white-space: nowrap; text-align: right; }
+.gp .gp-log button.edit { color: var(--gp-blue); font-size: .9rem; text-decoration: underline; margin-right: .5rem; }
+.gp-log tr.editing td { background: var(--gp-soft); font-weight: 600; }
+#gp-form-title { scroll-margin-top: 6rem; }
+.gp-log button { border: 0; background: none; cursor: pointer; color: #8a2f2f; font-size: 1rem; }
+.gp-problems { color: #8a2f2f; font-size: .9rem; }
+.gp-hidden { display: none !important; }
+.gp-rem { display: flex; flex-wrap: wrap; gap: .8rem 1.5rem; align-items: center; justify-content: space-between;
+          background: var(--gp-soft); padding: .9rem 1rem; border-radius: 8px; margin-bottom: .6rem; }
+.gp-rem p { margin: .2rem 0; }
+.gp-rem label { display: block; }
+.gp-how { margin: .3rem 0 1rem; font-size: .92rem; }
+.gp-how summary { cursor: pointer; color: var(--gp-accent); }
+.gp-how p { max-width: 60rem; }
+.gp-steps td:first-child { font-weight: 700; width: 1.5rem; }
+.gp-steps td:nth-child(2) { font-weight: 600; white-space: nowrap; }
+.gp-steps td:nth-child(3) i { font-style: normal; color: #2f6fd6; font-weight: 600; }
+</style>
+
+<div class="gp" id="gp">
+  <div class="gp-bar">
+    <div class="gp-years" role="group" aria-label="Rotation year" id="gp-years"></div>
+    <span class="gp-span" id="gp-span"></span>
+  </div>
+  <div class="gp-tabs" role="tablist" id="gp-tabs">
+    <button role="tab" data-tab="overview" aria-selected="true">Overview</button>
+    <button role="tab" data-tab="rachio">Rachio</button>
+    <button role="tab" data-tab="growing">What's growing</button>
+    <button role="tab" data-tab="tasks">Tasks</button>
+    <button role="tab" data-tab="log">Your log</button>
+    <button role="tab" data-tab="setup">Rachio setup</button>
+  </div>
+  <div class="gp-status" id="gp-status">Loading Python in your browser (about 10 MB the first time)…</div>
+
+  <section class="gp-panel" data-panel="overview" hidden>
+    <h3>Rotation, as planned and as it now stands</h3>
+    <div class="gp-scroll"><table class="gp-rot" id="gp-rot"></table></div>
+    <p class="gp-note">Each family visits each plot once in four years. A red outline means your log changed that plot's family, either directly or because later years were re-planned around what you grew.</p>
+    <h3>What your log changed</h3>
+    <div id="gp-notes"></div>
+  </section>
+
+  <section class="gp-panel" data-panel="rachio" hidden>
+    <h3>Settings by month</h3>
+    <p class="gp-note">The big number is the Crop Coefficient to set in the Rachio app. Below it is what Flex Daily should then do in a typical month with no rain: how often it runs and for how long. It can only water on whole days, so “every 3–4 days” means some gaps are 3 days and some are 4. A red outline means change something on the 1st of that month.</p>
+    <div class="gp-scroll"><table class="gp-grid" id="gp-grid"></table></div>
+    <h3>Edit checklist</h3>
+    <p class="gp-note">Every change to make in the app this year, in date order. Tick each one off; the ticks are saved in this browser. Red lines are schedule and ball-valve changes; blue lines are your own changes from the log.</p>
+    <div class="gp-scroll"><table class="gp-edits" id="gp-edits"></table></div>
+  </section>
+
+  <section class="gp-panel" data-panel="growing" hidden>
+    <h3>What is in the ground, plot by plot</h3>
+    <div class="gp-legend"><span class="lp">from the plan</span><span class="ll">from your log</span></div>
+    <div class="gp-gantt" id="gp-gantt"></div>
+  </section>
+
+  <section class="gp-panel" data-panel="tasks" hidden>
+    <div class="gp-rem">
+      <div>
+        <b>Add to Apple Reminders</b>
+        <p class="gp-note" id="gp-rem-count">This year's tasks and Rachio changes, each due at 9 AM on its day.</p>
+        <label class="gp-note"><input type="checkbox" id="gp-rem-future" checked> skip dates already past</label>
+        <label class="gp-note"><input type="checkbox" id="gp-rem-again"> include ones already sent from this browser</label>
+      </div>
+      <button class="gp-btn primary" type="button" id="gp-rem-go">Add to Reminders</button>
+    </div>
+    <p class="gp-note gp-hidden" id="gp-rem-msg"></p>
+    <details class="gp-how">
+      <summary>One-time setup: make the “Garden Reminders” shortcut (about 5 minutes)</summary>
+      <p class="gp-note">A web page can't add reminders by itself. The button copies the list and opens a shortcut called <b>Garden Reminders</b>, which adds them. Make it once, on your iPhone or Mac; iCloud copies it to your other devices.</p>
+      <p><b>Before you start:</b> in the Reminders app, make a list called <b>Garden</b>.</p>
+      <p><b>Make the shortcut.</b> Open the Shortcuts app and tap <b>+</b>. Tap the name at the top and call it <b>Garden Reminders</b>, spelled exactly like that. Then add these 8 actions in order. To add one, tap the search field at the bottom (on a Mac, the search box on the right), type the name in the first column, and tap it. Words in blue in an action are blanks: tap one to fill it in.</p>
+      <div class="gp-scroll"><table class="gp-steps">
+        <tr><th>#</th><th>Search for</th><th>When it's set up, it reads</th><th>How</th></tr>
+        <tr><td>1</td><td>Get Dictionary from Input</td><td>Get dictionary from <i>Shortcut Input</i></td><td>Tap the blank and pick <b>Shortcut Input</b>.</td></tr>
+        <tr><td>2</td><td>Get Dictionary Value</td><td>Get <i>Value</i> for <i>items</i> in <i>Dictionary</i></td><td>Tap <i>Key</i> and type <code>items</code>. The last blank fills itself in.</td></tr>
+        <tr><td>3</td><td>Repeat with Each</td><td>Repeat with each item in <i>Dictionary Value</i></td><td>Fills itself in. It adds an <b>End Repeat</b>; put actions 4 to 8 above that line.</td></tr>
+        <tr><td>4</td><td>Get Dictionary Value</td><td>Get <i>Value</i> for <i>title</i> in <i>Repeat Item</i></td><td>Type <code>title</code> for the key. If the last blank isn't Repeat Item, tap it and pick <b>Repeat Item</b>.</td></tr>
+        <tr><td>5</td><td>Set Variable</td><td>Set variable <i>Title</i> to <i>Dictionary Value</i></td><td>Tap <i>Variable Name</i> and type <code>Title</code>.</td></tr>
+        <tr><td>6</td><td>Get Dictionary Value</td><td>Get <i>Value</i> for <i>alert</i> in <i>Repeat Item</i></td><td>As in step 4, with <code>alert</code>.</td></tr>
+        <tr><td>7</td><td>Set Variable</td><td>Set variable <i>When</i> to <i>Dictionary Value</i></td><td>As in step 5, with <code>When</code>.</td></tr>
+        <tr><td>8</td><td>Add New Reminder</td><td>Add <i>Title</i> to <i>Garden</i>, alert at <i>When</i></td><td>Tap <i>Reminder</i>, then <b>Select Variable</b> (or the variable list above the keyboard) and pick <b>Title</b>. Tap the list name and pick <b>Garden</b>. Tap the arrow (or <b>Show More</b>), turn on <b>Alert</b> or <b>Remind Me</b>, choose <b>At Time</b>, and pick the variable <b>When</b>.</td></tr>
+      </table></div>
+      <p class="gp-note">Tap <b>Done</b>. The first time it runs, Shortcuts asks for permission to use Reminders: allow it. The labels in step 8 differ a little between iOS versions; what matters is the title, the Garden list and the alert time.</p>
+      <p><b>Test it.</b> Choose a year above, tick “include ones already sent”, and press <b>Add to Reminders</b>. The Garden list should fill with dated reminders.</p>
+      <p class="gp-note">The page remembers what it has sent from this browser and only sends new items next time, for example after a log entry moves a planting. Reminders that no longer apply aren't removed, so delete those yourself.</p>
+    </details>
+    <h3>Planting tasks</h3>
+    <div class="gp-scroll"><table id="gp-tasks"></table></div>
+  </section>
+
+  <section class="gp-panel" data-panel="log" hidden>
+    <h3 id="gp-form-title">Add to your log</h3>
+    <form class="gp-form" id="gp-form" autocomplete="off">
+      <label>Date<input type="date" name="date" required></label>
+      <label>Action
+        <select name="action">
+          <option value="plant">plant</option><option value="pull">pull</option>
+          <option value="skip">didn't plant (skip)</option>
+          <option value="rachio">Rachio change</option><option value="note">note</option>
+        </select></label>
+      <label>Plot
+        <select name="plot">
+          <option>L1</option><option>L2</option><option>M</option><option>S</option>
+          <option>annex</option>
+        </select></label>
+      <fieldset class="gp-rows wide" data-for="plant pull skip note">
+        <legend id="gp-rows-legend">Row</legend>
+        <div id="gp-rows"></div>
+      </fieldset>
+      <label data-for="plant pull skip">Crop<select name="crop" id="gp-crop"></select></label>
+      <label data-for="plant">Variety<input name="variety" placeholder="optional"></label>
+      <label data-for="plant">Count<input name="count" type="number" min="1" placeholder="optional"></label>
+      <label data-for="rachio">Setting
+        <select name="setting">
+          <option value="kc">Crop Coefficient</option><option value="root_depth">Root Depth</option>
+          <option value="depletion">Allowed Depletion</option>
+        </select></label>
+      <label data-for="rachio">Value<input name="value" placeholder="number, or auto"></label>
+      <label class="wide">Note<input name="note" placeholder="optional"></label>
+      <div class="wide" style="display:flex; flex-wrap:wrap; gap:.5rem"><button class="gp-btn primary" type="submit" id="gp-save">Add</button>
+        <button class="gp-btn gp-hidden" type="button" id="gp-cancel">Cancel</button></div>
+    </form>
+    <div class="gp-problems" id="gp-problems"></div>
+    <div class="gp-btns">
+      <button class="gp-btn" id="gp-download" type="button">Download garden_log.csv</button>
+      <label class="gp-btn">Load a CSV…<input type="file" accept=".csv,text/csv" id="gp-upload" class="gp-hidden"></label>
+      <button class="gp-btn" id="gp-clear" type="button">Clear the log</button>
+    </div>
+    <p class="gp-note"><b>Rows</b> are the drip lines. Row 1 is the north edge, where the trellis is; in the annex it is the line nearest Bed M. If a bed is mixed, add one entry per crop and tick its row, say cucumber in row 1 of M and kale in row 2. Your entry replaces the plan in that row only, and the other rows stay on the plan. Leave the rows unticked if the entry covers the whole plot.</p>
+    <p class="gp-note">A plot you never log follows the plan. Once you log a plot for a season without giving rows, log every planting there: planned crops dated before your latest entry in that plot are taken as not planted. For a pull, leave the crop blank to clear the whole plot. If you never planted something the plan expected, log it as <b>didn't plant</b>, dated any day in that season: it drops just that crop and leaves the rest of the plot on the plan. A Rachio change holds until you log the same setting with the value <code>auto</code>.</p>
+    <h3>Entries</h3>
+    <p class="gp-note">Press <b>Edit</b> to change an entry, including its date. It opens in the form above; <b>Save changes</b> updates it.</p>
+    <div class="gp-scroll"><table class="gp-log" id="gp-log"></table></div>
+  </section>
+
+  <section class="gp-panel" data-panel="setup" hidden>
+    <h3>Enter once</h3>
+    <div class="gp-scroll"><table id="gp-setup"></table></div>
+    <h3>Advanced zone settings that never change</h3>
+    <div class="gp-scroll"><table id="gp-adv"></table></div>
+    <p class="gp-note">Flex Daily keeps a moisture balance for each zone. Each day it subtracts reference ET times the Crop Coefficient and adds any rain. It waters once the deficit reaches Root Depth × Available Water × Allowed Depletion, refilling exactly that much. So Root Depth and Allowed Depletion set how much each run puts down, and the Crop Coefficient sets how often. You never type minutes. The coefficients here are planning estimates from long-term weather averages; check the soil a week after each change and adjust.</p>
+  </section>
+</div>
+
+<script src="https://cdn.jsdelivr.net/pyodide/v0.26.4/full/pyodide.js"></script>
+<script>
+(() => {
+  const LOG_KEY = "garden-planner-log-v1", DONE_KEY = "garden-planner-done-v1";
+  const FIELDS = ["date","plot","row","action","crop","variety","count","setting","value","note"];
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+  let editing = null, ROWS = {}, py = null, S = null, year = 1, tab = "overview";
+
+  // ---- CSV, small and strict enough for this log -------------------------
+  function parseCSV(text) {
+    const lines = text.split(/\r?\n/).filter(l => l.trim() && !l.trim().startsWith("#"));
+    const split = line => { const out = []; let cur = "", q = false;
+      for (let i = 0; i < line.length; i++) { const c = line[i];
+        if (q) { if (c === '"' && line[i+1] === '"') { cur += '"'; i++; } else if (c === '"') q = false; else cur += c; }
+        else if (c === '"') q = true; else if (c === ",") { out.push(cur); cur = ""; } else cur += c; }
+      out.push(cur); return out; };
+    if (!lines.length) return [];
+    const head = split(lines[0]).map(h => h.trim());
+    return lines.slice(1).map(l => { const v = split(l); const r = {};
+      FIELDS.forEach(f => { const i = head.indexOf(f); r[f] = i >= 0 ? (v[i] ?? "").trim() : ""; }); return r; });
+  }
+  const cell = v => /[",\n]/.test(v) ? '"' + String(v).replace(/"/g, '""') + '"' : String(v ?? "");
+  const toCSV = rows => [FIELDS.join(",")].concat(rows.map(r => FIELDS.map(f => cell(r[f] ?? "")).join(","))).join("\n") + "\n";
+  const loadRows = () => { try { return parseCSV(localStorage.getItem(LOG_KEY) || ""); } catch { return []; } };
+  const saveRows = rows => localStorage.setItem(LOG_KEY, toCSV(rows));
+  const done = () => { try { return JSON.parse(localStorage.getItem(DONE_KEY) || "{}"); } catch { return {}; } };
+
+  // ---- Python -------------------------------------------------------------
+  async function boot() {
+    try {
+      py = await loadPyodide();
+      for (const f of ["garden_log.py", "garden_data.py", "garden_reminders.py", "webapp.py"]) {
+        const r = await fetch(f, {cache: "no-cache"});
+        if (!r.ok) throw new Error("could not fetch " + f);
+        py.FS.writeFile("/home/pyodide/" + f, await r.text());
+      }
+      py.runPython("import sys; sys.path.insert(0, '/home/pyodide'); import webapp");
+      const crops = JSON.parse(py.runPython("webapp.crops()"));
+      ROWS = crops.rows || {}; fillCrops(crops); syncForm(); drawRows();
+      await recompute();
+      $("gp-status").classList.add("gp-hidden");
+      show(tab);
+    } catch (e) {
+      $("gp-status").textContent = "The planner could not start: " + e.message;
+      $("gp-status").classList.add("err");
+    }
+  }
+  async function recompute() {
+    const w = py.globals.get("webapp");
+    const problems = w.set_log(toCSV(loadRows())).toJs();
+    S = JSON.parse(w.state(year));
+    w.destroy();
+    $("gp-problems").innerHTML = problems.map(p => "⚠ " + esc(p)).join("<br>");
+    render();
+  }
+
+  // ---- year and tabs ------------------------------------------------------
+  function drawYears() {
+    $("gp-years").innerHTML = [1,2,3,4].map(y => `<button type="button" data-y="${y}" aria-pressed="${y===year}">Year ${y}</button>`).join("");
+    $("gp-span").textContent = S ? S.years[year] : "";
+  }
+  $("gp-years").addEventListener("click", async e => {
+    const b = e.target.closest("button"); if (!b || !py) return;
+    year = +b.dataset.y; S = JSON.parse(py.runPython(`webapp.state(${year})`)); render();
+  });
+  function show(t) {
+    tab = t;
+    document.querySelectorAll("#gp-tabs button").forEach(b => b.setAttribute("aria-selected", b.dataset.tab === t));
+    document.querySelectorAll(".gp-panel").forEach(p => p.hidden = !S || p.dataset.panel !== t);
+  }
+  $("gp-tabs").addEventListener("click", e => { const b = e.target.closest("button"); if (b) show(b.dataset.tab); });
+
+  // ---- drawing ------------------------------------------------------------
+  // A solid light tint, for dark text.
+  const pale = hex => { const n = parseInt(hex.slice(1), 16);
+    return `rgb(${[n>>16&255, n>>8&255, n&255].map(x => Math.round(255 - (255 - x) * .4)).join(",")})`; };
+  // A family colour dark enough for white text (contrast 4.7 or better),
+  // then darker still the thirstier the month.
+  function deep(hex, kc) {
+    const n = parseInt(hex.slice(1), 16); let c = [n>>16&255, n>>8&255, n&255];
+    const lum = v => v.map(x => (x /= 255) <= .04045 ? x / 12.92 : ((x + .055) / 1.055) ** 2.4)
+                      .reduce((s, x, i) => s + x * [.2126, .7152, .0722][i], 0);
+    while (1.05 / (lum(c) + .05) < 4.7) c = c.map(x => x * .97);
+    const k = 1 - .15 * Math.min(1, kc);
+    return `rgb(${c.map(x => Math.round(x * k)).join(",")})`;
+  }
+  const famColour = f => (S.family_colour[f] || ({annex:"#d98a5f", other:"#c9a227", cover:"#9aab7a", companion:"#6aa84f"})[f] || "#999");
+  const fmtDate = iso => { const d = new Date(iso + "T12:00:00"); return d.toLocaleDateString("en-US", {month: "short", day: "numeric"}); };
+
+  function render() {
+    drawYears();
+    // rotation
+    let h = "<tr><th></th>" + S.plots.map(p => `<th>${esc(p)}<br><small>${esc(S.plot_names[p])}</small></th>`).join("") + "</tr>";
+    for (const y of [1,2,3,4]) {
+      h += `<tr><td class="gp-rowhead"><b>Year ${y}</b><br><small>${esc(S.years[y])}${y === year ? "<br>(selected)" : ""}</small></td>`;
+      for (const p of S.plots) {
+        const now = S.rotation[y][p], plan = S.rotation_plan[y][p], same = now === plan;
+        h += `<td class="${same ? "same" : "moved"}" style="background-color:${deep(famColour(now), y===year ? 1 : 0)}">${esc(S.family_label[now])}<small>${same ? "as planned" : "plan: " + esc(S.family_label[plan])}</small></td>`;
+      }
+      h += "</tr>";
+    }
+    $("gp-rot").innerHTML = h;
+    $("gp-notes").innerHTML = S.notes.length
+      ? "<table><tr><th>Year</th><th>What</th><th></th></tr>" + S.notes.map(n =>
+          `<tr><td>${n.year ? "Year " + n.year : ""}</td><td class="gp-kind ${esc(n.kind.replace(" ", "-"))}">${esc(n.kind)}</td><td>${esc(n.text)}</td></tr>`).join("") + "</table>"
+      : `<p class="gp-note">Nothing yet: your log is empty, so everything here is the plan.</p>`;
+
+    // Rachio grid
+    let g = "<tr><th class='gp-rowhead'></th>" + S.months.map(m => `<th>${m}</th>`).join("") + "</tr>";
+    for (const z of S.zones) {
+      const first = z.months.find(m => m.on);
+      g += `<tr><td class="gp-rowhead"><b>Station ${z.station}</b><br>${esc(z.label)}<br><small>${z.rate} in/hr${first ? ` · RD ${first.rd} in · AD ${first.mad}%` : ""}</small></td>`;
+      let prev = null;
+      z.months.forEach((m, i) => {
+        if (!m.on) { const chg = prev === null || prev.on;
+          g += `<td class="off${chg ? " chg" : ""}">off<br>schedule</td>`; prev = m; return; }
+        const chg = !prev || !prev.on || m.kc !== prev.kc || m.rd !== prev.rd;
+        const col = famColour(m.fams[0]);
+        g += `<td class="fill${chg ? " chg" : ""}" style="background-color:${deep(col, m.kc)}">` +
+             `<span class="kc">${m.kc.toFixed(2)}</span>` +
+             `<span class="sub">${esc(m.every).replace("every ", "every<br>")}</span>` +
+             `<span class="sub">${m.mins} min</span>` +
+             (prev && prev.on && m.rd !== prev.rd ? `<span class="sub" style="font-weight:700">RD ${m.rd}</span>` : "") +
+             (m.own.length ? `<span class="yours">yours</span>` : "") + "</td>";
+        prev = m;
+      });
+      g += "</tr>";
+    }
+    g += "<tr><td class='gp-rowhead'><b>Bed L valves</b><br><small>manual</small></td>";
+    S.valves.forEach((v, i) => { const note = S.valve_notes[String(i)];
+      g += `<td class="fill" style="background-color:${v === "both" ? "#5f5d56" : "#8a2f2f"}"><span class="sub">open ${v}</span>${note ? `<span class="sub" style="font-style:italic">${esc(note)}</span>` : ""}</td>`; });
+    $("gp-grid").innerHTML = g + "</tr>";
+
+    // edit checklist
+    const ticks = done();
+    $("gp-edits").innerHTML = "<tr><th></th><th>When</th><th>Station</th><th>Change</th><th>Why</th></tr>" + S.edits.map(e => {
+      const id = `${year}|${e.date}|${e.station}|${e.what}`;
+      const key = /ball valve|remove|add the|OFF every/.test(e.what), mine = /^(you |back to the model)/.test(e.what);
+      return `<tr class="${key ? "key" : ""} ${mine ? "mine" : ""} ${ticks[id] ? "done" : ""}"><td><input type="checkbox" data-id="${esc(id)}" ${ticks[id] ? "checked" : ""} aria-label="done"></td>` +
+             `<td>${fmtDate(e.date)}</td><td>${e.station}</td><td class="what">${esc(e.what)}</td><td class="gp-note">${esc(e.why)}</td></tr>`;
+    }).join("");
+
+    // what's growing
+    const y0 = new Date(S.year_start + "T00:00:00"), y1 = new Date(S.year_end + "T23:59:59"), span = y1 - y0;
+    const pos = iso => Math.max(0, Math.min(1, (new Date(iso + "T12:00:00") - y0) / span));
+    let gt = `<div class="months"><span></span>${S.months.map(m => `<span>${m}</span>`).join("")}</div>`;
+    for (const p of S.plots.concat(["annex"])) {
+      const items = S.growing[p] || [];
+      gt += `<div class="plot"><div class="row"><div class="lab"><b>${esc(p === "annex" ? "Annex" : p)}</b>${p === "annex" ? "" : esc(S.family_label[S.rotation[year][p]])}</div><div></div></div>`;
+      if (!items.length) gt += `<div class="row"><div class="lab gp-note">empty</div><div class="track"></div></div>`;
+      for (const it of items) {
+        const a = pos(it.start), b = pos(it.end), label = it.crop + (it.rows ? ", " + it.rows : "") + (it.variety ? " · " + it.variety : "") + (it.count ? " × " + it.count : "");
+        const dates = it.start < S.year_start ? "from last year → " + fmtDate(it.end)
+          : it.end > S.year_end ? fmtDate(it.start) + " → into next year" : fmtDate(it.start) + " – " + fmtDate(it.end);
+        // dates that would not fit inside a short bar go beside it
+        const fits = (b - a) * 100 > dates.length * 1.15 + 2;
+        const beside = fits ? "" : `<span class="out" style="${b > .7 ? `right:${(1 - a) * 100}%` : `left:${b * 100}%`}">${esc(dates)}</span>`;
+        gt += `<div class="row"><div class="lab">${esc(it.crop)}${it.rows ? `<small> · ${esc(it.rows)}</small>` : ""}</div><div class="track"><div class="bar ${it.source}" style="left:${a*100}%;width:${Math.max(.6,(b-a)*100)}%;background-color:${it.source === "log" ? deep(famColour(it.family), 0) : pale(famColour(it.family))}" title="${esc(label)}: ${fmtDate(it.start)} to ${fmtDate(it.end)}">${fits ? esc(dates) : ""}</div>${beside}</div></div>`;
+      }
+      gt += "</div>";
+    }
+    $("gp-gantt").innerHTML = gt;
+
+    // tasks
+    const kc = {tray:"#7b5aa6", direct:"#3f7a52", plant:"#b0443a", buy:"#2f5d8a", cultivate:"#5f7034", valve:"#8a2f2f"};
+    $("gp-tasks").innerHTML = "<tr><th>When</th><th>Action</th><th>How many</th></tr>" + S.tasks.map(t =>
+      `<tr><td style="white-space:nowrap;font-weight:600">${esc(t.when)}</td><td style="color:${kc[t.kind] || "inherit"}${t.kind === "valve" ? ";font-weight:700" : ""}">${esc(t.action)}</td><td>${esc(t.units)}</td></tr>`).join("");
+
+    // setup
+    $("gp-setup").innerHTML = "<tr><th>Setting</th><th>Value</th><th>Why</th></tr>" + S.setup.map(s =>
+      `<tr><td><b>${esc(s.setting)}</b></td><td>${esc(s.value)}</td><td class="gp-note">${esc(s.why)}</td></tr>`).join("");
+    $("gp-adv").innerHTML = "<tr><th>Station</th><th>Nozzle Inches Per Hour</th><th>Efficiency</th><th>Available Water</th><th>Area</th></tr>" +
+      S.stations.map(s => `<tr><td><b>${s.station}</b> · ${esc(s.label)}</td><td>${s.rate}</td><td>${S.eff.toFixed(2)}</td><td>${S.awc}</td><td>${s.area} sq ft</td></tr>`).join("");
+
+    drawLog();
+    remCount();
+  }
+
+  function drawLog() {
+    const rows = loadRows();
+    $("gp-log").innerHTML = rows.length
+      ? "<tr><th>Date</th><th>Plot</th><th>Row</th><th>Action</th><th>Crop</th><th>Variety</th><th>Count</th><th>Setting</th><th>Value</th><th>Note</th><th></th></tr>" +
+        rows.map((r, i) => `<tr class="${i === editing ? "editing" : ""}">${FIELDS.map(f => `<td>${esc(r[f])}</td>`).join("")}<td class="x"><button type="button" class="edit" data-edit="${i}" aria-label="Edit this entry">Edit</button><button type="button" data-del="${i}" aria-label="Delete this entry" title="Delete">✕</button></td></tr>`).join("")
+      : `<tr><td class="gp-note">No entries yet. Everything on this page is the plan.</td></tr>`;
+  }
+
+  // ---- the log form -------------------------------------------------------
+  function fillCrops(c) {
+    const order = ["nightshade","cucurbit","brassica","allium","other","companion","cover"];
+    $("gp-crop").innerHTML = `<option value="">(whole plot)</option>` + order.filter(f => c.groups[f]).map(f =>
+      `<optgroup label="${esc(f)}">${c.groups[f].map(n => `<option>${esc(n)}</option>`).join("")}</optgroup>`).join("");
+  }
+  const form = $("gp-form"), F = n => form.elements.namedItem(n);
+  function syncForm() {
+    const a = F("action").value;
+    form.querySelectorAll("[data-for]").forEach(l => l.classList.toggle("gp-hidden", !l.dataset.for.split(" ").includes(a)));
+    F("plot").querySelectorAll("option").forEach(o => o.disabled = false);
+    const blank = F("crop").querySelector('option[value=""]');
+    const needsCrop = a === "plant" || a === "skip";
+    if (blank) blank.textContent = needsCrop ? "choose a crop…" : "(everything there)";
+    F("crop").required = needsCrop;   // the browser then refuses a blank one
+  }
+  function drawRows() {
+    const n = ROWS[F("plot").value] || 0;
+    $("gp-rows-legend").textContent = F("plot").value === "annex" ? "Row (1 = nearest Bed M; none = whole plot)" : "Row (1 = north, trellis side; none = whole plot)";
+    $("gp-rows").innerHTML = Array.from({length: n}, (_, i) =>
+      `<label><input type="checkbox" name="row" value="${i + 1}">${i + 1}</label>`).join("");
+  }
+  F("plot").addEventListener("change", drawRows);
+  F("action").addEventListener("change", syncForm);
+  F("date").value = new Date().toISOString().slice(0, 10);
+  syncForm();
+  // ---- editing an entry: it opens in the form and is saved in place -------
+  const stationPlot = {1: "L1", 2: "M", 3: "S", 5: "annex"};
+  function stopEdit() {
+    editing = null;
+    ["variety", "count", "note", "value", "crop"].forEach(n => F(n).value = "");
+    drawRows();
+    $("gp-form-title").textContent = "Add to your log"; $("gp-save").textContent = "Add";
+    $("gp-cancel").classList.add("gp-hidden");
+  }
+  function startEdit(i) {
+    const r = loadRows()[i]; if (!r) return;
+    stopEdit(); editing = i;
+    const pick = (name, want) => {   // a CSV may hold other spellings; keep them
+      if (!want) { F(name).value = ""; return; }
+      const opts = [...F(name).options];
+      const hit = opts.find(o => o.value.toLowerCase() === want.toLowerCase());
+      if (!hit) F(name).add(new Option(want, want));
+      F(name).value = hit ? hit.value : want;
+    };
+    F("date").value = r.date;
+    pick("action", r.action); syncForm();
+    pick("plot", r.action.toLowerCase() === "rachio" ? stationPlot[r.plot] || r.plot : r.plot); drawRows();
+    const ticked = new Set();
+    for (const m of r.row.matchAll(/(\d+)(?:\s*-\s*(\d+))?/g))
+      for (let n = +m[1]; n <= Math.min(+(m[2] || m[1]), 20); n++) ticked.add(String(n));
+    form.querySelectorAll('input[name="row"]').forEach(c => c.checked = ticked.has(c.value));
+    pick("crop", r.crop);
+    if (r.setting) pick("setting", r.setting);
+    ["variety", "count", "value", "note"].forEach(n => F(n).value = r[n]);
+    $("gp-form-title").textContent = "Edit this entry"; $("gp-save").textContent = "Save changes";
+    $("gp-cancel").classList.remove("gp-hidden"); $("gp-problems").textContent = "";
+    drawLog();
+    $("gp-form-title").scrollIntoView({block: "start"}); F("date").focus({preventScroll: true});
+  }
+  $("gp-cancel").addEventListener("click", async () => { stopEdit(); await recompute(); });
+  form.addEventListener("submit", async e => {
+    e.preventDefault();
+    const f = Object.fromEntries(new FormData(form));
+    const bedRows = f.action === "rachio" ? "" : new FormData(form).getAll("row").join(" ");
+    const r = {date: f.date, plot: f.plot, row: bedRows, action: f.action, crop: "", variety: "", count: "", setting: "", value: "", note: f.note || ""};
+    if (["plant", "pull", "skip"].includes(f.action)) r.crop = f.crop || "";
+    if (f.action === "plant") { r.variety = f.variety || ""; r.count = f.count || ""; }
+    if (f.action === "rachio") {
+      const st = {L1:1, L2:1, M:2, S:3, annex:5}[f.plot];
+      r.plot = String(st); r.setting = f.setting; r.value = (f.value || "").trim();
+      if (!r.value) { $("gp-problems").textContent = "⚠ A Rachio change needs a value: a number, or auto."; return; }
+    }
+    const rows = loadRows();
+    if (editing !== null && rows[editing]) rows[editing] = r; else rows.push(r);
+    rows.sort((a, b) => a.date.localeCompare(b.date)); saveRows(rows);
+    stopEdit();
+    await recompute();
+  });
+  $("gp-log").addEventListener("click", async e => {
+    const ed = e.target.closest("button[data-edit]"); if (ed) { startEdit(+ed.dataset.edit); return; }
+    const b = e.target.closest("button[data-del]"); if (!b) return;
+    if (editing !== null) stopEdit();
+    const rows = loadRows(); rows.splice(+b.dataset.del, 1); saveRows(rows); await recompute();
+  });
+  $("gp-edits").addEventListener("change", e => {
+    const c = e.target.closest("input[data-id]"); if (!c) return;
+    const t = done(); if (c.checked) t[c.dataset.id] = true; else delete t[c.dataset.id];
+    localStorage.setItem(DONE_KEY, JSON.stringify(t)); c.closest("tr").classList.toggle("done", c.checked);
+  });
+  $("gp-download").addEventListener("click", () => {
+    const url = URL.createObjectURL(new Blob([toCSV(loadRows())], {type: "text/csv"}));
+    const a = document.createElement("a"); a.href = url; a.download = "garden_log.csv"; a.click(); URL.revokeObjectURL(url);
+  });
+  $("gp-upload").addEventListener("change", async e => {
+    const file = e.target.files[0]; if (!file) return;
+    const rows = parseCSV(await file.text());
+    if (loadRows().length && !confirm(`Replace your ${loadRows().length} entries with the ${rows.length} in ${file.name}?`)) { e.target.value = ""; return; }
+    stopEdit(); saveRows(rows); e.target.value = ""; await recompute();
+  });
+  $("gp-clear").addEventListener("click", async () => {
+    const n = loadRows().length; if (!n) return;
+    if (!confirm(`Delete all ${n} entries from this browser? Download the CSV first if you want to keep them.`)) return;
+    stopEdit(); localStorage.removeItem(LOG_KEY); await recompute();
+  });
+
+  // ---- Apple Reminders, through the "Garden Reminders" shortcut ----------
+  const SENT_KEY = "garden-planner-sent-v1";
+  const sent = () => { try { return new Set(JSON.parse(localStorage.getItem(SENT_KEY) || "[]")); } catch { return new Set(); } };
+  function remRows() {
+    const since = $("gp-rem-future").checked ? new Date().toLocaleDateString("en-CA") : "";
+    const data = JSON.parse(py.runPython(`webapp.reminders(${year}, ${JSON.stringify(since)})`));
+    const done = sent(), all = data.items.length;
+    if (!$("gp-rem-again").checked) data.items = data.items.filter(r => !done.has(r.id));
+    data.skipped = all - data.items.length;
+    return data;
+  }
+  function remCount() {
+    if (!py) return;
+    const d = remRows(), n = d.items.length, also = d.skipped ? ` (${d.skipped} more already sent from this browser)` : "";
+    $("gp-rem-count").textContent = n
+      ? `${n} tasks and Rachio changes for Year ${year}, each due at 9 AM on its day${also}.`
+      : d.skipped ? `Everything for Year ${year} has already been sent from this browser.`
+                  : `Nothing left to remind you of in Year ${year}. Pick a later year, or untick “skip dates already past”.`;
+    $("gp-rem-go").disabled = !n;
+  }
+  $("gp-rem-future").addEventListener("change", remCount);
+  $("gp-rem-again").addEventListener("change", remCount);
+  $("gp-rem-go").addEventListener("click", async () => {
+    const msg = $("gp-rem-msg"), data = remRows();
+    msg.classList.remove("gp-hidden");
+    try { await navigator.clipboard.writeText(JSON.stringify({list: data.list, items: data.items})); }
+    catch { msg.textContent = "Your browser would not let the page copy the list, so the shortcut has nothing to read."; return; }
+    const done = sent(); data.items.forEach(r => done.add(r.id));
+    localStorage.setItem(SENT_KEY, JSON.stringify([...done]));
+    msg.textContent = `Copied ${data.items.length} reminders and opened the Garden Reminders shortcut. If nothing happened, make the shortcut first (setup below), then tick “include ones already sent” and press the button again.`;
+    remCount();
+    location.href = "shortcuts://run-shortcut?name=" + encodeURIComponent("Garden Reminders") + "&input=clipboard";
+  });
+
+  boot();
+})();
+</script>
+```
