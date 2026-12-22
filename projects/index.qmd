@@ -1,8 +1,6 @@
 ---
 title: "Projects"
 page-layout: full
-resources:
-  - "*/tile.png"
 listing:
   id: tiles
   type: custom

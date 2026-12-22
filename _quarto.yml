@@ -1,6 +1,9 @@
 project:
  type: website
  output-dir: docs
+ resources:
+   # Tile-wall images for the Projects page (drawn by make_tiles.py).
+   - "projects/*/tile.png"
 
 website:
  title: "Eric Eliot Schnitger's Portfolio"
