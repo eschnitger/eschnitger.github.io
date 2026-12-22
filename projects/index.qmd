@@ -1,15 +1,25 @@
 ---
 title: "Projects"
+page-layout: full
+resources:
+  - "*/tile.png"
 listing:
-  type: grid
-  categories: true
+  id: tiles
+  type: custom
+  # Hype-style tile wall; tiles are drawn by make_tiles.py (projects/<name>/tile.png).
+  template: _listing/tiles.ejs
   sort: "date desc"
-  grid-columns: 3
-  image-height: "200px"
   contents:
-    # One card per project: each project's own index.qmd.
+    # One tile per project: each project's own index.qmd.
     # (Do not add "!index.qmd" here; it also drops every project's index page.)
-    # Drafts stay out of the grid until they have an index.qmd:
+    # Drafts stay out of the wall until they have an index.qmd:
     # LACountyPolluters, penalty_kicks.
     - "*/index.qmd"
 ---
+
+::: {#tiles}
+:::
+
+```{=html}
+<style>#title-block-header { display: none; }</style>
+```

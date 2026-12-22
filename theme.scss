@@ -676,3 +676,49 @@ details.talk[open] .talk-title {
   .talk-venue  { grid-column: 2; grid-row: 3; }
   .talk-body   { padding-left: calc(1ch + 0.9rem); }
 }
+
+/* ---- Tile wall (Projects page) ---- */
+.tile-wall {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  grid-auto-flow: dense;
+  gap: 3px;
+  background: #d9d6cf;
+  border: 3px solid #d9d6cf;
+}
+.tile-wall .tile {
+  position: relative;
+  display: block;
+  aspect-ratio: 1 / 1;
+  overflow: hidden;
+  background: #232323;
+}
+.tile-wall .tile > a { display: block; width: 100%; height: 100%; }
+/* Big tiles: two in every eight, alternating sides. Square from their two rows. */
+.tile-wall .tile:nth-child(8n + 4),
+.tile-wall .tile:nth-child(8n + 8) { grid-column: span 2; grid-row: span 2; aspect-ratio: auto; }
+.tile-wall .tile img {
+  width: 100%; height: 100%; object-fit: cover; display: block;
+  transition: transform .5s ease, opacity .3s ease;
+}
+.tile-wall .tile:hover img { transform: scale(1.04); opacity: .55; }
+.tile-wall .tile-label {
+  position: absolute; left: 0; right: 0; bottom: 0;
+  padding: .6rem .8rem;
+  color: #f2efe8; font-weight: 600; font-size: .95rem; line-height: 1.25;
+  background: #e4492a;
+  transform: translateY(100%);
+  transition: transform .25s ease;
+}
+.tile-wall .tile:hover .tile-label,
+.tile-wall .tile:focus-visible .tile-label { transform: translateY(0); }
+.tile-wall .tile-title {
+  grid-column: span 2; grid-row: span 2; aspect-ratio: auto;
+  background: #e4492a;
+  display: flex; align-items: center; justify-content: center; text-align: center;
+}
+.tile-wall .tile-title h2 { color: #f2efe8; font-size: 2.6rem; margin: 0; border: 0; font-weight: 700; }
+.tile-wall .tile-title p { color: #232323; font-size: 1.3rem; margin: .2rem 0 0; font-weight: 600; }
+@media (max-width: 768px) {
+  .tile-wall { grid-template-columns: repeat(2, 1fr); }
+}
