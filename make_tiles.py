@@ -325,7 +325,25 @@ def us_population_change():
     _save(fig, "us-population-change")
 
 
+def witch_trials():
+    # One circle per ten people. The officials come first, then the people they
+    # pursued. Men in teal, women in ember, not known in grey.
+    import json
+    d = json.loads((PROJECTS / "witch-trials" / "data" / "data.json").read_text())
+    colours = []
+    for group, order in ((d["officials"], (1, 2)), (d["accused"], (0, 1, 2))):
+        for sex in order:
+            n = round(sum(p[1] == sex for p in group) / 10)
+            colours += [(EMBER, TEAL, GREY1)[sex]] * n
+    fig, ax = _canvas()
+    centres, step = _grid(len(colours), 23, pad=0.06)
+    for (x, y), colour in zip(centres, colours):
+        ax.add_patch(Circle((x, y), step * 0.38, color=colour, lw=0))
+    _save(fig, "witch-trials")
+
+
 TILES = {
+    "witch-trials": witch_trials,
     "us-population-change": us_population_change,
     "european-football-divide": european_football_divide,
     "GardenProject": garden_project,

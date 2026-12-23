@@ -1,0 +1,15 @@
+---
+title: "Who Had the Power to Call Someone a Witch"
+description: "Gender, power and religion in the European witch trials, starting with every recorded accusation in Scotland."
+author: "Eric Schnitger"
+date: 2026-12-22
+categories: [data-viz, python, JavaScript, history, gender, religion]
+image: thumbnail.png
+page-layout: full
+toc: false
+html-table-processing: none
+---
+
+```{=html}
+{{< include _embed.html >}}
+```

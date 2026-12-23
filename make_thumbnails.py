@@ -248,7 +248,24 @@ def us_population_change():
     _save(fig, "us-population-change")
 
 
+def witch_trials():
+    import json
+    d = json.loads((PROJECTS / "witch-trials" / "data" / "data.json").read_text())
+    fig, ax = _figure()
+    for y, key in ((1, "accused"), (0, "officials")):
+        left = 0
+        for sex, colour in ((0, ss.BRICK), (1, ss.INDIGO), (2, ss.RULE)):
+            n = sum(p[1] == sex for p in d[key])
+            ax.barh(y, n, left=left, height=0.5, color=colour)
+            left += n
+    ax.set_yticks([1, 0], ["Accused", "Officials"])
+    ax.set_xticks([0, 1000, 2000, 3000], ["0", "1,000", "2,000", "3,000"])
+    ss.axis_heading(ax, "Women in red, men in blue")
+    _save(fig, "witch-trials")
+
+
 THUMBNAILS = {
+    "witch-trials": witch_trials,
     "us-population-change": us_population_change,
     "european-football-divide": european_football_divide,
     "GardenProject": garden_project,

@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Who Had the Power to Call Someone a Witch</title>
+<meta name="description" content="Gender, power and religion in the European witch trials, starting with every recorded accusation in Scotland.">
+<link href="https://api.fontshare.com/v2/css?f[]=zodiak@400,500,600&f[]=satoshi@400,500,700&display=swap" rel="stylesheet">
+<style>
+:root{--paper:#faf9f5;--ink:#23211b;--muted:#6d6a60;--grid:#e9e6de;--rule:#c9c5ba;--w:#b03a2c;--m:#3b64b0;--u:#b9b5a9;color-scheme:light}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.55 Satoshi,"Helvetica Neue",Helvetica,Arial,sans-serif}
+main{max-width:1040px;margin:0 auto;padding:48px 24px 72px}
+h1,h2{font-family:Zodiak,Georgia,serif;font-weight:500;line-height:1.15;text-wrap:balance;margin:0}
+h1{font-size:clamp(32px,5.4vw,52px);max-width:19ch}
+h2{font-size:clamp(22px,3vw,29px);max-width:44ch}
+h3{font-size:17px;font-weight:700;margin:34px 0 0;max-width:50ch;line-height:1.3}
+p{max-width:66ch;margin:12px 0 0}
+.dek{font-size:19px;margin-top:18px}
+section{margin-top:68px}
+.sub{color:var(--muted);font-size:14px;margin-top:8px}
+svg,canvas{display:block;width:100%;overflow:visible;font-family:inherit}
+text{fill:var(--muted);font-size:12px;font-variant-numeric:tabular-nums}
+text.k{fill:var(--ink);font-weight:500}
+.chart{margin-top:18px;position:relative}
+.chart:focus-visible{outline:2px solid var(--m);outline-offset:6px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:16px;font-size:14px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:7px}
+.count{font-size:15px;max-width:none;margin-top:26px}.count b{font-family:Zodiak,Georgia,serif;font-weight:500;font-size:25px;margin-right:6px}
+.who{min-height:46px;font-size:14px;color:var(--muted);margin-top:12px}.who b{color:var(--ink);font-weight:700}
+.aside{border-left:3px solid var(--rule);padding-left:18px;margin-top:32px}.aside p:first-child{margin-top:0}
+#tip{position:fixed;z-index:9;pointer-events:none;background:#fff;border:1px solid var(--rule);border-radius:6px;padding:9px 12px;font-size:13px;line-height:1.5;box-shadow:0 4px 14px rgba(35,33,27,.12);display:none;max-width:260px;font-variant-numeric:tabular-nums}
+#tip div{display:flex;justify-content:space-between;gap:18px}#tip .t{font-weight:700}#tip span{color:var(--muted)}#tip b{font-weight:700}
+.acts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:28px 26px;margin-top:26px}
+.acts>div{border-top:1px solid var(--rule);padding-top:12px}
+.acts .y{font-family:Zodiak,Georgia,serif;font-size:25px}.acts h3{margin:4px 0 0;font-size:15px}
+.acts p{font-size:14px;margin-top:8px}.acts p b{font-weight:700}
+details{margin-top:18px;font-size:14px}summary{cursor:pointer;color:var(--muted)}
+.tw{overflow-x:auto;max-height:380px;margin-top:10px}
+table{border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums}
+th,td{text-align:right;padding:4px 16px 4px 0;border-bottom:1px solid var(--grid);white-space:nowrap}
+th:first-child,td:first-child{text-align:left}
+.notes{font-size:14px;color:var(--muted)}.notes p{max-width:76ch}.notes b{color:var(--ink);font-weight:500}
+a{color:#a63d2f}
+@media(max-width:820px){.acts{grid-template-columns:repeat(2,minmax(0,1fr))}main{padding:32px 18px 56px}}
+</style>
+</head>
+<body>
+<main>
+<header>
+<h1>Who had the power to call someone a witch</h1>
+<p class="dek">Scotland accused more than 3,200 people of witchcraft between 1561 and 1727. Of those whose sex was recorded, 85% were women. Nearly everyone with the authority to investigate, prosecute or judge them was a man.</p>
+</header>
+
+<section>
+<h2>Each dot is one person</h2>
+<p>Historians at the University of Edinburgh gathered the names from surviving records. Move over the dots, or use the arrow keys, to read them.</p>
+<div class="legend"><span><i style="background:var(--w)"></i>Women</span><span><i style="background:var(--m)"></i>Men</span><span><i style="background:var(--u)"></i>Not known</span></div>
+<p class="count" id="n1"></p>
+<div class="chart" id="d1" tabindex="0" role="img" aria-label="3,219 dots, one for each person accused: 2,702 women, 468 men, 49 not known."><canvas></canvas></div>
+<p class="count" id="n2"></p>
+<div class="chart" id="d2" tabindex="0" role="img" aria-label="1,971 dots, one for each official: 1 woman, 1,930 men, 40 not known."><canvas></canvas></div>
+<div class="aside">
+<p><b>One woman appears among the officials.</b> In 1598 the Privy Council ordered two women, Agnes MacKay and Elizabeth Ireland, to face the people they had accused. Dame Marie Ruthven and the Earl of Atholl refused to bring them to Edinburgh, and both were declared rebels. The survey does not say why they refused.</p>
+</div>
+</section>
+
+<section>
+<h2>Women accused women too, inside a system men ran</h2>
+<p>In the 165 trials where accusers were counted by sex, 38% were women. Neighbors of both sexes could name a witch. Turning a quarrel into a trial took a commission, a court and a minister, and those belonged almost entirely to men.</p>
+<p>I read this as a story about patriarchy, though I don’t think it can be told as a simple one of men against women. Women made accusations too. What seems to matter more is who could turn an accusation into a trial, and I suspect the same arrangement shaped whose anger, or whose healing, came to look like a crime.</p>
+<div class="chart" id="c2" tabindex="0" role="img" aria-label="Accusers: 821 women and 1,342 men."></div>
+<h3>The accusations came in five waves</h3>
+<p class="sub">People accused in Scotland each year, by the year of their first dated case.</p>
+<div class="chart" id="c3" tabindex="0" role="img" aria-label="People accused per year in Scotland. Peaks in 1591, 1597, 1629, 1649 and 1661 to 1662."></div>
+<details><summary>Show the numbers</summary><div class="tw" id="tc3"></div></details>
+</section>
+
+<section>
+<h2>Women were the main targets in most places, not all</h2>
+<p>In Iceland and Russia most of the accused were men. It seems that ideas about who held dangerous power varied from place to place. I find some hope in that, for if people made the pattern, then perhaps people could also unmake it.</p>
+<p class="sub">Women as a share of people accused. Dates vary by place, from 1519 to 1720.</p>
+<div class="chart" id="c4" tabindex="0" role="img" aria-label="Women as a share of the accused, from 95 percent in the Bishopric of Basel to 8 percent in Iceland."></div>
+<details><summary>Show the numbers</summary><div class="tw" id="tc4"></div></details>
+</section>
+
+<section>
+<h2>No single faith was to blame</h2>
+<p>Across Europe the trials peaked between 1580 and 1670, as Catholic and Protestant rulers fought for territory and followers. Both sides held them. Economists Peter Leeson and Jacob Russ argue that the <a href="https://www.peterleeson.com/Witch_Trials.pdf">contest itself drove the trials</a>, with churches competing to show they could protect people from Satan. Other scholars point to weather, weak courts and local politics. The fit is loose: the trials peaked in the 1610s, a decade with few battles, and the battles peaked in the 1640s.</p>
+<p class="sub">People tried for witchcraft per decade in 21 countries. Marks below show battles between Catholic and Protestant forces.</p>
+<div class="chart" id="c5" tabindex="0" role="img" aria-label="People tried per decade in Europe, 1400 to 1780, with a peak of 6,035 in the 1610s, and religious battles per decade beneath."></div>
+<details><summary>Show the numbers</summary><div class="tw" id="tc5"></div></details>
+<h3>Protestant and Catholic places both ran large hunts</h3>
+<p class="sub">People tried from 1560 on, by the faith of the ruling authority. A selection of well-documented places.</p>
+<div class="chart" id="c6" tabindex="0" role="img" aria-label="People tried from 1560 on in four Protestant and four Catholic places."></div>
+<details><summary>Show the numbers</summary><div class="tw" id="tc6"></div></details>
+</section>
+
+<section>
+<h2>Safety for every faith, not only one’s own</h2>
+<p>If rivalry between churches was part of the danger, does it follow that religious difference was the problem? I don’t think so. Some of the generations who lived through the trials also tried to write laws that protected a neighbor who prayed differently. Each protected people who had been at risk.</p>
+<div class="acts">
+<div><div class="y">1568</div><h3><a href="https://umnlibraries.manifoldapp.org/read/religious-conflict/section/f7a83555-78f9-45cc-8c98-9345949da0fb">Act of Torda</a>, Transylvania</h3><p><b>Protected</b> preachers of rival Protestant churches, including those who would become Unitarians, because “faith is a gift from God.”</p><p><b>Left out</b> Catholic and Orthodox priests. By 1600 the law named Catholics as equals, but not the Orthodox.</p></div>
+<div><div class="y">1573</div><h3><a href="https://polishfreedom.pl/en/the-warsaw-confederation/index.htm">Warsaw Confederation</a>, Poland–Lithuania</h3><p><b>Protected</b> people of differing faiths among those who signed. They swore to keep the peace and shed no blood over religion.</p><p><b>Left out</b> the people under them. Lords kept the power to punish disobedient subjects, even in matters of faith.</p></div>
+<div><div class="y">1598</div><h3><a href="https://museeprotestant.org/en/notice/the-edict-of-nantes-1598/">Edict of Nantes</a>, France</h3><p><b>Protected</b> Protestants in a Catholic kingdom, with civil equality and worship in set places.</p><p><b>Left out</b> faiths other than those two. <a href="https://museeprotestant.org/en/notice/the-edict-of-fontainebleau-or-the-revocation-1685/">Louis XIV revoked it in 1685</a> and banned Protestant worship.</p></div>
+<div><div class="y">1948</div><h3><a href="https://www.un.org/en/about-us/universal-declaration-of-human-rights">Universal Declaration</a>, Article 18</h3><p><b>Protects</b> everyone’s freedom of thought, conscience and religion, including the freedom to change it.</p><p><b>Still depends</b> on states to honor it.</p></div>
+</div>
+<p>These laws did not end the witch trials, and I found no good evidence that they reduced them. And yet I keep returning to the idea underneath them, that my own safety is hard to trust if yours depends on my approval. I would like to think a faith can flourish beside others without needing to find an enemy among its neighbors, though each of the early laws still left someone outside its protection.</p>
+</section>
+
+<section>
+<h2>It has not ended</h2>
+<p>The United Nations human rights office says <a href="https://www.ohchr.org/en/special-procedures/ie-albinism/witchcraft-and-human-rights">thousands of people are believed to be accused of witchcraft each year</a>, often with fatal results. Women, children, older people and people with disabilities are most at risk. In 2021 the Human Rights Council passed its first resolution against it.</p>
+</section>
+
+<section class="notes">
+<h2 style="color:var(--ink)">Sources and cautions</h2>
+<p><b>Scotland.</b> Julian Goodare, Lauren Martin, Joyce Miller and Louise Yeoman, <a href="https://doi.org/10.7488/ds/100">The Survey of Scottish Witchcraft</a>, CC BY 4.0. Records are incomplete, and a few people may appear twice. Most outcomes are unknown, so this page does not estimate deaths.</p>
+<p><b>Officials.</b> People recorded as commissioners, investigators, ministers, prosecutors, sheriffs, judges, elders, clerks or witch-prickers. The survey does not give their sex. I inferred it from first names and titles, and marked the unclear ones as not known. Some only received a commission and may never have sat at a trial.</p>
+<p><b>Accusers.</b> Only about 5% of trial records count accusers by sex, so 38% may not hold for the rest.</p>
+<p><b>Women’s share by place.</b> Brian Levack, <i>The Witch-Hunt in Early Modern Europe</i>, 2nd ed. (1995), as <a href="https://pages.uoregon.edu/dluebke/Witches442/Trends&amp;Statistics.html">reproduced by David Luebke</a>. A <a href="https://doi.org/10.5526/esj12">2019 review</a> citing later work gives close figures for Finland, Russia and Iceland. I have not checked the other places against newer studies. Scotland’s figure is from the survey.</p>
+<p><b>Laws.</b> Torda: Graeme Murdock, “Transylvanian Tolerance?”, in <i>Religious Conflict and Accommodation in the Early Modern World</i>, University of Minnesota. Warsaw: the act itself, in the Polish History Museum’s English translation. Nantes: Musée protestant.</p>
+<p><b>Europe.</b> <a href="https://github.com/JakeRuss/witch-trials">Leeson and Russ (2018)</a>, about 43,000 people. It covers only trials that historians have published, and some entries are totals spread evenly across decades. Vaud’s are exactly 500 per decade from 1610.</p>
+</section>
+</main>
+<div id="tip"></div>
+<script>
+const D=/*DATA*/;
+const NS="http://www.w3.org/2000/svg",SX=["Woman","Man","Sex not known"],C=["#b03a2c","#3b64b0","#b9b5a9"],V=["var(--w)","var(--m)","var(--u)"],$=i=>document.getElementById(i);
+const n=v=>Math.round(v).toLocaleString("en-US");
+function el(p,t,a,s){const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);if(s!=null)e.textContent=s;p.appendChild(e);return e}
+function svg(b,h){b.replaceChildren();const w=b.clientWidth;return[el(b,"svg",{viewBox:`0 0 ${w} ${h}`,height:h}),w]}
+const tip=$("tip"),hide=()=>tip.style.display="none";
+function show(t,rows,x,y){tip.replaceChildren();const h=document.createElement("div");h.className="t";h.textContent=t;tip.append(h);for(const[l,v]of rows){const r=document.createElement("div"),a=document.createElement("span"),b=document.createElement("b");a.textContent=l;b.textContent=v;r.append(a,b);tip.append(r)}
+ tip.style.display="block";const w=tip.offsetWidth,q=tip.offsetHeight;tip.style.left=Math.max(8,x+16+w>innerWidth?x-w-16:x+16)+"px";tip.style.top=Math.max(8,Math.min(innerHeight-q-8,y-q/2))+"px"}
+// shared hover and arrow keys: at(x,y) gives an item index, pos(i) its point, on(i) shows it
+function pick(b,N,at,pos,on,off,keys=[["ArrowLeft",-1],["ArrowRight",1],["ArrowUp",-1],["ArrowDown",1]]){let i=0;const go=(px,py)=>{const r=b.getBoundingClientRect(),[x,y]=pos(i);on(i,px??r.left+x,py??r.top+y)};
+ b.onpointermove=e=>{const r=b.getBoundingClientRect(),j=at(e.clientX-r.left,e.clientY-r.top);if(j==null||j<0||j>=N){hide();off?.();return}i=j;go(e.clientX,e.clientY)};
+ b.onpointerleave=b.onblur=()=>{hide();off?.()};b.onkeydown=e=>{const k=keys.find(k=>k[0]==e.key);if(!k)return;e.preventDefault();i=Math.max(0,Math.min(N-1,i+(typeof k[1]=="function"?k[1]():k[1])));go()}}
+
+const tally=L=>[0,1,2].map(s=>L.filter(r=>r[1]==s).length),TA=tally(D.accused),TO=tally(D.officials);
+function count(id,total,what,t){const p=$(id);p.replaceChildren();const b=document.createElement("b");b.textContent=n(total);p.append(b,`${what}: ${n(t[0])} ${t[0]==1?"woman":"women"}, ${n(t[1])} men, ${n(t[2])} not known`)}
+count("n1",D.accused.length,"people accused",TA);count("n2",D.officials.length,"officials who pursued and judged them",TO);
+function dots(id,L,info){const box=$(id),cv=box.firstElementChild,w=box.clientWidth,p=w<600?7:9,cols=Math.floor((w-6)/p),h=Math.ceil(L.length/cols)*p+6,dp=devicePixelRatio||1;cv.width=w*dp;cv.height=h*dp;cv.style.height=h+"px";const g=cv.getContext("2d");g.scale(dp,dp);
+ const at=i=>[(i%cols+.5)*p+3,(Math.floor(i/cols)+.5)*p+3];
+ const paint=sel=>{g.clearRect(0,0,w,h);L.forEach((r,i)=>{const[x,y]=at(i);g.beginPath();g.arc(x,y,p*.37,0,7);g.fillStyle=C[r[1]];g.fill()});
+  if(sel!=null){const[x,y]=at(sel);g.beginPath();g.arc(x,y,p*.75,0,7);g.lineWidth=2;g.strokeStyle="#23211b";g.stroke()}
+  if(id=="d2"&&sel==null){const[x,y]=at(0);g.beginPath();g.arc(x,y,p*.75,0,7);g.lineWidth=1.5;g.strokeStyle="#23211b";g.stroke()}};
+ paint();pick(box,L.length,(x,y)=>x<3||y<3||x>=cols*p+3?null:Math.floor((y-3)/p)*cols+Math.floor((x-3)/p),at,(i,px,py)=>{paint(i);show(L[i][0],info(L[i]),px,py)},()=>paint(),[["ArrowLeft",-1],["ArrowRight",1],["ArrowUp",-cols],["ArrowDown",cols]])}
+
+function c2(){const[s,w]=svg($("c2"),44),[f,m,t]=D.accusers,x=f/(f+m)*w;for(const[a,b,c,l]of[[0,x,0,`${n(f)} women`],[x,w,1,`${n(m)} men`]]){el(s,"rect",{x:a+(c?1:0),y:0,width:b-a-1,height:40,rx:2,fill:V[c]});el(s,"text",{x:a+12,y:25,style:"fill:#fff;font-weight:500;font-size:14px"},l+(w>520?" among the accusers":""))}
+ pick($("c2"),2,(a)=>a<x?0:1,i=>[i?x+20:20,20],(i,px,py)=>show(i?"Men":"Women",[["Accusers",n(i?m:f)],["Share",Math.round((i?m:f)/(f+m)*100)+"%"],["Trials counted",t]],px,py))}
+
+function c3(){const by={};for(const r of D.accused)if(r[2])(by[r[2]]??=[0,0,0])[r[1]]++;const H=250,L=34,T=22,B=26,[s,w]=svg($("c3"),H),a=1561,z=1740,st=(w-L)/(z-a+1),X=y=>L+(y-a+.5)*st,Y=v=>H-B-v/420*(H-B-T);
+ for(const v of[0,100,200,300,400]){el(s,"line",{x1:L,x2:w,y1:Y(v),y2:Y(v),stroke:v?"var(--grid)":"var(--rule)"});el(s,"text",{x:L-7,y:Y(v)+4,"text-anchor":"end"},v)}
+ const hl=el(s,"rect",{y:T,height:H-B-T,width:Math.max(3,st),fill:"var(--grid)",visibility:"hidden"});
+ for(const y in by){let b=0;by[y].forEach((v,i)=>{if(v){el(s,"rect",{x:X(+y)-st/2+.3,width:Math.max(1.2,st-.8),y:Y(b+v),height:Y(b)-Y(b+v),fill:V[i]});b+=v}})}
+ for(let y=1580;y<=1740;y+=w<560?40:20)el(s,"text",{x:X(y),y:H-5,"text-anchor":y==1740?"end":"middle"},y);
+ const sum=y=>by[y]?by[y][0]+by[y][1]+by[y][2]:0;for(const[y,dx]of[[1591,-6],[1597,6],[1629,0],[1649,0],[1662,8]])el(s,"text",{x:X(y)+dx,y:Y(sum(y))-6,class:"k","text-anchor":"middle"},y);
+ const e=X(1736);el(s,"line",{x1:e,x2:e,y1:Y(150),y2:Y(0),stroke:"var(--ink)","stroke-dasharray":"2 3"});el(s,"text",{x:e+4,y:Y(150)-22,class:"k","text-anchor":"end"},"1736: witchcraft");el(s,"text",{x:e+4,y:Y(150)-7,class:"k","text-anchor":"end"},"law repealed");
+ pick($("c3"),z-a+1,x=>Math.floor((x-L)/st),i=>[X(a+i),H/2],(i,px,py)=>{const y=a+i,r=by[y]||[0,0,0];hl.setAttribute("x",X(y)-Math.max(3,st)/2);hl.setAttribute("visibility","visible");show(y,[["Women",r[0]],["Men",r[1]],["Not known",r[2]]],px,py)},()=>hl.setAttribute("visibility","hidden"))}
+
+function c4(){const R=[...D.levack,["Scotland",TA[1],TA[0]]].map(([p,m,f])=>[p,f/(f+m)*100,f,m]).sort((a,b)=>b[1]-a[1]),rh=26,T=22,[s,w]=svg($("c4"),R.length*rh+T+4),L=148,X=v=>L+v/100*(w-L-40);
+ const hl=el(s,"rect",{x:0,width:w,height:rh,fill:"var(--grid)",opacity:.6,visibility:"hidden"});for(const v of[0,50,100]){el(s,"line",{x1:X(v),x2:X(v),y1:T-4,y2:T+R.length*rh,stroke:v==50?"var(--rule)":"var(--grid)"});el(s,"text",{x:X(v),y:12,"text-anchor":"middle"},v==50?"Half":v+"%")}
+ R.forEach(([p,v],i)=>{const y=T+i*rh+rh/2;el(s,"text",{x:0,y:y+4,class:"k"},p);el(s,"line",{x1:X(50),x2:X(v),y1:y,y2:y,stroke:v>=50?V[0]:V[1],"stroke-width":2,opacity:.45});el(s,"circle",{cx:X(v),cy:y,r:5.5,fill:v>=50?V[0]:V[1]});el(s,"text",{x:X(v)+(v>=50?10:-10),y:y+4,"text-anchor":v>=50?"start":"end"},Math.round(v)+"%")});
+ pick($("c4"),R.length,(x,y)=>Math.floor((y-T)/rh),i=>[X(R[i][1]),T+(i+.5)*rh],(i,px,py)=>{hl.setAttribute("y",T+i*rh);hl.setAttribute("visibility","visible");show(R[i][0],[["Women",n(R[i][2])],["Men",n(R[i][3])]],px,py)},()=>hl.setAttribute("visibility","hidden"))}
+
+function c5(){const E=D.europe,H=300,L=44,T=20,b0=226,[s,w]=svg($("c5"),H),st=(w-L)/E.length,X=i=>L+(i+.5)*st,Y=v=>b0-v/6200*(b0-T);
+ for(const v of[0,2000,4000,6000]){el(s,"line",{x1:L,x2:w,y1:Y(v),y2:Y(v),stroke:v?"var(--grid)":"var(--rule)"});el(s,"text",{x:L-7,y:Y(v)+4,"text-anchor":"end"},n(v))}
+ const bs=E.map(([d,t,k],i)=>{const r=el(s,"rect",{x:X(i)-st/2+1,width:Math.max(1,st-2),y:Y(t),height:b0-Y(t),rx:Math.min(2,st/4),fill:"#8d897e"});if(k)el(s,"circle",{cx:X(i),cy:264,r:Math.sqrt(k)*(w<560?.8:1.25)+1,fill:"var(--ink)"});if(!(d%(w<560?100:50)))el(s,"text",{x:X(i),y:H-2,"text-anchor":"middle"},d);return r});
+ const pk=E.findIndex(e=>e[0]==1610);el(s,"text",{x:X(pk),y:Y(E[pk][1])-6,class:"k","text-anchor":"middle"},"1610s: 6,035");el(s,"text",{x:L,y:268,class:"k"},w<560?"Battles":"Religious battles");
+ pick($("c5"),E.length,x=>Math.floor((x-L)/st),i=>[X(i),140],(i,px,py)=>{bs.forEach((b,j)=>b.setAttribute("opacity",i==j?1:.5));show(E[i][0]+"s",[["People tried",n(E[i][1])],["Religious battles",E[i][2]]],px,py)},()=>bs.forEach(b=>b.setAttribute("opacity",1)))}
+
+function c6(){const nm={Geneve:"Geneva",Neuchatel:"Neuchâtel"},F=["Protestant","Catholic"],rows=[];for(const f of F){rows.push([f]);rows.push(...D.places.filter(p=>p[1]==f).sort((a,b)=>b[2]-a[2]))}
+ const rh=27,[s,w]=svg($("c6"),rows.length*rh+4),L=100,X=v=>L+v/3562*(w-L-52),hl=el(s,"rect",{x:0,width:w,height:rh,fill:"var(--grid)",opacity:.6,visibility:"hidden"});
+ rows.forEach((r,i)=>{const y=i*rh;if(!r[1]){el(s,"text",{x:0,y:y+20},r[0]+" authorities");return}el(s,"text",{x:0,y:y+18,class:"k"},nm[r[0]]||r[0]);el(s,"rect",{x:L,y:y+6,width:X(r[2])-L,height:15,rx:2,fill:"#8d897e"});el(s,"text",{x:X(r[2])+7,y:y+18},n(r[2]))});
+ pick($("c6"),rows.length,(x,y)=>Math.floor(y/rh),i=>[L+60,(i+.5)*rh],(i,px,py)=>{const r=rows[i];if(!r[1]){hide();return}hl.setAttribute("y",i*rh);hl.setAttribute("visibility","visible");show(nm[r[0]]||r[0],[["Ruling faith",r[1]],["People tried",n(r[2])]],px,py)},()=>hl.setAttribute("visibility","hidden"))}
+
+function tbl(id,head,rows){const T=document.createElement("table"),add=(c,tag)=>{const tr=document.createElement("tr");c.forEach(v=>{const x=document.createElement(tag);x.textContent=v;tr.append(x)});T.append(tr)};add(head,"th");rows.forEach(r=>add(r,"td"));$(id).append(T)}
+{const by={};for(const r of D.accused)if(r[2])(by[r[2]]??=[0,0,0])[r[1]]++;const none=D.accused.filter(r=>!r[2]).length;tbl("tc3",["Year","Women","Men","Not known"],[...Object.entries(by).map(([y,v])=>[y,...v]),...(none?[["No date",...[0,1,2].map(s=>D.accused.filter(r=>!r[2]&&r[1]==s).length)]]:[])]);
+tbl("tc4",["Place","Women","Men","Women’s share"],[...D.levack,["Scotland",TA[1],TA[0]]].sort((a,b)=>b[2]/(b[1]+b[2])-a[2]/(a[1]+a[2])).map(([p,m,f])=>[p,n(f),n(m),Math.round(f/(f+m)*100)+"%"]));
+tbl("tc5",["Decade","People tried","Battles"],D.europe.map(e=>[e[0]+"s",n(e[1]),e[2]]));tbl("tc6",["Place","Ruling faith","People tried"],D.places.map(p=>[({Geneve:"Geneva",Neuchatel:"Neuchâtel"})[p[0]]||p[0],p[1],n(p[2])]))}
+let W=0;const draw=()=>{if(W==innerWidth)return;W=innerWidth;dots("d1",D.accused,r=>[[SX[r[1]],"Accused"],["First case",r[2]||"undated"],["County",r[3]||"not recorded"]]);dots("d2",D.officials,r=>[["Role",r[2]],["Cases linked",r[3]]]);c2();c3();c4();c5();c6()};draw();addEventListener("resize",draw);addEventListener("scroll",hide,{passive:true});document.fonts?.ready.then(()=>{W=0;draw()});
+</script>
+</body>
+</html>
